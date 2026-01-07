@@ -1,0 +1,132 @@
+{
+  "fill" : {
+    "automatic-gradient" : "extended-srgb:0.00000,0.53333,1.00000,1.00000"
+  },
+  "groups" : [
+    {
+      "layers" : [
+        {
+          "glass" : false,
+          "image-name" : "Bird.svg",
+          "name" : "Bird",
+          "position" : {
+            "scale" : 10,
+            "translation-in-points" : [
+              -110.8087301349999,
+              -163.95683125
+            ]
+          }
+        },
+        {
+          "glass" : false,
+          "image-name" : "Bird.svg",
+          "name" : "Bird",
+          "position" : {
+            "scale" : 10,
+            "translation-in-points" : [
+              -79.86798513499991,
+              -263.04455375
+            ]
+          }
+        },
+        {
+          "glass" : false,
+          "image-name" : "Bird.svg",
+          "name" : "Bird",
+          "position" : {
+            "scale" : 10,
+            "translation-in-points" : [
+              100.4608011150001,
+              -189.51062625000003
+            ]
+          }
+        },
+        {
+          "fill-specializations" : [
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "display-p3:0.94628,0.96783,0.92746,1.00000"
+              }
+            }
+          ],
+          "image-name" : "Mountain 1 Peak.svg",
+          "name" : "Mountain 1 Peak",
+          "position" : {
+            "scale" : 10,
+            "translation-in-points" : [
+              104.50959486500005,
+              -93.95703125
+            ]
+          }
+        },
+        {
+          "image-name" : "Mountain 1.svg",
+          "name" : "Mountain 1",
+          "position" : {
+            "scale" : 10,
+            "translation-in-points" : [
+              108.0546875,
+              51.04296875
+            ]
+          }
+        },
+        {
+          "fill-specializations" : [
+            {
+              "appearance" : "dark",
+              "value" : {
+                "solid" : "display-p3:0.96783,0.95877,0.96550,1.00000"
+              }
+            }
+          ],
+          "image-name" : "Mountain 2 Peak.svg",
+          "name" : "Mountain 2 Peak",
+          "position" : {
+            "scale" : 10,
+            "translation-in-points" : [
+              -102.795092635,
+              -93.95703125
+            ]
+          }
+        },
+        {
+          "image-name" : "Mountain 2.svg",
+          "name" : "Mountain 2",
+          "position" : {
+            "scale" : 10,
+            "translation-in-points" : [
+              -99.25,
+              51.04296875
+            ]
+          }
+        },
+        {
+          "image-name" : "Sun.svg",
+          "name" : "Sun",
+          "position" : {
+            "scale" : 10,
+            "translation-in-points" : [
+              0,
+              -138.95703125
+            ]
+          }
+        }
+      ],
+      "shadow" : {
+        "kind" : "neutral",
+        "opacity" : 0.5
+      },
+      "translucency" : {
+        "enabled" : true,
+        "value" : 0.5
+      }
+    }
+  ],
+  "supported-platforms" : {
+    "circles" : [
+      "watchOS"
+    ],
+    "squares" : "shared"
+  }
+}

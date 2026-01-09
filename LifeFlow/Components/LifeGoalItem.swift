@@ -31,114 +31,15 @@ struct LifeGoalItem: View {
                     .font(.headline)
                     .foregroundStyle(.secondary)
                     
-                    if let place = goal.place {
-                        Text(place.name)
-                            .font(.title)
-                            .bold()
-                    } else if let career = goal.career {
-                        Text(career.title)
-                            .font(.title)
-                            .bold()
-                    } else if let financial = goal.financial {
-                        CurrencyText(amount: financial.income, font: .title)
-                            .bold()
-                    } else {
-                        HStack {
-                            if goal.goods.isEmpty == false {
-                                Text("Goods")
-                            }
-                            
-                            if goal.goods.isEmpty == false && goal.skills.isEmpty == false {
-                                Text("**+**")
-                            }
-                            
-                            if goal.skills.isEmpty == false {
-                                Text("Skills")
-                            }
-                        }
-                        .font(.title)
-                    }
                     
-                    if goal.place != nil, let career = goal.career {
-                        Text(career.title)
-                            .font(.title2)
-                    } else if goal.place == nil, goal.career != nil, let financial = goal.financial {
-                        CurrencyText(amount: financial.income, font: .title2)
-                    } else if goal.place != nil, goal.career == nil, let financial = goal.financial {
-                        CurrencyText(amount: financial.income, font: .title2)
-                    }
+                    // Primary content (title-sized)
+                    primaryContent
                     
-                    if goal.place != nil, goal.career != nil, let financial = goal.financial {
-                        CurrencyText(amount: financial.income, font: .title3)
-                    } else if goal.place != nil, goal.career != nil, goal.financial == nil {
-                        Spacer(minLength: 32)
-                        
-                        HStack {
-                            if goal.goods.isEmpty == false {
-                                Text("Goods")
-                            }
-                            
-                            if goal.goods.isEmpty == false && goal.skills.isEmpty == false {
-                                Text("**+**")
-                            }
-                            
-                            if goal.skills.isEmpty == false {
-                                Text("Skills")
-                            }
-                        }
-                        .font(.title3)
-                    } else if goal.place == nil, goal.career != nil, goal.financial != nil {
-                        Spacer(minLength: 32)
-                        
-                        HStack {
-                            if goal.goods.isEmpty == false {
-                                Text("Goods")
-                            }
-                            
-                            if goal.goods.isEmpty == false && goal.skills.isEmpty == false {
-                                Text("**+**")
-                            }
-                            
-                            if goal.skills.isEmpty == false {
-                                Text("Skills")
-                            }
-                        }
-                        .font(.title3)
-                    }
+                    // Secondary content (title2-sized)
+                    secondaryContent
                     
-                    if goal.place != nil, goal.career != nil, goal.financial != nil {
-                        Spacer(minLength: 32)
-                        
-                        HStack {
-                            if goal.goods.isEmpty == false {
-                                Text("Goods")
-                            }
-                            
-                            if goal.goods.isEmpty == false && goal.skills.isEmpty == false {
-                                Text("**+**")
-                            }
-                            
-                            if goal.skills.isEmpty == false {
-                                Text("Skills")
-                            }
-                        }
-                    } else if goal.place == nil, goal.career == nil, goal.financial != nil {
-                        Spacer(minLength: 32)
-                        
-                        HStack {
-                            if goal.goods.isEmpty == false {
-                                Text("Goods")
-                            }
-                            
-                            if goal.goods.isEmpty == false && goal.skills.isEmpty == false {
-                                Text("**+**")
-                            }
-                            
-                            if goal.skills.isEmpty == false {
-                                Text("Skills")
-                            }
-                        }
-                    }
+                    // Tertiary content (title3-sized or with spacer)
+                    tertiaryContent
                 }
                 .padding()
                 .frame(maxWidth: .infinity, maxHeight: 200, alignment: .topLeading)
@@ -192,5 +93,78 @@ struct LifeGoalItem: View {
             }
             .tint(.blue)
         }
+    }
+    
+    @ViewBuilder
+    private var primaryContent: some View {
+        if let place = goal.place {
+            Text(place.name)
+                .font(.title)
+                .bold()
+        } else if let career = goal.career {
+            Text(career.title)
+                .font(.title)
+                .bold()
+        } else if let financial = goal.financial {
+            CurrencyText(amount: financial.income, font: .title)
+                .bold()
+        } else {
+            goodsAndSkills(font: .title)
+        }
+    }
+    
+    @ViewBuilder
+    private var secondaryContent: some View {
+        if goal.place != nil, let career = goal.career {
+            Text(career.title)
+                .font(.title2)
+        } else if goal.place == nil, goal.career != nil, let financial = goal.financial {
+            CurrencyText(amount: financial.income, font: .title2)
+        } else if goal.place != nil, goal.career == nil, let financial = goal.financial {
+            CurrencyText(amount: financial.income, font: .title2)
+        }
+    }
+    
+    @ViewBuilder
+    private var tertiaryContent: some View {
+        let hasPlace = goal.place != nil
+        let hasCareer = goal.career != nil
+        let hasFinancial = goal.financial != nil
+        
+        let showsGoodsAndSkills = (hasPlace && hasCareer) ||
+        (hasCareer && hasFinancial) ||
+        (hasPlace && hasFinancial) ||
+        (!hasPlace && !hasCareer && hasFinancial) ||
+        (hasPlace && !hasCareer && !hasFinancial)
+        
+        if hasPlace && hasCareer && hasFinancial {
+            CurrencyText(amount: goal.financial!.income, font: .title3)
+            
+            if goal.goods.isEmpty == false || goal.skills.isEmpty == false {
+                Spacer(minLength: 32)
+                goodsAndSkills(font: .title3)
+            }
+        } else if showsGoodsAndSkills {
+            Spacer(minLength: 32)
+            goodsAndSkills(font: .title3)
+        }
+    }
+    
+    @ViewBuilder
+    private func goodsAndSkills(font: Font) -> some View {
+        HStack {
+            if goal.goods.isEmpty == false {
+                Text("Goods")
+            }
+            
+            if goal.goods.isEmpty == false && goal.skills.isEmpty == false {
+                Text("**+**")
+            }
+            
+            if goal.skills.isEmpty == false {
+                Text("Skills")
+            }
+        }
+        .font(font)
     }
 }

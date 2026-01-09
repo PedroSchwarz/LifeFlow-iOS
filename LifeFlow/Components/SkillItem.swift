@@ -36,7 +36,7 @@ struct SkillItem: View {
                 }
                 
                 if collapsed == false {
-                    GoalImagePreview(data: skill.image)
+                    GoalImagePreview(data: skill.image, maxHeight: 150)
                 }
             }
             

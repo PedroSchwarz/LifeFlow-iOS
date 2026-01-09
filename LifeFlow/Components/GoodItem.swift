@@ -8,8 +8,6 @@
 import SwiftUI
 
 struct GoodItem: View {
-    @AppStorage("financialCurrency") private var currency: String = "USD"
-    
     let good: GoodGoal
     let collapsed: Bool
     
@@ -28,8 +26,7 @@ struct GoodItem: View {
                         .font(.title)
                 }
                 
-                Text(good.price, format: .currency(code: currency))
-                    .font(.headline)
+                CurrencyText(amount: good.price, font: .headline)
                 
                 if good.notes.isEmpty == false {
                     Text(good.notes)
@@ -37,7 +34,7 @@ struct GoodItem: View {
                 }
                 
                 if collapsed == false {
-                    GoalImagePreview(data: good.image)
+                    GoalImagePreview(data: good.image, maxHeight: 150)
                 }
             }
             

@@ -90,6 +90,8 @@ struct CareerGoalsScreen: View {
                                 }
                             }
                             .padding(.vertical, 8)
+                            .pickerStyle(.menu)
+                            .tint(.secondary)
                             
                             DatePicker("Until Date", selection: $dueDate, displayedComponents: .date)
                             

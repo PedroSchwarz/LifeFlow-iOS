@@ -9,12 +9,13 @@ import SwiftUI
 
 struct GoalImagePreview: View {
     let data: Data?
+    let maxHeight: CGFloat?
     
     var body: some View {
         if let imageData = data, let imagePreview = UIImage(data: imageData) {
             Image(uiImage: imagePreview)
                 .resizable()
-                .frame(maxWidth: .infinity, maxHeight: 150)
+                .frame(maxWidth: .infinity, maxHeight: maxHeight)
                 .cornerRadius(8)
         }
     }

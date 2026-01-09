@@ -78,7 +78,7 @@ struct PlacesGoalsScreen: View {
                                 .focused($focused)
                         }
                         
-                        GoalImagePreview(data: imageData)
+                        GoalImagePreview(data: imageData, maxHeight: 150)
                         
                         GoalImagePicker { image in
                             self.imageData = image

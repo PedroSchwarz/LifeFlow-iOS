@@ -39,6 +39,7 @@ struct LifeGoalSection<Content: View>: View {
                             if disabled {
                                 Text(subtitle)
                                     .font(.headline)
+                                    .multilineTextAlignment(.center)
                                     .monospaced()
                             }
                         }

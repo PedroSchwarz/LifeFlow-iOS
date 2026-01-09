@@ -15,14 +15,18 @@ enum Routes: Hashable {
     case goodsGoals
     case skillsGoals
     case saveLifeGoal(LifeGoal?)
+    case lifeGoalDetails(LifeGoal)
+    case settings
 }
 
 struct LifeGoalsScreen: View {
     @Environment(\.modelContext) private var modelContext
     
-    @Query(sort: \LifeGoal.endDate, order: .forward) private var goals: [LifeGoal]
+    @Query(sort: \LifeGoal.startDate, order: .forward) private var goals: [LifeGoal]
     
     @State private var path: NavigationPath = NavigationPath()
+    
+    @State private var showMicroGoalsSheet: Bool = false
     
     var body: some View {
         NavigationStack(path: $path) {
@@ -36,85 +40,44 @@ struct LifeGoalsScreen: View {
                     .listRowSeparator(.hidden)
                 } else {
                     ForEach(goals) { goal in
-                        Button {
-                            path.append(Routes.saveLifeGoal(goal))
-                        } label: {
-                            HStack {
-                                Text(goal.startDate, format: .dateTime.month().year())
-                                
-                                Text("-")
-                                
-                                Text(goal.endDate, format: .dateTime.month().year())
+                        LifeGoalItem(
+                            goal: goal,
+                            onPressed: {
+                                path.append(Routes.lifeGoalDetails(goal))
+                            },
+                            onEdit: {
+                                path.append(Routes.saveLifeGoal(goal))
                             }
-                            .font(.title2)
-                            .contentShape(.rect)
-                        }
-                        .buttonStyle(.plain)
+                        )
                     }
-                    .onDelete {
-                        for offset in $0 {
-                            do {
-                                modelContext.delete(goals[offset])
-                                try modelContext.save()
-                            } catch {
-                                print("Error while deleting life goal: \(error)")
-                            }
-                        }
-                    }
+                    .onDelete { deleteGoal($0) }
                     .listRowSeparator(.hidden)
+                    .listRowSpacing(0)
                 }
-                
-                LazyVGrid(columns: .init(repeating: .init(.flexible(), spacing: 8, alignment: .top), count: 2)) {
-                    MicroGoalBox(
-                        title: "Places Goals",
-                        subtitle: "Places to visit or life in",
-                        color: .places,
-                        onNavigate: {
-                            path.append(Routes.placesGoals)
-                        }
-                    )
-                    
-                    MicroGoalBox(
-                        title: "Career Goals",
-                        subtitle: "Positions, companies or seniority you want to achieve",
-                        color: .career,
-                        onNavigate: {
-                            path.append(Routes.careerGoals)
-                        }
-                    )
-                    
-                    MicroGoalBox(
-                        title: "Financial Goals",
-                        subtitle: "Investments, saving, and more",
-                        color: .financial,
-                        onNavigate: {
-                            path.append(Routes.financialGoals)
-                        }
-                    )
-                    
-                    MicroGoalBox(
-                        title: "Goods Goals",
-                        subtitle: "Important items you want (cars, houses, etc.",
-                        color: .goods,
-                        onNavigate: {
-                            path.append(Routes.goodsGoals)
-                        }
-                    )
-                    
-                    MicroGoalBox(
-                        title: "Skills Goals",
-                        subtitle: "Skills you want to develop or improve",
-                        color: .skills,
-                        onNavigate: {
-                            path.append(Routes.skillsGoals)
-                        }
-                    )
-                }
-                .listRowSeparator(.hidden)
             }
             .listStyle(.plain)
+            .listRowSpacing(0)
+            .scrollIndicators(.hidden)
             .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button {
+                        path.append(Routes.settings)
+                    } label: {
+                        Image(systemName: "person")
+                    }
+                }
+                
+                ToolbarItem { PrivacyButton() }
+                
+                ToolbarSpacer(.fixed)
+                
+                ToolbarItemGroup {
+                    Button {
+                        showMicroGoalsSheet = true
+                    } label: {
+                        Image(systemName: "rectangle.3.group")
+                    }
+                
                     Button {
                         path.append(Routes.saveLifeGoal(nil))
                     } label: {
@@ -124,6 +87,9 @@ struct LifeGoalsScreen: View {
             }
             .navigationTitle("LifeFlow")
             .navigationSubtitle("Plan, visualize and achieve your goals")
+            .sheet(isPresented: $showMicroGoalsSheet) {
+                MicroGoalsSheet { path.append($0) }
+            }
             .navigationDestination(for: Routes.self) { route in
                 switch route {
                 case .placesGoals:
@@ -138,7 +104,25 @@ struct LifeGoalsScreen: View {
                     SkillsGoalsScreen()
                 case .saveLifeGoal(let goal):
                     SaveLifeGoalScreen(goal: goal)
+                case .lifeGoalDetails(let goal):
+                    LifeGoalDetailsScreen(
+                        goal: goal,
+                        onEdit: { path.append(Routes.saveLifeGoal(goal)) }
+                    )
+                case .settings:
+                    SettingsScreen()
                 }
+            }
+        }
+    }
+    
+    private func deleteGoal(_ set: IndexSet) {
+        for offset in set {
+            do {
+                modelContext.delete(goals[offset])
+                try modelContext.save()
+            } catch {
+                print("Error while deleting life goal: \(error)")
             }
         }
     }

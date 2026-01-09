@@ -24,7 +24,7 @@ struct PlaceItem: View {
                     .foregroundStyle(.secondary)
             }
             
-            GoalImagePreview(data: place.image)
+            GoalImagePreview(data: place.image, maxHeight: 150)
         }
     }
 }

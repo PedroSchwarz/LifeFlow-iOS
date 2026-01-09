@@ -24,13 +24,6 @@ struct FinancialGoalsScreen: View {
     @State private var investments: Decimal = 0
     @State private var dueDate: Date = Date()
     
-    private let currencies: [String] = [
-        "AUD",
-        "BRL",
-        "EUR",
-        "USD"
-    ]
-    
     var body: some View {
         ScrollViewReader { scroll in
             List {
@@ -59,89 +52,77 @@ struct FinancialGoalsScreen: View {
                 HStack(alignment: .top, spacing: 20) {
                     GoalTimeline(centered: true, color: .financial)
                     
-                    VStack(spacing: 20) {
-                        VStack(alignment: .leading) {
-                            Picker("Currency", selection: $currency) {
-                                ForEach(currencies, id: \.self) {
-                                    Text($0)
-                                        .tag($0)
-                                }
-                            }
-                            .pickerStyle(.menu)
-                            .tint(.secondary)
-                            .padding(.vertical, 8)
-                            
-                            HStack {
-                                VStack(alignment: .leading) {
-                                    Text("Income")
-                                        .font(.title3)
-                                    
-                                    TextField("Income", value: $income, format: .currency(code: currency))
-                                        .keyboardType(.decimalPad)
-                                        .font(.title3)
-                                        .foregroundStyle(.secondary)
-                                        .focused($focused)
-                                        .id(currency)
-                                }
+                    VStack(alignment: .leading) {
+                        HStack {
+                            VStack(alignment: .leading) {
+                                Text("Income")
+                                    .font(.title3)
                                 
-                                Spacer()
-                                
-                                if self.milestone != nil {
-                                    Button {
-                                        self.milestone = nil
-                                    } label: {
-                                        Image(systemName: "trash")
-                                    }
-                                    .buttonStyle(.borderless)
-                                    .tint(.red)
-                                }
+                                TextField("Income", value: $income, format: .currency(code: currency))
+                                    .keyboardType(.decimalPad)
+                                    .font(.title3)
+                                    .foregroundStyle(.secondary)
+                                    .focused($focused)
+                                    .id(currency)
                             }
                             
-                            Text("Savings")
-                                .font(.title3)
+                            Spacer()
                             
-                            TextField("Savings", value: $savings, format: .currency(code: currency))
-                                .keyboardType(.decimalPad)
-                                .font(.title3)
-                                .foregroundStyle(.secondary)
-                                .focused($focused)
-                                .id(currency)
-                            
-                            Text("Investments")
-                                .font(.title3)
-                            
-                            TextField("Investments", value: $investments, format: .currency(code: currency))
-                                .keyboardType(.decimalPad)
-                                .font(.title3)
-                                .foregroundStyle(.secondary)
-                                .focused($focused)
-                                .id(currency)
-                            
-                            TextField("Notes", text: $notes, axis: .vertical)
-                                .textInputAutocapitalization(.sentences)
-                                .lineLimit(1...5)
-                                .font(.title3)
-                                .foregroundStyle(.secondary)
-                                .focused($focused)
-                            
-                            DatePicker("Until Date", selection: $dueDate, displayedComponents: .date)
-                            
-                            Button {
-                                if let milestone = self.milestone {
-                                    updateMilestone(milestone)
-                                } else {
-                                    insertMilestone()
+                            if self.milestone != nil {
+                                Button {
+                                    self.milestone = nil
+                                } label: {
+                                    Image(systemName: "trash")
                                 }
-                                
-                                saveMilestone()
-                            } label: {
-                                Image(systemName: "checkmark")
-                                    .frame(maxWidth: .infinity)
+                                .buttonStyle(.borderless)
+                                .tint(.red)
                             }
-                            .buttonStyle(.glassProminent)
-                            .tint(.green)
-                            .disabled(income <= 0)
                         }
+                        
+                        Text("Savings")
+                            .font(.title3)
+                        
+                        TextField("Savings", value: $savings, format: .currency(code: currency))
+                            .keyboardType(.decimalPad)
+                            .font(.title3)
+                            .foregroundStyle(.secondary)
+                            .focused($focused)
+                            .id(currency)
+                        
+                        Text("Investments")
+                            .font(.title3)
+                        
+                        TextField("Investments", value: $investments, format: .currency(code: currency))
+                            .keyboardType(.decimalPad)
+                            .font(.title3)
+                            .foregroundStyle(.secondary)
+                            .focused($focused)
+                            .id(currency)
+                        
+                        TextField("Notes", text: $notes, axis: .vertical)
+                            .textInputAutocapitalization(.sentences)
+                            .lineLimit(1...5)
+                            .font(.title3)
+                            .foregroundStyle(.secondary)
+                            .focused($focused)
+                        
+                        DatePicker("Until Date", selection: $dueDate, displayedComponents: .date)
+                        
+                        Button {
+                            if let milestone = self.milestone {
+                                updateMilestone(milestone)
+                            } else {
+                                insertMilestone()
+                            }
+                            
+                            saveMilestone()
+                        } label: {
+                            Image(systemName: "checkmark")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.glassProminent)
+                        .tint(.green)
+                        .disabled(income <= 0)
                     }
                     .listRowSeparator(.hidden)
                 }
@@ -162,6 +143,10 @@ struct FinancialGoalsScreen: View {
                         Text("Close")
                     }
                 }
+            }
+            
+            ToolbarItem {
+                PrivacyButton()
             }
         }
         .onChange(of: milestone) { _, value in

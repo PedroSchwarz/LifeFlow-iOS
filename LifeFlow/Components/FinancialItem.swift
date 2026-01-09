@@ -8,8 +8,6 @@
 import SwiftUI
 
 struct FinancialItem: View {
-    @AppStorage("financialCurrency") private var currency: String = "USD"
-    
     let financial: FinancialGoal
     
     var body: some View {
@@ -18,8 +16,7 @@ struct FinancialItem: View {
                 .font(.headline)
                 .foregroundStyle(.secondary)
             
-            Text(financial.income, format: .currency(code: currency))
-                .font(.largeTitle)
+            CurrencyText(amount: financial.income, font: .largeTitle)
             
             HStack {
                 VStack(alignment: .leading) {
@@ -27,8 +24,8 @@ struct FinancialItem: View {
                         .font(.title3)
                         .foregroundStyle(.secondary)
                     
-                    Text(financial.savings, format: .currency(code: currency))
-                        .font(.title3)
+                    
+                    CurrencyText(amount: financial.savings, font: .title3)
                 }
                 
                 Spacer()
@@ -38,11 +35,9 @@ struct FinancialItem: View {
                         .font(.title3)
                         .foregroundStyle(.secondary)
                     
-                    Text(financial.investments, format: .currency(code: currency))
-                        .font(.title3)
+                    CurrencyText(amount: financial.investments, font: .title3)
                 }
             }
-            .padding(.vertical, 4)
             
             if financial.notes.isEmpty == false {
                 Text(financial.notes)

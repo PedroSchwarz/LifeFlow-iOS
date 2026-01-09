@@ -57,7 +57,7 @@ struct SaveLifeGoalScreen: View {
             )
         }
         
-        if let financialID = goal?.career?.id {
+        if let financialID = goal?.financial?.id {
             self._financial = Query(
                 filter: #Predicate<FinancialGoal> { $0.id == financialID || $0.lifeGoal == nil },
                 sort: \FinancialGoal.dueDate,
@@ -143,24 +143,24 @@ struct SaveLifeGoalScreen: View {
         skillsGoals.sorted { $0.dueDate < $1.dueDate }
     }
     
-    private var startDate: Date? {
+    private var startDate: Date {
         return [
             placeGoal?.dueDate,
             careerGoal?.dueDate,
             financialGoal?.dueDate,
             sortedGoods.lazy.map(\.dueDate).max(),
             sortedSkills.lazy.map(\.dueDate).max()
-        ].compactMap { $0 }.min()
+        ].compactMap { $0 }.min() ?? .now
     }
     
-    private var endDate: Date? {
+    private var endDate: Date {
         return [
             placeGoal?.dueDate,
             careerGoal?.dueDate,
             financialGoal?.dueDate,
             sortedGoods.lazy.map(\.dueDate).max(),
             sortedSkills.lazy.map(\.dueDate).max()
-        ].compactMap { $0 }.max()
+        ].compactMap { $0 }.max() ?? .now
     }
     
     private var isFormValid: Bool {
@@ -175,19 +175,11 @@ struct SaveLifeGoalScreen: View {
     
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 16) {
-                if let startDate = self.startDate, let endDate = self.endDate {
-                    HStack {
-                        Text(startDate, format: .dateTime.day().month().year())
-                            .font(.title2)
-                        
-                        Text(" - ")
-                        
-                        Text(endDate, format: .dateTime.day().month().year())
-                            .font(.title2)
-                    }
-                    .foregroundStyle(.secondary)
-                }
+            LazyVStack(alignment: .leading, spacing: 20) {
+                LifeGoalDatesHeader(
+                    startDate: startDate,
+                    endDate: endDate
+                )
                 
                 // MARK: - Place
                 LifeGoalSection(
@@ -222,11 +214,10 @@ struct SaveLifeGoalScreen: View {
                                     canSelect: isEmptyPlaces == false
                                 )
                             }
-                            .transition(.opacity)
+                            .transition(.blurReplace)
                         }
                     }
                 )
-                .listRowSeparator(.hidden)
                 
                 if isSelectingGoal {
                     ForEach(filteredPlaces) { place in
@@ -241,8 +232,7 @@ struct SaveLifeGoalScreen: View {
                         }
                         .buttonStyle(.plain)
                     }
-                    .listRowSeparator(.hidden)
-                    .transition(.opacity)
+                    .transition(.blurReplace)
                 }
                 
                 // MARK: - Career Path
@@ -278,11 +268,10 @@ struct SaveLifeGoalScreen: View {
                                     canSelect: isEmptyCareer == false
                                 )
                             }
-                            .transition(.opacity)
+                            .transition(.blurReplace)
                         }
                     }
                 )
-                .listRowSeparator(.hidden)
                 
                 if isSelectingCareer {
                     ForEach(filteredCareer) { path in
@@ -297,8 +286,7 @@ struct SaveLifeGoalScreen: View {
                         }
                         .buttonStyle(.plain)
                     }
-                    .listRowSeparator(.hidden)
-                    .transition(.opacity)
+                    .transition(.blurReplace)
                 }
                 
                 // MARK: - Financial Milestone
@@ -334,11 +322,10 @@ struct SaveLifeGoalScreen: View {
                                     canSelect: isEmptyFinancial == false
                                 )
                             }
-                            .transition(.opacity)
+                            .transition(.blurReplace)
                         }
                     }
                 )
-                .listRowSeparator(.hidden)
                 
                 if isSelectingFinancial {
                     ForEach(filteredFinancial) { milestone in
@@ -353,8 +340,7 @@ struct SaveLifeGoalScreen: View {
                         }
                         .buttonStyle(.plain)
                     }
-                    .listRowSeparator(.hidden)
-                    .transition(.opacity)
+                    .transition(.blurReplace)
                 }
                 
                 // MARK: - Goods
@@ -390,11 +376,10 @@ struct SaveLifeGoalScreen: View {
                                     canSelect: isEmptyGoods == false && good == sortedGoods.last
                                 )
                             }
-                            .transition(.opacity)
                         }
+                        .transition(.blurReplace)
                     }
                 )
-                .listRowSeparator(.hidden)
                 
                 if isSelectingGoods {
                     ForEach(filteredGoods) { good in
@@ -412,8 +397,7 @@ struct SaveLifeGoalScreen: View {
                         }
                         .buttonStyle(.plain)
                     }
-                    .listRowSeparator(.hidden)
-                    .transition(.opacity)
+                    .transition(.blurReplace)
                 }
                 
                 // MARK: - Skills
@@ -449,11 +433,10 @@ struct SaveLifeGoalScreen: View {
                                     canSelect: isEmptySkills == false && skill == sortedSkills.last
                                 )
                             }
-                            .transition(.opacity)
                         }
+                        .transition(.blurReplace)
                     }
                 )
-                .listRowSeparator(.hidden)
                 
                 if isSelectingSkills {
                     ForEach(filteredSkills) { skill in
@@ -471,19 +454,27 @@ struct SaveLifeGoalScreen: View {
                         }
                         .buttonStyle(.plain)
                     }
-                    .listRowSeparator(.hidden)
-                    .transition(.opacity)
+                    .transition(.blurReplace)
                 }
             }
             .padding()
         }
         .scrollIndicators(.hidden)
         .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem {
+                PrivacyButton()
+            }
+            
+            ToolbarSpacer(.fixed)
+            
+            ToolbarItem {
                 Button {
-                    insertGoal()
+                    if let goal = self.goal {
+                        updateGoal(goal)
+                    } else {
+                        insertGoal()
+                    }
                     saveGoal()
-                    dismiss()
                 } label: {
                     Image(systemName: "checkmark")
                 }
@@ -512,15 +503,26 @@ struct SaveLifeGoalScreen: View {
                 financial: financialGoal,
                 skills: skillsGoals,
                 goods: goodsGoals,
-                startDate: startDate ?? .now,
-                endDate: endDate ?? .now
+                startDate: startDate,
+                endDate: endDate
             )
         )
+    }
+    
+    private func updateGoal(_ goal: LifeGoal) {
+        goal.place = placeGoal
+        goal.career = careerGoal
+        goal.financial = financialGoal
+        goal.goods = goodsGoals
+        goal.skills = skillsGoals
+        goal.startDate = startDate
+        goal.endDate = endDate
     }
     
     private func saveGoal() {
         do {
             try modelContext.save()
+            dismiss()
         } catch {
             print("Error while inserting new LifeGoal: \(error)")
         }

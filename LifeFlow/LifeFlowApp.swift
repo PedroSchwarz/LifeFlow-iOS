@@ -10,6 +10,8 @@ import SwiftData
 
 @main
 struct LifeFlowApp: App {
+    @State var viewModel: AppViewModel = AppViewModel(localAuthService: .init())
+    
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([
             CareerGoal.self,
@@ -30,7 +32,22 @@ struct LifeFlowApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            Group {
+                if viewModel.isLoading {
+                    SplashScreen()
+                } else if viewModel.isAuthenticated {
+                    LifeGoalsScreen()
+                } else {
+                    UnlockAppScreen {
+                        Task {
+                            await viewModel.authenticate()
+                        }
+                    }
+                }
+            }
+            .task {
+                await viewModel.authenticate()
+            }
         }
         .modelContainer(sharedModelContainer)
     }

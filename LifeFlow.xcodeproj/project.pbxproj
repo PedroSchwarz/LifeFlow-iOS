@@ -10,9 +10,22 @@
 		21E4A90F2F0C1D140035EC39 /* LifeFlow.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LifeFlow.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		213085802F11679A00C7B7F6 /* Exceptions for "LifeFlow" folder in "LifeFlow" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 21E4A90E2F0C1D140035EC39 /* LifeFlow */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		21E4A9112F0C1D140035EC39 /* LifeFlow */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				213085802F11679A00C7B7F6 /* Exceptions for "LifeFlow" folder in "LifeFlow" target */,
+			);
 			path = LifeFlow;
 			sourceTree = "<group>";
 		};
@@ -256,8 +269,10 @@
 				DEVELOPMENT_TEAM = H6DH8Y24TS;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LifeFlow/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = LifeFlow;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "LifeFlow needs access to Face ID to keep your account safe.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "LifeFlow needs access to your photos to storage images";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
@@ -291,8 +306,10 @@
 				DEVELOPMENT_TEAM = H6DH8Y24TS;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = LifeFlow/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = LifeFlow;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "LifeFlow needs access to Face ID to keep your account safe.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "LifeFlow needs access to your photos to storage images";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;

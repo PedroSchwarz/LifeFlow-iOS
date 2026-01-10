@@ -30,7 +30,7 @@ struct LifeGoalsScreen: View {
     
     var body: some View {
         NavigationStack(path: $path) {
-            List {
+            Group {
                 if goals.isEmpty {
                     ContentUnavailableView(
                         "No Life Goals set up yet.",
@@ -39,25 +39,26 @@ struct LifeGoalsScreen: View {
                     )
                     .listRowSeparator(.hidden)
                 } else {
-                    ForEach(goals) { goal in
-                        LifeGoalItem(
-                            goal: goal,
-                            onPressed: {
-                                path.append(Routes.lifeGoalDetails(goal))
-                            },
-                            onEdit: {
-                                path.append(Routes.saveLifeGoal(goal))
-                            }
-                        )
+                    List {
+                        ForEach(goals) { goal in
+                            LifeGoalItem(
+                                goal: goal,
+                                onPressed: {
+                                    path.append(Routes.lifeGoalDetails(goal))
+                                },
+                                onEdit: {
+                                    path.append(Routes.saveLifeGoal(goal))
+                                }
+                            )
+                        }
+                        .onDelete { deleteGoal($0) }
+                        .listRowSeparator(.hidden)
+                        .listRowSpacing(0)
                     }
-                    .onDelete { deleteGoal($0) }
-                    .listRowSeparator(.hidden)
-                    .listRowSpacing(0)
+                    .listStyle(.plain)
+                    .scrollIndicators(.hidden)
                 }
             }
-            .listStyle(.plain)
-            .listRowSpacing(0)
-            .scrollIndicators(.hidden)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button {

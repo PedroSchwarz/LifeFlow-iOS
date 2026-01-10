@@ -89,7 +89,7 @@ struct GoodsGoalsScreen: View {
                         
                         GoalImagePreview(data: imageData, maxHeight: 150)
                         
-                        GoalImagePicker { image in
+                        GoalImagePicker(data: imageData) { image in
                             self.imageData = image
                         }
                         

@@ -11,6 +11,7 @@ import PhotosUI
 struct GoalImagePicker: View {
     @State private var selectedImage: PhotosPickerItem? = nil
     
+    let data: Data?
     let onImageSelected: (Data?) -> Void
     
     var body: some View {
@@ -31,7 +32,7 @@ struct GoalImagePicker: View {
                 }
             }
             
-            if selectedImage != nil {
+            if data != nil || selectedImage != nil {
                 Button {
                     selectedImage = nil
                     onImageSelected(nil)
@@ -46,5 +47,5 @@ struct GoalImagePicker: View {
 }
 
 #Preview {
-    GoalImagePicker { _ in }
+    GoalImagePicker(data: nil) { _ in }
 }

@@ -22,11 +22,15 @@ enum Routes: Hashable {
 struct LifeGoalsScreen: View {
     @Environment(\.modelContext) private var modelContext
     
-    @Query(sort: \LifeGoal.startDate, order: .forward) private var goals: [LifeGoal]
+    @Query private var goals: [LifeGoal]
     
     @State private var path: NavigationPath = NavigationPath()
     
     @State private var showMicroGoalsSheet: Bool = false
+    
+    var sortedGoals: [LifeGoal] {
+        goals.sorted { $0.startDate < $1.startDate }
+    }
     
     var body: some View {
         NavigationStack(path: $path) {
@@ -40,7 +44,7 @@ struct LifeGoalsScreen: View {
                     .listRowSeparator(.hidden)
                 } else {
                     List {
-                        ForEach(goals) { goal in
+                        ForEach(sortedGoals) { goal in
                             LifeGoalItem(
                                 goal: goal,
                                 onPressed: {

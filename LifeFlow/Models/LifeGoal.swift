@@ -12,9 +12,6 @@ import SwiftData
 final class LifeGoal: Identifiable {
     @Attribute(.unique) var id: UUID
     
-    var startDate: Date
-    var endDate: Date
-    
     @Relationship(deleteRule: .nullify, inverse: \PlaceGoal.lifeGoal)
     var place: PlaceGoal?
     
@@ -32,6 +29,26 @@ final class LifeGoal: Identifiable {
     
     var createdAt: Date
     
+    var startDate: Date {
+        return [
+            place?.dueDate,
+            career?.dueDate,
+            financial?.dueDate,
+            skills.lazy.map(\.dueDate).max(),
+            goods.lazy.map(\.dueDate).max()
+        ].compactMap { $0 }.min() ?? .now
+    }
+    
+    var endDate: Date {
+        return [
+            place?.dueDate,
+            career?.dueDate,
+            financial?.dueDate,
+            skills.lazy.map(\.dueDate).max(),
+            goods.lazy.map(\.dueDate).max()
+        ].compactMap { $0 }.max() ?? .now
+    }
+    
     init(
         id: UUID = UUID(),
         place: PlaceGoal? = nil,
@@ -39,8 +56,6 @@ final class LifeGoal: Identifiable {
         financial: FinancialGoal? = nil,
         skills: [SkillGoal] = [],
         goods: [GoodGoal] = [],
-        startDate: Date,
-        endDate: Date,
         createdAt: Date = .now
     ) {
         self.id = id
@@ -49,8 +64,6 @@ final class LifeGoal: Identifiable {
         self.financial = financial
         self.goods = goods
         self.skills = skills
-        self.startDate = startDate
-        self.endDate = endDate
         self.createdAt = createdAt
     }
 }

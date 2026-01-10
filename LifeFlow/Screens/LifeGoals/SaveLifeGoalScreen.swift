@@ -503,8 +503,6 @@ struct SaveLifeGoalScreen: View {
                 financial: financialGoal,
                 skills: skillsGoals,
                 goods: goodsGoals,
-                startDate: startDate,
-                endDate: endDate
             )
         )
     }
@@ -515,8 +513,6 @@ struct SaveLifeGoalScreen: View {
         goal.financial = financialGoal
         goal.goods = goodsGoals
         goal.skills = skillsGoals
-        goal.startDate = startDate
-        goal.endDate = endDate
     }
     
     private func saveGoal() {

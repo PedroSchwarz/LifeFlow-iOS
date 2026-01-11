@@ -12,9 +12,10 @@ struct FinancialItem: View {
     
     var body: some View {
         VStack(alignment: .leading) {
-            Text(financial.dueDate, format: .dateTime.month().year())
-                .font(.headline)
-                .foregroundStyle(.secondary)
+            MicroGoalItemHeader(
+                dueDate: financial.dueDate,
+                isLinked: financial.isLinked
+            )
             
             CurrencyText(amount: financial.income, font: .largeTitle)
             

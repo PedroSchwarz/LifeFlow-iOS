@@ -21,6 +21,10 @@ final class FinancialGoal {
     var order: Int
     var createdAt: Date
     
+    var isLinked: Bool {
+        lifeGoal != nil
+    }
+    
     init(
         notes: String,
         income: Decimal,

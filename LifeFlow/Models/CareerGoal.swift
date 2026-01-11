@@ -21,6 +21,10 @@ final class CareerGoal {
     var order: Int
     var createdAt: Date
     
+    var isLinked: Bool {
+        lifeGoal != nil
+    }
+    
     init(
         title: String,
         notes: String,

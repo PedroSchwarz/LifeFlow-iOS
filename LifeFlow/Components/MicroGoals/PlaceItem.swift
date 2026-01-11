@@ -12,9 +12,10 @@ struct PlaceItem: View {
     
     var body: some View {
         VStack(alignment: .leading) {
-            Text(place.dueDate, format: .dateTime.month().year())
-                .font(.headline)
-                .foregroundStyle(.secondary)
+            MicroGoalItemHeader(
+                dueDate: place.dueDate,
+                isLinked: place.isLinked
+            )
             
             Text(place.name)
                 .font(.largeTitle)
@@ -24,7 +25,7 @@ struct PlaceItem: View {
                     .foregroundStyle(.secondary)
             }
             
-            GoalImagePreview(data: place.image, maxHeight: 150)
+            GoalImagePreview(data: place.image, maxHeight: .infinity)
         }
     }
 }

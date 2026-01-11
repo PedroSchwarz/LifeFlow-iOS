@@ -23,62 +23,71 @@ struct LifeGoalDetailsScreen: View {
     
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 20) {
-                LifeGoalDatesHeader(
-                    startDate: goal.startDate,
-                    endDate: goal.endDate
-                )
+            LazyVStack {
+                LifeGoalDetailsHeader(goal: goal)
                 
-                // MARK: - Place
-                if let place = goal.place {
-                    HStack(spacing: 20) {
-                        GoalTimeline(centered: false, color: .places)
-                        PlaceItem(place: place)
-                    }
-                }
-                
-                // MARK: - Career Path
-                if let career = goal.career {
-                    HStack(spacing: 20) {
-                        GoalTimeline(centered: false, color: .career)
-                        CareerItem(career: career)
-                    }
-                }
-                
-                // MARK: - Financial Milestone
-                if let financial = goal.financial {
-                    HStack(spacing: 20) {
-                        GoalTimeline(centered: false, color: .financial)
-                        FinancialItem(financial: financial)
-                    }
-                }
-                
-                // MARK: - Goods
-                if sortedGoods.isEmpty == false {
-                    HStack(spacing: 20) {
-                        GoalTimeline(centered: false, color: .goods)
-                        LazyVStack(spacing: 20) {
-                            ForEach(sortedGoods) { good in
-                                GoodItem(good: good, collapsed: true)
+                LazyVStack(alignment: .leading, spacing: 20) {
+                    LifeGoalDatesHeader(
+                        startDate: goal.startDate,
+                        endDate: goal.endDate
+                    )
+                    
+                    // MARK: - Career Path
+                    if let career = goal.career {
+                        LifeGoalDetailsSection(
+                            color: .career,
+                            title: "Working as",
+                            content: {
+                                CareerItem(career: career)
                             }
-                        }
+                        )
                     }
-                }
-                
-                // MARK: - Skills
-                if sortedSkills.isEmpty == false {
-                    HStack(spacing: 20) {
-                        GoalTimeline(centered: false, color: .skills)
-                        LazyVStack(spacing: 20) {
-                            ForEach(sortedSkills) { skill in
-                                SkillItem(skill: skill, collapsed: true)
+                    
+                    // MARK: - Financial Milestone
+                    if let financial = goal.financial {
+                        LifeGoalDetailsSection(
+                            color: .financial,
+                            title: "A financial milestone of",
+                            content: {
+                                FinancialItem(financial: financial)
                             }
-                        }
+                        )
+                    }
+                    
+                    // MARK: - Goods
+                    if sortedGoods.isEmpty == false {
+                        LifeGoalDetailsSection(
+                            color: .goods,
+                            title: "The acquisition of",
+                            content: {
+                                LazyVStack(spacing: 20) {
+                                    ForEach(sortedGoods) { good in
+                                        GoodItem(good: good, collapsed: true)
+                                    }
+                                }
+                            }
+                        )
+                    }
+                    
+                    // MARK: - Skills
+                    if sortedSkills.isEmpty == false {
+                        LifeGoalDetailsSection(
+                            color: .skills,
+                            title: "Develop the skills of",
+                            content: {
+                                LazyVStack(spacing: 20) {
+                                    ForEach(sortedSkills) { skill in
+                                        SkillItem(skill: skill, collapsed: true)
+                                    }
+                                }
+                            }
+                        )
                     }
                 }
+                .padding()
             }
-            .padding()
         }
+        .ignoresSafeArea(edges: .top)
         .scrollIndicators(.hidden)
         .toolbar {
             ToolbarItem {
@@ -95,7 +104,5 @@ struct LifeGoalDetailsScreen: View {
                 }
             }
         }
-        .navigationTitle("Life Goal")
-        .navigationSubtitle("Visualize this goal as a major step in life.")
     }
 }

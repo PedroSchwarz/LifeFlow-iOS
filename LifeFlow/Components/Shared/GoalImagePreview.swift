@@ -16,6 +16,7 @@ struct GoalImagePreview: View {
             Image(uiImage: imagePreview)
                 .resizable()
                 .frame(maxWidth: .infinity, maxHeight: maxHeight)
+                .scaledToFill()
                 .cornerRadius(8)
         }
     }

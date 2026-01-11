@@ -14,9 +14,10 @@ struct GoodItem: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading) {
-                Text(good.dueDate, format: .dateTime.month().year())
-                    .font(.headline)
-                    .foregroundStyle(.secondary)
+                MicroGoalItemHeader(
+                    dueDate: good.dueDate,
+                    isLinked: good.isLinked
+                )
                 
                 if collapsed == false {
                     Text(good.name)
@@ -34,7 +35,7 @@ struct GoodItem: View {
                 }
                 
                 if collapsed == false {
-                    GoalImagePreview(data: good.image, maxHeight: 150)
+                    GoalImagePreview(data: good.image, maxHeight: .infinity)
                 }
             }
             

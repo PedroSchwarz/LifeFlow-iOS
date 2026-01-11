@@ -24,6 +24,8 @@ struct GoodsGoalsScreen: View {
     @State private var dueDate: Date = Date()
     @State private var imageData: Data? = nil
     
+    let onNavigate: (LifeGoal) -> Void
+    
     var body: some View {
         ScrollViewReader { scroll in
             List {
@@ -35,15 +37,18 @@ struct GoodsGoalsScreen: View {
                         GoodItem(good: good, collapsed: false)
                     }
                     .swipeActions(edge: .leading) {
-                        Button {
-                            self.good = good
+                        EditGoalButton {
                             withAnimation {
+                                self.good = good
                                 scroll.scrollTo("bottom", anchor: .bottom)
                             }
-                        } label: {
-                            Image(systemName: "pencil")
                         }
-                        .tint(.blue)
+                        
+                        if let lifeGoal = good.lifeGoal {
+                            LifeGoalLinkButton {
+                                onNavigate(lifeGoal)
+                            }
+                        }
                     }
                 }
                 .onDelete { deleteGood(set: $0) }
@@ -200,5 +205,5 @@ struct GoodsGoalsScreen: View {
 }
 
 #Preview {
-    GoodsGoalsScreen()
+    GoodsGoalsScreen { _ in }
 }

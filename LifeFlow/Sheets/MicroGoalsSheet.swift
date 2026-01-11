@@ -18,7 +18,7 @@ struct MicroGoalsSheet: View {
                 LazyVGrid(columns: .init(repeating: .init(.flexible(), spacing: 8, alignment: .top), count: 2)) {
                     MicroGoalBox(
                         title: "Places Goals",
-                        subtitle: "Places to visit or life in",
+                        subtitle: "Places you want to visit or live in.",
                         color: .places,
                         onNavigate: {
                             onNavigate(.placesGoals)
@@ -28,7 +28,7 @@ struct MicroGoalsSheet: View {
                     
                     MicroGoalBox(
                         title: "Career Goals",
-                        subtitle: "Positions, companies or seniority you want to achieve",
+                        subtitle: "Positions, Companies or Seniority you want to achieve.",
                         color: .career,
                         onNavigate: {
                             onNavigate(.careerGoals)
@@ -38,7 +38,7 @@ struct MicroGoalsSheet: View {
                     
                     MicroGoalBox(
                         title: "Financial Goals",
-                        subtitle: "Investments, saving, and more",
+                        subtitle: "Income, Savings and Investments you want to make.",
                         color: .financial,
                         onNavigate: {
                             onNavigate(.financialGoals)
@@ -48,7 +48,7 @@ struct MicroGoalsSheet: View {
                     
                     MicroGoalBox(
                         title: "Goods Goals",
-                        subtitle: "Important items you want (cars, houses, etc.",
+                        subtitle: "Important Goods you want in your life.",
                         color: .goods,
                         onNavigate: {
                             onNavigate(.goodsGoals)
@@ -58,7 +58,7 @@ struct MicroGoalsSheet: View {
                     
                     MicroGoalBox(
                         title: "Skills Goals",
-                        subtitle: "Skills you want to develop or improve",
+                        subtitle: "Skills you want to develop or improve.",
                         color: .skills,
                         onNavigate: {
                             onNavigate(.skillsGoals)

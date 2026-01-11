@@ -42,14 +42,14 @@ struct LifeGoalItem: View {
                     tertiaryContent
                 }
                 .padding()
-                .frame(maxWidth: .infinity, maxHeight: 200, alignment: .topLeading)
+                .frame(maxWidth: .infinity, maxHeight: 300, alignment: .topLeading)
                 .background {
                     if let place = goal.place, let image = place.image {
                         ZStack {
-                            GoalImagePreview(data: image, maxHeight: 200)
+                            GoalImagePreview(data: image, maxHeight: 300)
                             
                             RoundedRectangle(cornerRadius: 8)
-                                .fill(.background.opacity(0.6))
+                                .fill(.black.opacity(0.6))
                         }
                     } else {
                         let goalColor = if goal.career != nil {
@@ -77,10 +77,11 @@ struct LifeGoalItem: View {
                                 .frame(maxWidth: .infinity, maxHeight: 200)
                             
                             RoundedRectangle(cornerRadius: 8)
-                                .fill(.background.opacity(0.6))
+                                .fill(.black.opacity(0.2))
                         }
                     }
                 }
+                .clipShape(.rect(cornerRadius: 8))
             }
             .contentShape(.rect)
         }
@@ -93,6 +94,7 @@ struct LifeGoalItem: View {
             }
             .tint(.blue)
         }
+        .colorScheme(.dark)
     }
     
     @ViewBuilder

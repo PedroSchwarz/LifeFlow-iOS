@@ -1,6 +1,19 @@
 {
   "fill" : {
-    "automatic-gradient" : "extended-srgb:0.00000,0.53333,1.00000,1.00000"
+    "linear-gradient" : [
+      "display-p3:0.88460,0.71872,1.00000,1.00000",
+      "display-p3:0.38510,0.68232,0.96783,1.00000"
+    ],
+    "orientation" : {
+      "start" : {
+        "x" : 0.5,
+        "y" : 0
+      },
+      "stop" : {
+        "x" : 0.5,
+        "y" : 0.7
+      }
+    }
   },
   "groups" : [
     {
@@ -10,10 +23,10 @@
           "image-name" : "Bird.svg",
           "name" : "Bird",
           "position" : {
-            "scale" : 10,
+            "scale" : 9,
             "translation-in-points" : [
-              -110.8087301349999,
-              -163.95683125
+              -115.55673050000007,
+              -132.70500099999998
             ]
           }
         },
@@ -22,10 +35,10 @@
           "image-name" : "Bird.svg",
           "name" : "Bird",
           "position" : {
-            "scale" : 10,
+            "scale" : 9,
             "translation-in-points" : [
-              -79.86798513499991,
-              -263.04455375
+              -59.863389500000096,
+              -249.38830374999998
             ]
           }
         },
@@ -34,10 +47,10 @@
           "image-name" : "Bird.svg",
           "name" : "Bird",
           "position" : {
-            "scale" : 10,
+            "scale" : 9,
             "translation-in-points" : [
-              100.4608011150001,
-              -189.51062625000003
+              93.35270000000003,
+              -178.70183199999997
             ]
           }
         },
@@ -53,10 +66,10 @@
           "image-name" : "Mountain 1 Peak.svg",
           "name" : "Mountain 1 Peak",
           "position" : {
-            "scale" : 10,
+            "scale" : 9,
             "translation-in-points" : [
-              104.50959486500005,
-              -93.95703125
+              63.53138000000001,
+              -55.94440000000003
             ]
           }
         },
@@ -64,10 +77,10 @@
           "image-name" : "Mountain 1.svg",
           "name" : "Mountain 1",
           "position" : {
-            "scale" : 10,
+            "scale" : 9,
             "translation-in-points" : [
-              108.0546875,
-              51.04296875
+              66.72196337150001,
+              63.734375
             ]
           }
         },
@@ -83,10 +96,10 @@
           "image-name" : "Mountain 2 Peak.svg",
           "name" : "Mountain 2 Peak",
           "position" : {
-            "scale" : 10,
+            "scale" : 9,
             "translation-in-points" : [
-              -102.795092635,
-              -93.95703125
+              -63.53138000000013,
+              -55.94440000000003
             ]
           }
         },
@@ -94,10 +107,10 @@
           "image-name" : "Mountain 2.svg",
           "name" : "Mountain 2",
           "position" : {
-            "scale" : 10,
+            "scale" : 9,
             "translation-in-points" : [
-              -99.25,
-              51.04296875
+              -60.34079662850013,
+              63.734375
             ]
           }
         },
@@ -105,10 +118,10 @@
           "image-name" : "Sun.svg",
           "name" : "Sun",
           "position" : {
-            "scale" : 10,
+            "scale" : 9,
             "translation-in-points" : [
               0,
-              -138.95703125
+              -130.26404049999996
             ]
           }
         }

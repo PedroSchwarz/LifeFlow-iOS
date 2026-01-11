@@ -27,7 +27,7 @@ struct MicroGoalBox: View {
             }
             .padding(8)
             .frame(maxWidth: .infinity, minHeight: 120, alignment: .topLeading)
-            .background(color.opacity(0.5))
+            .background(color.gradient.opacity(0.5))
             .clipShape(.rect(cornerRadius: 8))
         }
         .buttonStyle(.plain)

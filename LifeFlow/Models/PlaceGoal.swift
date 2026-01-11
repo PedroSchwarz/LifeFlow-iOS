@@ -20,6 +20,10 @@ final class PlaceGoal {
     var order: Int
     var createdAt: Date
     
+    var isLinked: Bool {
+        lifeGoal != nil
+    }
+    
     init(
         name: String,
         notes: String,

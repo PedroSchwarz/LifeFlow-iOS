@@ -98,15 +98,25 @@ struct LifeGoalsScreen: View {
             .navigationDestination(for: Routes.self) { route in
                 switch route {
                 case .placesGoals:
-                    PlacesGoalsScreen()
+                    PlacesGoalsScreen {
+                        path.append(Routes.lifeGoalDetails($0))
+                    }
                 case .careerGoals:
-                    CareerGoalsScreen()
+                    CareerGoalsScreen {
+                        path.append(Routes.lifeGoalDetails($0))
+                    }
                 case .financialGoals:
-                    FinancialGoalsScreen()
+                    FinancialGoalsScreen {
+                        path.append(Routes.lifeGoalDetails($0))
+                    }
                 case .goodsGoals:
-                    GoodsGoalsScreen()
+                    GoodsGoalsScreen {
+                        path.append(Routes.lifeGoalDetails($0))
+                    }
                 case .skillsGoals:
-                    SkillsGoalsScreen()
+                    SkillsGoalsScreen {
+                        path.append(Routes.lifeGoalDetails($0))
+                    }
                 case .saveLifeGoal(let goal):
                     SaveLifeGoalScreen(goal: goal)
                 case .lifeGoalDetails(let goal):

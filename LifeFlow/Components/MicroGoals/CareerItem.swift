@@ -12,9 +12,10 @@ struct CareerItem: View {
     
     var body: some View {
         VStack(alignment: .leading) {
-            Text(career.dueDate, format: .dateTime.month().year())
-                .font(.headline)
-                .foregroundStyle(.secondary)
+            MicroGoalItemHeader(
+                dueDate: career.dueDate,
+                isLinked: career.isLinked
+            )
             
             Text(career.title)
                 .font(.title)

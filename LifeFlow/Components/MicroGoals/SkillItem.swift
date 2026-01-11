@@ -14,9 +14,10 @@ struct SkillItem: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading) {
-                Text(skill.dueDate, format: .dateTime.month().year())
-                    .font(.headline)
-                    .foregroundStyle(.secondary)
+                MicroGoalItemHeader(
+                    dueDate: skill.dueDate,
+                    isLinked: skill.isLinked
+                )
                 
                 if collapsed == false {
                     Text(skill.name)
@@ -36,7 +37,7 @@ struct SkillItem: View {
                 }
                 
                 if collapsed == false {
-                    GoalImagePreview(data: skill.image, maxHeight: 150)
+                    GoalImagePreview(data: skill.image, maxHeight: .infinity)
                 }
             }
             

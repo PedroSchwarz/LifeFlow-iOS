@@ -24,6 +24,8 @@ struct FinancialGoalsScreen: View {
     @State private var investments: Decimal = 0
     @State private var dueDate: Date = Date()
     
+    let onNavigate: (LifeGoal) -> Void
+    
     var body: some View {
         ScrollViewReader { scroll in
             List {
@@ -35,15 +37,18 @@ struct FinancialGoalsScreen: View {
                         FinancialItem(financial: milestone)
                     }
                     .swipeActions(edge: .leading) {
-                        Button {
-                            self.milestone = milestone
+                        EditGoalButton {
                             withAnimation {
+                                self.milestone = milestone
                                 scroll.scrollTo("bottom", anchor: .bottom)
                             }
-                        } label: {
-                            Image(systemName: "pencil")
                         }
-                        .tint(.blue)
+                        
+                        if let lifeGoal = milestone.lifeGoal {
+                            LifeGoalLinkButton {
+                                onNavigate(lifeGoal)
+                            }
+                        }
                     }
                 }
                 .onDelete { deletePath(set: $0) }
@@ -215,5 +220,5 @@ struct FinancialGoalsScreen: View {
 }
 
 #Preview {
-    FinancialGoalsScreen()
+    FinancialGoalsScreen { _ in }
 }

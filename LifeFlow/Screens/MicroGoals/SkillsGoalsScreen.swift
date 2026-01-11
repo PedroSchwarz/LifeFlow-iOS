@@ -22,6 +22,8 @@ struct SkillsGoalsScreen: View {
     @State private var dueDate: Date = Date()
     @State private var imageData: Data? = nil
     
+    let onNavigate: (LifeGoal) -> Void
+    
     var body: some View {
         ScrollViewReader { scroll in
             List {
@@ -33,15 +35,18 @@ struct SkillsGoalsScreen: View {
                         SkillItem(skill: skill, collapsed: false)
                     }
                     .swipeActions(edge: .leading) {
-                        Button {
-                            self.skill = skill
+                        EditGoalButton {
                             withAnimation {
+                                self.skill = skill
                                 scroll.scrollTo("bottom", anchor: .bottom)
                             }
-                        } label: {
-                            Image(systemName: "pencil")
                         }
-                        .tint(.blue)
+                        
+                        if let lifeGoal = skill.lifeGoal {
+                            LifeGoalLinkButton {
+                                onNavigate(lifeGoal)
+                            }
+                        }
                     }
                 }
                 .onDelete { deleteSkill(set: $0) }
@@ -195,5 +200,5 @@ struct SkillsGoalsScreen: View {
 }
 
 #Preview {
-    SkillsGoalsScreen()
+    SkillsGoalsScreen { _ in }
 }

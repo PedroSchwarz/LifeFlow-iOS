@@ -22,6 +22,8 @@ struct CareerGoalsScreen: View {
     @State private var companySize: CompanySize = .startup
     @State private var dueDate: Date = Date()
     
+    let onNavigate: (LifeGoal) -> Void
+    
     var body: some View {
         ScrollViewReader { scroll in
             List {
@@ -33,15 +35,18 @@ struct CareerGoalsScreen: View {
                         CareerItem(career: path)
                     }
                     .swipeActions(edge: .leading) {
-                        Button {
-                            self.path = path
+                        EditGoalButton {
                             withAnimation {
+                                self.path = path
                                 scroll.scrollTo("bottom", anchor: .bottom)
                             }
-                        } label: {
-                            Image(systemName: "pencil")
                         }
-                        .tint(.blue)
+                        
+                        if let lifeGoal = path.lifeGoal {
+                            LifeGoalLinkButton {
+                                onNavigate(lifeGoal)
+                            }
+                        }
                     }
                 }
                 .onDelete { deletePath(set: $0) }
@@ -199,5 +204,5 @@ struct CareerGoalsScreen: View {
 }
 
 #Preview {
-    CareerGoalsScreen()
+    CareerGoalsScreen { _ in }
 }

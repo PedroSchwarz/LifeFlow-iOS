@@ -8,13 +8,14 @@
 import SwiftUI
 
 struct LifeGoalDetailsHeader: View {
+    @Environment(\.colorScheme) private var colorScheme
     let goal: LifeGoal
     
     private var height: CGFloat {
         if goal.place != nil {
             500
         } else {
-            200
+            250
         }
     }
     
@@ -22,7 +23,7 @@ struct LifeGoalDetailsHeader: View {
         if goal.place != nil {
             -350
         } else {
-            -50
+            -100
         }
     }
     
@@ -30,6 +31,7 @@ struct LifeGoalDetailsHeader: View {
         GeometryReader { proxy in
             let minY = proxy.frame(in: .global).minY
             let offsetSpeed: CGFloat = (minY / 0.9)
+            let overlayColor: Color = colorScheme == .dark ? .black : .white
             
             let offset = if offsetSpeed <= threshold {
                 CGFloat(threshold - minY)
@@ -75,12 +77,7 @@ struct LifeGoalDetailsHeader: View {
                 Rectangle()
                     .fill(
                         LinearGradient(
-                            colors: [
-                                .black.opacity(0.3),
-                                .black.opacity(0.5),
-                                .black.opacity(0.8),
-                                .black.opacity(1)
-                            ],
+                            colors: [.clear, overlayColor],
                             startPoint: .top,
                             endPoint: .bottom
                         )
@@ -109,7 +106,6 @@ struct LifeGoalDetailsHeader: View {
                 }
                 .padding()
                 .opacity(1 - (-minY / 200))
-                .colorScheme(.dark)
             }
             .shadow(color: goalColor.opacity(0.3), radius: minY < 0 ? (-minY / 5) : 0, y: minY < 0 ? (-minY / 5) : 0)
             .blur(radius: min(-minY / 50, 3))

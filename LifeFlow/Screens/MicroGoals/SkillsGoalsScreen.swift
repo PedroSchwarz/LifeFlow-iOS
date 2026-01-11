@@ -91,7 +91,7 @@ struct SkillsGoalsScreen: View {
                                 .focused($focused)
                         }
                         
-                        GoalImagePreview(data: imageData, maxHeight: 150)
+                        GoalImagePreview(data: imageData, maxHeight: .infinity)
                         
                         GoalImagePicker(data: imageData) { image in
                             self.imageData = image

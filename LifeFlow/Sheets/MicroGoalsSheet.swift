@@ -17,8 +17,8 @@ struct MicroGoalsSheet: View {
             List {
                 LazyVGrid(columns: .init(repeating: .init(.flexible(), spacing: 8, alignment: .top), count: 2)) {
                     MicroGoalBox(
-                        title: "Places Goals",
-                        subtitle: "Places you want to visit or live in.",
+                        title: "Places",
+                        subtitle: "Where you want to go or live.",
                         color: .places,
                         onNavigate: {
                             onNavigate(.placesGoals)
@@ -27,8 +27,8 @@ struct MicroGoalsSheet: View {
                     )
                     
                     MicroGoalBox(
-                        title: "Career Goals",
-                        subtitle: "Positions, Companies or Seniority you want to achieve.",
+                        title: "Career",
+                        subtitle: "Roles, companies, and milestones.",
                         color: .career,
                         onNavigate: {
                             onNavigate(.careerGoals)
@@ -37,8 +37,8 @@ struct MicroGoalsSheet: View {
                     )
                     
                     MicroGoalBox(
-                        title: "Financial Goals",
-                        subtitle: "Income, Savings and Investments you want to make.",
+                        title: "Finances",
+                        subtitle: "Income, savings, and investments.",
                         color: .financial,
                         onNavigate: {
                             onNavigate(.financialGoals)
@@ -47,8 +47,8 @@ struct MicroGoalsSheet: View {
                     )
                     
                     MicroGoalBox(
-                        title: "Goods Goals",
-                        subtitle: "Important Goods you want in your life.",
+                        title: "Things",
+                        subtitle: "Meaningful items you want.",
                         color: .goods,
                         onNavigate: {
                             onNavigate(.goodsGoals)
@@ -57,8 +57,8 @@ struct MicroGoalsSheet: View {
                     )
                     
                     MicroGoalBox(
-                        title: "Skills Goals",
-                        subtitle: "Skills you want to develop or improve.",
+                        title: "Skills",
+                        subtitle: "What you want to learn or improve.",
                         color: .skills,
                         onNavigate: {
                             onNavigate(.skillsGoals)
@@ -79,3 +79,4 @@ struct MicroGoalsSheet: View {
         }
     }
 }
+

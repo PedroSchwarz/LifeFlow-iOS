@@ -22,6 +22,8 @@ enum Routes: Hashable {
 struct LifeGoalsScreen: View {
     @Environment(\.modelContext) private var modelContext
     
+    @Namespace private var animation
+    
     @Query private var goals: [LifeGoal]
     
     @State private var subscriptionService = SubscriptionsService.shared
@@ -83,6 +85,7 @@ struct LifeGoalsScreen: View {
                                     toggleCompleteGoal(goal)
                                 }
                             )
+                            .matchedTransitionSource(id: goal.id, in: animation)
                         }
                         .onDelete { deleteGoal($0) }
                         .listRowSeparator(.hidden)
@@ -154,6 +157,7 @@ struct LifeGoalsScreen: View {
                         goal: goal,
                         onEdit: { path.append(Routes.saveLifeGoal(goal)) }
                     )
+                    .navigationTransition(.zoom(sourceID: goal.id, in: animation))
                 case .settings:
                     SettingsScreen()
                 }

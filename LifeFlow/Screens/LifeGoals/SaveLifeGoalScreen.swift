@@ -14,6 +14,8 @@ struct SaveLifeGoalScreen: View {
     
     @AppStorage("financialCurrency") private var currency: String = "USD"
     
+    @State private var subscriptionService = SubscriptionsService.shared
+    
     @Query(
         filter: #Predicate<PlaceGoal> { $0.lifeGoal == nil },
         sort: \PlaceGoal.dueDate, order: .forward
@@ -96,7 +98,9 @@ struct SaveLifeGoalScreen: View {
     private let calendar: Calendar = .current
     
     private var filteredPlaces: [PlaceGoal] {
-        places.filter { $0 != placeGoal }
+        let filtered = places.filter { $0 != placeGoal }
+        if subscriptionService.isPremium { return filtered }
+        else { return Array(filtered.prefix(3)) }
     }
     
     private var isEmptyPlaces: Bool {
@@ -104,7 +108,9 @@ struct SaveLifeGoalScreen: View {
     }
     
     private var filteredCareer: [CareerGoal] {
-        career.filter { $0 != careerGoal }
+        let filtered = career.filter { $0 != careerGoal }
+        if subscriptionService.isPremium { return filtered }
+        else { return Array(filtered.prefix(3)) }
     }
     
     private var isEmptyCareer: Bool {
@@ -112,7 +118,9 @@ struct SaveLifeGoalScreen: View {
     }
     
     private var filteredFinancial: [FinancialGoal] {
-        financial.filter { $0 != financialGoal }
+        let filtered = financial.filter { $0 != financialGoal }
+        if subscriptionService.isPremium { return filtered }
+        else { return Array(filtered.prefix(3)) }
     }
     
     private var isEmptyFinancial: Bool {
@@ -120,7 +128,9 @@ struct SaveLifeGoalScreen: View {
     }
     
     private var filteredGoods: [GoodGoal] {
-        goods.filter { goodsGoals.contains($0) == false }
+        let filtered = goods.filter { goodsGoals.contains($0) == false }
+        if subscriptionService.isPremium { return filtered }
+        else { return Array(filtered.prefix(3)) }
     }
     
     private var isEmptyGoods: Bool {
@@ -132,7 +142,9 @@ struct SaveLifeGoalScreen: View {
     }
     
     private var filteredSkills: [SkillGoal] {
-        skills.filter { skillsGoals.contains($0) == false }
+        let filtered = skills.filter { skillsGoals.contains($0) == false }
+        if subscriptionService.isPremium { return filtered }
+        else { return Array(filtered.prefix(3)) }
     }
     
     private var isEmptySkills: Bool {

@@ -15,6 +15,8 @@ struct CareerGoalsScreen: View {
     
     @Query(sort: \CareerGoal.dueDate, order: .forward) var career: [CareerGoal]
     
+    @State private var subscriptionService = SubscriptionsService.shared
+    
     @State private var path: CareerGoal? = nil
     @State private var title: String = ""
     @State private var notes: String = ""
@@ -22,41 +24,66 @@ struct CareerGoalsScreen: View {
     @State private var companySize: CompanySize = .startup
     @State private var dueDate: Date = Date()
     
+    var sortedCareer: [CareerGoal] {
+        if subscriptionService.isPremium { return career }
+        else { return Array(career.prefix(3)) }
+    }
+    
+    var hasReachedLimit: Bool {
+        if path != nil { return false }
+        if subscriptionService.isPremium { return false }
+        else { return career.count >= 3 }
+    }
+    
     let onNavigate: (LifeGoal) -> Void
     
     var body: some View {
-        ScrollViewReader { scroll in
-            List {
-                GoalSubtitle(title: "Plan your career path from start to finish.")
-                
-                ForEach(career) { path in
-                    HStack(alignment: .center, spacing: 20) {
-                        GoalTimeline(centered: false, color: .career)
-                        CareerItem(career: path)
-                    }
-                    .swipeActions(edge: .leading) {
-                        if let lifeGoal = path.lifeGoal {
-                            LifeGoalLinkButton {
-                                onNavigate(lifeGoal)
-                            }
-                        }
-                        
-                        EditGoalButton {
-                            withAnimation {
-                                self.path = path
-                                scroll.scrollTo("bottom", anchor: .bottom)
-                            }
-                        }
-                    }
-                }
-                .onDelete { deletePath(set: $0) }
-                .listRowSeparator(.hidden)
-                
-                HStack(alignment: .top, spacing: 20) {
-                    GoalTimeline(centered: true, color: .career)
+        ZStack(alignment: .topLeading) {
+            Circle()
+                .fill(.career.opacity(0.3))
+                .frame(width: 400, height: 400)
+                .blur(radius: 50)
+                .offset(x: -150, y: -150)
+                .ignoresSafeArea(edges: [.top])
+            
+            ScrollViewReader { scroll in
+                List {
+                    GoalSubtitle(title: "Design your career path from beginning to success.")
                     
-                    VStack(spacing: 20) {
-                        VStack {
+                    MicroGoalPaywallLink(currentCount: sortedCareer.count, goalName: "Career")
+                    
+                    ForEach(sortedCareer) { path in
+                        HStack(alignment: .center, spacing: 20) {
+                            GoalTimeline(centered: false, color: .career)
+                            CareerItem(career: path)
+                        }
+                        .swipeActions(edge: .leading) {
+                            if let lifeGoal = path.lifeGoal {
+                                LifeGoalLinkButton {
+                                    onNavigate(lifeGoal)
+                                }
+                            }
+                            
+                            EditGoalButton {
+                                withAnimation {
+                                    self.path = path
+                                    scroll.scrollTo("bottom", anchor: .top)
+                                }
+                            }
+                        }
+                    }
+                    .onDelete { deletePath(set: $0) }
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    
+                    if path != nil {
+                        MicroDivider()
+                    }
+                    
+                    HStack(alignment: .top, spacing: 20) {
+                        GoalTimeline(centered: true, color: .career)
+                        
+                        VStack(spacing: 16) {
                             HStack {
                                 TextField("Title/Position", text: $title)
                                     .textInputAutocapitalization(.words)
@@ -67,7 +94,9 @@ struct CareerGoalsScreen: View {
                                 
                                 if self.path != nil {
                                     Button {
-                                        self.path = nil
+                                        withAnimation {
+                                            self.path = nil
+                                        }
                                     } label: {
                                         Image(systemName: "trash")
                                     }
@@ -94,7 +123,6 @@ struct CareerGoalsScreen: View {
                                         .tag($0)
                                 }
                             }
-                            .padding(.vertical, 8)
                             .pickerStyle(.menu)
                             .tint(.secondary)
                             
@@ -112,18 +140,20 @@ struct CareerGoalsScreen: View {
                                 Image(systemName: "checkmark")
                                     .frame(maxWidth: .infinity)
                             }
-                            .buttonStyle(.glassProminent)
+                            .buttonStyle(.glass)
                             .tint(.green)
                             .disabled(title.isEmpty)
                         }
+                        .listRowSeparator(.hidden)
                     }
                     .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    .id("bottom")
+                    .disabled(hasReachedLimit)
                 }
-                .listRowSeparator(.hidden)
-                .id("bottom")
+                .listStyle(.plain)
+                .scrollIndicators(.hidden)
             }
-            .listStyle(.plain)
-            .scrollIndicators(.hidden)
         }
         .toolbar {
             ToolbarItem(placement: .keyboard) {
@@ -153,53 +183,65 @@ struct CareerGoalsScreen: View {
     }
     
     private func insertPath() {
-        modelContext.insert(
-            CareerGoal(
-                title: title,
-                notes: notes,
-                companyName: companyName,
-                companySize: companySize,
-                dueDate: dueDate
+        withAnimation {
+            modelContext.insert(
+                CareerGoal(
+                    title: title,
+                    notes: notes,
+                    companyName: companyName,
+                    companySize: companySize,
+                    dueDate: dueDate
+                )
             )
-        )
+        }
     }
     
     private func updatePath(_ path: CareerGoal) {
-        path.title = title
-        path.notes = notes
-        path.companyName = companyName
-        path.companySize = companySize
-        path.dueDate = dueDate
+        withAnimation {
+            path.title = title
+            path.notes = notes
+            path.companyName = companyName
+            path.companySize = companySize
+            path.dueDate = dueDate
+        }
     }
     
     private func savePath() {
-        do {
-            try modelContext.save()
-            
-            self.path = nil
-            resetForm()
-        } catch {
-            print("Error saving CareerGoal: \(error)")
+        withAnimation {
+            do {
+                try modelContext.save()
+                
+                self.path = nil
+                resetForm()
+            } catch {
+                print("Error saving CareerGoal: \(error)")
+            }
         }
     }
     
     private func deletePath(set: IndexSet) {
-        for offset in set {
-            do {
-                modelContext.delete(career[offset])
-                try modelContext.save()
-            } catch {
-                print("Error while deleting path: \(error)")
+        withAnimation {
+            self.path = nil
+            
+            for offset in set {
+                do {
+                    modelContext.delete(sortedCareer[offset])
+                    try modelContext.save()
+                } catch {
+                    print("Error while deleting path: \(error)")
+                }
             }
         }
     }
     
     private func resetForm() {
-        self.title = ""
-        self.notes = ""
-        self.companyName = ""
-        self.companySize = .startup
-        self.dueDate = Date()
+        withAnimation {
+            self.title = ""
+            self.notes = ""
+            self.companyName = ""
+            self.companySize = .startup
+            self.dueDate = Date()
+        }
     }
 }
 

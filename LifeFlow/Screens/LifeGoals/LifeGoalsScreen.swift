@@ -24,12 +24,24 @@ struct LifeGoalsScreen: View {
     
     @Query private var goals: [LifeGoal]
     
+    @State private var subscriptionService = SubscriptionsService.shared
+    
     @State private var path: NavigationPath = NavigationPath()
     
     @State private var showMicroGoalsSheet: Bool = false
     
     var sortedGoals: [LifeGoal] {
-        goals.sorted { $0.startDate < $1.startDate }
+        let sorted = goals.sorted { $0.startDate < $1.startDate }
+        if subscriptionService.isPremium {
+            return sorted
+        } else {
+            return Array(sorted.prefix(3))
+        }
+    }
+    
+    var hasReachedLimit: Bool {
+        if subscriptionService.isPremium { return false }
+        else { return sortedGoals.count >= 3 }
     }
     
     var body: some View {
@@ -44,6 +56,20 @@ struct LifeGoalsScreen: View {
                     .listRowSeparator(.hidden)
                 } else {
                     List {
+                        if subscriptionService.isPremium == false {
+                            NavigationLink(value: Routes.settings) {
+                                VStack(alignment: .leading) {
+                                    Text("**\(sortedGoals.count)** out of 3 availables Life Goals Created so far")
+                                        .font(.headline)
+                                        .fontWeight(.regular)
+                                    
+                                    Text("Subscribe for unlimited access to all your Life Goals")
+                                        .font(.subheadline)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                        
                         ForEach(sortedGoals) { goal in
                             LifeGoalItem(
                                 goal: goal,
@@ -54,7 +80,7 @@ struct LifeGoalsScreen: View {
                                     path.append(Routes.saveLifeGoal(goal))
                                 },
                                 onToggleComplete: {
-                                    goal.completed.toggle()
+                                    toggleCompleteGoal(goal)
                                 }
                             )
                         }
@@ -91,10 +117,11 @@ struct LifeGoalsScreen: View {
                     } label: {
                         Image(systemName: "plus")
                     }
+                    .disabled(hasReachedLimit)
                 }
             }
             .navigationTitle("LifeFlow")
-            .navigationSubtitle("Plan, visualize and achieve your goals")
+            .navigationSubtitle("Plan. Visualize. Achieve.")
             .sheet(isPresented: $showMicroGoalsSheet) {
                 MicroGoalsSheet { path.append($0) }
             }
@@ -134,10 +161,19 @@ struct LifeGoalsScreen: View {
         }
     }
     
+    private func toggleCompleteGoal(_ goal: LifeGoal) {
+        do {
+            goal.completed.toggle()
+            try modelContext.save()
+        } catch {
+            print("Error while toggling completion of life goal: \(error)")
+        }
+    }
+    
     private func deleteGoal(_ set: IndexSet) {
         for offset in set {
             do {
-                modelContext.delete(goals[offset])
+                modelContext.delete(sortedGoals[offset])
                 try modelContext.save()
             } catch {
                 print("Error while deleting life goal: \(error)")

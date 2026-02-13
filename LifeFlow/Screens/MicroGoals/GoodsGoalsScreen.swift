@@ -17,6 +17,8 @@ struct GoodsGoalsScreen: View {
     
     @Query(sort: \GoodGoal.dueDate, order: .forward) var goods: [GoodGoal]
     
+    @State private var subscriptionService = SubscriptionsService.shared
+    
     @State private var good: GoodGoal? = nil
     @State private var name: String = ""
     @State private var notes: String = ""
@@ -24,43 +26,68 @@ struct GoodsGoalsScreen: View {
     @State private var dueDate: Date = Date()
     @State private var imageData: Data? = nil
     
+    var sortedGoods: [GoodGoal] {
+        if subscriptionService.isPremium { return goods }
+        else { return Array(goods.prefix(3)) }
+    }
+    
+    var hasReachedLimit: Bool {
+        if good != nil { return false }
+        if subscriptionService.isPremium { return false }
+        else { return goods.count >= 3 }
+    }
+    
     let onNavigate: (LifeGoal) -> Void
     
     var body: some View {
-        ScrollViewReader { scroll in
-            List {
-                GoalSubtitle(title: "Track any goods you want to acquire.")
-                
-                ForEach(goods) { good in
-                    HStack(alignment: .center, spacing: 20) {
-                        GoalTimeline(centered: false, color: .goods)
-                        GoodItem(good: good, collapsed: false)
-                    }
-                    .swipeActions(edge: .leading) {
-                        if let lifeGoal = good.lifeGoal {
-                            LifeGoalLinkButton {
-                                onNavigate(lifeGoal)
-                            }
-                        }
-                        
-                        EditGoalButton {
-                            withAnimation {
-                                self.good = good
-                                scroll.scrollTo("bottom", anchor: .bottom)
-                            }
-                        }
-                    }
-                }
-                .onDelete { deleteGood(set: $0) }
-                .listRowSeparator(.hidden)
-                
-                HStack(alignment: .top, spacing: 20) {
-                    GoalTimeline(centered: true, color: .goods)
+        ZStack(alignment: .topLeading) {
+            Circle()
+                .fill(.goods.opacity(0.3))
+                .frame(width: 400, height: 400)
+                .blur(radius: 50)
+                .offset(x: -150, y: -150)
+                .ignoresSafeArea(edges: [.top])
+            
+            ScrollViewReader { scroll in
+                List {
+                    GoalSubtitle(title: "Keep track of the assets you plan to own.")
                     
-                    VStack(spacing: 20) {
-                        VStack {
+                    MicroGoalPaywallLink(currentCount: sortedGoods.count, goalName: "Goods")
+                    
+                    ForEach(sortedGoods) { good in
+                        HStack(alignment: .center, spacing: 20) {
+                            GoalTimeline(centered: false, color: .goods)
+                            GoodItem(good: good, collapsed: false)
+                        }
+                        .swipeActions(edge: .leading) {
+                            if let lifeGoal = good.lifeGoal {
+                                LifeGoalLinkButton {
+                                    onNavigate(lifeGoal)
+                                }
+                            }
+                            
+                            EditGoalButton {
+                                withAnimation {
+                                    self.good = good
+                                    scroll.scrollTo("bottom", anchor: .top)
+                                }
+                            }
+                        }
+                    }
+                    .onDelete { deleteGood(set: $0) }
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    
+                    if good != nil {
+                        MicroDivider()
+                    }
+                    
+                    HStack(alignment: .top, spacing: 20) {
+                        GoalTimeline(centered: true, color: .goods)
+                        
+                        VStack(spacing: 16) {
                             HStack {
-                                TextField("Good's Name", text: $name)
+                                TextField("Name", text: $name)
                                     .textInputAutocapitalization(.words)
                                     .font(.title2)
                                     .focused($focused)
@@ -69,7 +96,9 @@ struct GoodsGoalsScreen: View {
                                 
                                 if self.good != nil {
                                     Button {
-                                        self.good = nil
+                                        withAnimation {
+                                            self.good = nil
+                                        }
                                     } label: {
                                         Image(systemName: "trash")
                                     }
@@ -90,37 +119,39 @@ struct GoodsGoalsScreen: View {
                                 .font(.title3)
                                 .foregroundStyle(.secondary)
                                 .focused($focused)
-                        }
-                        
-                        GoalImagePreview(data: imageData, maxHeight: .infinity)
-                        
-                        GoalImagePicker(data: imageData) { image in
-                            self.imageData = image
-                        }
-                        
-                        DatePicker("Until Date", selection: $dueDate, displayedComponents: .date)
-                        
-                        Button {
-                            if let good = self.good {
-                                updateGood(good)
-                            } else {
-                                insertGood()
+                            
+                            GoalImagePreview(data: imageData, maxHeight: .infinity)
+                            
+                            GoalImagePicker(data: imageData) { image in
+                                self.imageData = image
                             }
-                            saveGood()
-                        } label: {
-                            Image(systemName: "checkmark")
-                                .frame(maxWidth: .infinity)
+                            
+                            DatePicker("Until Date", selection: $dueDate, displayedComponents: .date)
+                            
+                            Button {
+                                if let good = self.good {
+                                    updateGood(good)
+                                } else {
+                                    insertGood()
+                                }
+                                saveGood()
+                            } label: {
+                                Image(systemName: "checkmark")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.glass)
+                            .tint(.green)
+                            .disabled(name.isEmpty)
                         }
-                        .buttonStyle(.glassProminent)
-                        .tint(.green)
-                        .disabled(name.isEmpty)
                     }
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    .id("bottom")
+                    .disabled(hasReachedLimit)
                 }
-                .listRowSeparator(.hidden)
-                .id("bottom")
+                .listStyle(.plain)
+                .scrollIndicators(.hidden)
             }
-            .listStyle(.plain)
-            .scrollIndicators(.hidden)
         }
         .toolbar {
             ToolbarItem(placement: .keyboard) {
@@ -154,53 +185,65 @@ struct GoodsGoalsScreen: View {
     }
     
     private func insertGood() {
-        modelContext.insert(
-            GoodGoal(
-                name: name,
-                notes: notes,
-                price: price,
-                image: imageData,
-                dueDate: dueDate
+        withAnimation {
+            modelContext.insert(
+                GoodGoal(
+                    name: name,
+                    notes: notes,
+                    price: price,
+                    image: imageData,
+                    dueDate: dueDate
+                )
             )
-        )
+        }
     }
     
     private func updateGood(_ good: GoodGoal) {
-        good.name = name
-        good.notes = notes
-        good.price = price
-        good.image = imageData
-        good.dueDate = dueDate
+        withAnimation {
+            good.name = name
+            good.notes = notes
+            good.price = price
+            good.image = imageData
+            good.dueDate = dueDate
+        }
     }
     
     private func saveGood() {
-        do {
-            try modelContext.save()
-            
-            self.good = nil
-            resetForm()
-        } catch {
-            print("Error saving GoodGoal: \(error)")
+        withAnimation {
+            do {
+                try modelContext.save()
+                
+                self.good = nil
+                resetForm()
+            } catch {
+                print("Error saving GoodGoal: \(error)")
+            }
         }
     }
     
     private func deleteGood(set: IndexSet) {
-        for offset in set {
-            do {
-                modelContext.delete(goods[offset])
-                try modelContext.save()
-            } catch {
-                print("Error while deleting good: \(error)")
+        withAnimation {
+            self.good = nil
+            
+            for offset in set {
+                do {
+                    modelContext.delete(sortedGoods[offset])
+                    try modelContext.save()
+                } catch {
+                    print("Error while deleting good: \(error)")
+                }
             }
         }
     }
     
     private func resetForm() {
-        self.name = ""
-        self.notes = ""
-        self.price = 0
-        self.dueDate = Date()
-        self.imageData = nil
+        withAnimation {
+            self.name = ""
+            self.notes = ""
+            self.price = 0
+            self.dueDate = Date()
+            self.imageData = nil
+        }
     }
 }
 

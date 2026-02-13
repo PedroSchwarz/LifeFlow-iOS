@@ -10,11 +10,22 @@ import SwiftUI
 struct MicroGoalsSheet: View {
     @Environment(\.dismiss) private var dismiss
     
+    @State private var subscriptionService = SubscriptionsService.shared
+    
+    var isNotPremium: Bool { subscriptionService.isPremium == false }
+    
     let onNavigate: (Routes) -> Void
     
     var body: some View {
         NavigationStack {
             List {
+                if subscriptionService.isPremium == false {
+                    NavigationLink(value: Routes.settings) {
+                        Text("Subscribe for access to more Micro Goals such as Goods and Skills.")
+                            .font(.subheadline)
+                    }
+                }
+                
                 LazyVGrid(columns: .init(repeating: .init(.flexible(), spacing: 8, alignment: .top), count: 2)) {
                     MicroGoalBox(
                         title: "Places",
@@ -55,6 +66,12 @@ struct MicroGoalsSheet: View {
                             dismiss()
                         }
                     )
+                    .disabled(isNotPremium)
+                    .overlay(alignment: .topTrailing) {
+                        Image(systemName: "lock")
+                            .foregroundStyle(.goods)
+                            .padding(8)
+                    }
                     
                     MicroGoalBox(
                         title: "Skills",
@@ -65,6 +82,12 @@ struct MicroGoalsSheet: View {
                             dismiss()
                         }
                     )
+                    .disabled(isNotPremium)
+                    .overlay(alignment: .topTrailing) {
+                        Image(systemName: "lock")
+                            .foregroundStyle(.goods)
+                            .padding(8)
+                    }
                 }
                 .listRowSeparator(.hidden)
             }
@@ -75,7 +98,12 @@ struct MicroGoalsSheet: View {
                 }
             }
             .navigationTitle("Micro Goals")
-            .navigationSubtitle("Manage your micro goals and link them together later.")
+            .navigationSubtitle("Organize your micro goals and link them together over time.")
+            .navigationDestination(for: Routes.self) { routes in
+                if routes == .settings {
+                    SettingsScreen()
+                }
+            }
         }
     }
 }

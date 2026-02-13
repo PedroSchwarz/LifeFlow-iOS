@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct LifeGoalLinkButton: View {
+    @State private var subscriptionService = SubscriptionsService.shared
+    
     let onPressed: () -> Void
     
     var body: some View {
@@ -16,7 +18,8 @@ struct LifeGoalLinkButton: View {
         } label: {
             Image(systemName: "staroflife")
         }
-        .tint(.app)
+        .tint(subscriptionService.isPremium ? .app : .gray)
+        .disabled(subscriptionService.isPremium == false)
     }
 }
 

@@ -8,10 +8,16 @@
 import SwiftUI
 
 struct LifeGoalItem: View {
+    @State private var subscriptionService = SubscriptionsService.shared
+    
     let goal: LifeGoal
     let onPressed: () -> Void
     let onEdit: () -> Void
     let onToggleComplete: () -> Void
+    
+    // Generate random delay once per item
+    private let animationDelay = Double.random(in: 0.1...1.1)
+    private let animationDuration = Double.random(in: 10...20)
     
     var body: some View {
         Button {
@@ -83,12 +89,31 @@ struct LifeGoalItem: View {
                             Color.skills
                         }
                         
-                        ZStack {
+                        ZStack(alignment: .topLeading) {
+                            Circle()
+                                .fill(goalColor.opacity(0.5))
+                                .frame(width: 250, height: 250)
+                                .blur(radius: 10)
+                                .phaseAnimator([false, true]) { content, phase in
+                                    content
+                                        .scaleEffect(phase ? 1.15 : 0.95)
+                                        .offset(
+                                            x: phase ? -55 : -75,
+                                            y: phase ? -75 : -95
+                                        )
+                                } animation: { phase in
+                                        .easeInOut(duration: animationDuration).delay(animationDelay)
+                                }
+                            
+                            
                             RoundedRectangle(cornerRadius: 8)
                                 .fill(
                                     LinearGradient(
                                         colors: [
-                                            goalColor,
+                                            .clear,
+                                            .clear,
+                                            .clear,
+                                            .clear,
                                             Color.app
                                         ],
                                        startPoint: .topLeading,
@@ -114,7 +139,8 @@ struct LifeGoalItem: View {
                 Image(systemName: goal.completed ? "arrow.uturn.backward" : "checkmark")
                     .contentTransition(.symbolEffect(.replace))
             }
-            .tint(goal.completed ? .orange : .green)
+            .tint(subscriptionService.isPremium == false ? .gray : (goal.completed ? .orange : .green))
+            .disabled(subscriptionService.isPremium == false)
             
             Button {
                 onEdit()

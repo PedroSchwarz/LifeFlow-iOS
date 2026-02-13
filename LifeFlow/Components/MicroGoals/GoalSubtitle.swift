@@ -15,6 +15,7 @@ struct GoalSubtitle: View {
             .font(.title3)
             .foregroundStyle(.secondary)
             .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
     }
 }
 

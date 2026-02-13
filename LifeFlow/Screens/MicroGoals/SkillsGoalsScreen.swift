@@ -15,6 +15,8 @@ struct SkillsGoalsScreen: View {
     
     @Query(sort: \SkillGoal.dueDate, order: .forward) var skills: [SkillGoal]
     
+    @State private var subscriptionService = SubscriptionsService.shared
+    
     @State private var skill: SkillGoal? = nil
     @State private var name: String = ""
     @State private var notes: String = ""
@@ -22,41 +24,66 @@ struct SkillsGoalsScreen: View {
     @State private var dueDate: Date = Date()
     @State private var imageData: Data? = nil
     
+    var sortedSkills: [SkillGoal] {
+        if subscriptionService.isPremium { return skills }
+        else { return Array(skills.prefix(3)) }
+    }
+    
+    var hasReachedLimit: Bool {
+        if skill != nil { return false }
+        if subscriptionService.isPremium { return false }
+        else { return skills.count >= 3 }
+    }
+    
     let onNavigate: (LifeGoal) -> Void
     
     var body: some View {
-        ScrollViewReader { scroll in
-            List {
-                GoalSubtitle(title: "Track any skills and/or hobbies that you want to develop.")
-                
-                ForEach(skills) { skill in
-                    HStack(alignment: .center, spacing: 20) {
-                        GoalTimeline(centered: false, color: .skills)
-                        SkillItem(skill: skill, collapsed: false)
-                    }
-                    .swipeActions(edge: .leading) {
-                        if let lifeGoal = skill.lifeGoal {
-                            LifeGoalLinkButton {
-                                onNavigate(lifeGoal)
-                            }
-                        }
-                        
-                        EditGoalButton {
-                            withAnimation {
-                                self.skill = skill
-                                scroll.scrollTo("bottom", anchor: .bottom)
-                            }
-                        }
-                    }
-                }
-                .onDelete { deleteSkill(set: $0) }
-                .listRowSeparator(.hidden)
-                
-                HStack(alignment: .top, spacing: 20) {
-                    GoalTimeline(centered: true, color: .skills)
+        ZStack(alignment: .topLeading) {
+            Circle()
+                .fill(.skills.opacity(0.3))
+                .frame(width: 400, height: 400)
+                .blur(radius: 50)
+                .offset(x: -150, y: -150)
+                .ignoresSafeArea(edges: [.top])
+            
+            ScrollViewReader { scroll in
+                List {
+                    GoalSubtitle(title: "Keep track of the skills and hobbies you want to grow.")
                     
-                    VStack(spacing: 20) {
-                        VStack {
+                    MicroGoalPaywallLink(currentCount: sortedSkills.count, goalName: "Skills")
+                    
+                    ForEach(sortedSkills) { skill in
+                        HStack(alignment: .center, spacing: 20) {
+                            GoalTimeline(centered: false, color: .skills)
+                            SkillItem(skill: skill, collapsed: false)
+                        }
+                        .swipeActions(edge: .leading) {
+                            if let lifeGoal = skill.lifeGoal {
+                                LifeGoalLinkButton {
+                                    onNavigate(lifeGoal)
+                                }
+                            }
+                            
+                            EditGoalButton {
+                                withAnimation {
+                                    self.skill = skill
+                                    scroll.scrollTo("bottom", anchor: .top)
+                                }
+                            }
+                        }
+                    }
+                    .onDelete { deleteSkill(set: $0) }
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    
+                    if skill != nil {
+                        MicroDivider()
+                    }
+                    
+                    HStack(alignment: .top, spacing: 20) {
+                        GoalTimeline(centered: true, color: .skills)
+                        
+                        VStack(spacing: 16) {
                             HStack {
                                 TextField("Skill's Name", text: $name)
                                     .textInputAutocapitalization(.words)
@@ -67,7 +94,9 @@ struct SkillsGoalsScreen: View {
                                 
                                 if self.skill != nil {
                                     Button {
-                                        self.skill = nil
+                                        withAnimation {
+                                            self.skill = nil
+                                        }
                                     } label: {
                                         Image(systemName: "trash")
                                     }
@@ -89,37 +118,39 @@ struct SkillsGoalsScreen: View {
                                 .font(.title3)
                                 .foregroundStyle(.secondary)
                                 .focused($focused)
-                        }
-                        
-                        GoalImagePreview(data: imageData, maxHeight: .infinity)
-                        
-                        GoalImagePicker(data: imageData) { image in
-                            self.imageData = image
-                        }
-                        
-                        DatePicker("Until Date", selection: $dueDate, displayedComponents: .date)
-                        
-                        Button {
-                            if let skill = self.skill {
-                                updateSkill(skill)
-                            } else {
-                                insertSkill()
+                            
+                            GoalImagePreview(data: imageData, maxHeight: .infinity)
+                            
+                            GoalImagePicker(data: imageData) { image in
+                                self.imageData = image
                             }
-                            saveSkill()
-                        } label: {
-                            Image(systemName: "checkmark")
-                                .frame(maxWidth: .infinity)
+                            
+                            DatePicker("Until Date", selection: $dueDate, displayedComponents: .date)
+                            
+                            Button {
+                                if let skill = self.skill {
+                                    updateSkill(skill)
+                                } else {
+                                    insertSkill()
+                                }
+                                saveSkill()
+                            } label: {
+                                Image(systemName: "checkmark")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.glass)
+                            .tint(.green)
+                            .disabled(name.isEmpty)
                         }
-                        .buttonStyle(.glassProminent)
-                        .tint(.green)
-                        .disabled(name.isEmpty)
                     }
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    .id("bottom")
+                    .disabled(hasReachedLimit)
                 }
-                .listRowSeparator(.hidden)
-                .id("bottom")
+                .listStyle(.plain)
+                .scrollIndicators(.hidden)
             }
-            .listStyle(.plain)
-            .scrollIndicators(.hidden)
         }
         .toolbar {
             ToolbarItem(placement: .keyboard) {
@@ -149,53 +180,65 @@ struct SkillsGoalsScreen: View {
     }
     
     private func insertSkill() {
-        modelContext.insert(
-            SkillGoal(
-                name: name,
-                notes: notes,
-                expectedOutcome: expectedOutcome,
-                image: imageData,
-                dueDate: dueDate
+        withAnimation {
+            modelContext.insert(
+                SkillGoal(
+                    name: name,
+                    notes: notes,
+                    expectedOutcome: expectedOutcome,
+                    image: imageData,
+                    dueDate: dueDate
+                )
             )
-        )
+        }
     }
     
     private func updateSkill(_ skill: SkillGoal) {
-        skill.name = name
-        skill.notes = notes
-        skill.expectedOutcome = expectedOutcome
-        skill.image = imageData
-        skill.dueDate = dueDate
+        withAnimation {
+            skill.name = name
+            skill.notes = notes
+            skill.expectedOutcome = expectedOutcome
+            skill.image = imageData
+            skill.dueDate = dueDate
+        }
     }
     
     private func saveSkill() {
-        do {
-            try modelContext.save()
-            
-            self.skill = nil
-            resetForm()
-        } catch {
-            print("Error saving SkillGoal: \(error)")
+        withAnimation {
+            do {
+                try modelContext.save()
+                
+                self.skill = nil
+                resetForm()
+            } catch {
+                print("Error saving SkillGoal: \(error)")
+            }
         }
     }
     
     private func deleteSkill(set: IndexSet) {
-        for offset in set {
-            do {
-                modelContext.delete(skills[offset])
-                try modelContext.save()
-            } catch {
-                print("Error while deleting skill: \(error)")
+        withAnimation {
+            self.skill = nil
+            
+            for offset in set {
+                do {
+                    modelContext.delete(skills[offset])
+                    try modelContext.save()
+                } catch {
+                    print("Error while deleting skill: \(error)")
+                }
             }
         }
     }
     
     private func resetForm() {
-        self.name = ""
-        self.notes = ""
-        self.expectedOutcome = ""
-        self.dueDate = Date()
-        self.imageData = nil
+        withAnimation {
+            self.name = ""
+            self.notes = ""
+            self.expectedOutcome = ""
+            self.dueDate = Date()
+            self.imageData = nil
+        }
     }
 }
 

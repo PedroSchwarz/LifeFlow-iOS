@@ -17,6 +17,8 @@ struct FinancialGoalsScreen: View {
     
     @Query(sort: \FinancialGoal.dueDate, order: .forward) var financial: [FinancialGoal]
     
+    @State private var subscriptionService = SubscriptionsService.shared
+    
     @State private var milestone: FinancialGoal? = nil
     @State private var notes: String = ""
     @State private var income: Decimal = 0
@@ -24,118 +26,147 @@ struct FinancialGoalsScreen: View {
     @State private var investments: Decimal = 0
     @State private var dueDate: Date = Date()
     
+    var sortedFinancial: [FinancialGoal] {
+        if subscriptionService.isPremium { return financial }
+        else { return Array(financial.prefix(3)) }
+    }
+    
+    var hasReachedLimit: Bool {
+        if milestone != nil { return false }
+        if subscriptionService.isPremium { return false }
+        else { return financial.count >= 3 }
+    }
+    
     let onNavigate: (LifeGoal) -> Void
     
     var body: some View {
-        ScrollViewReader { scroll in
-            List {
-                GoalSubtitle(title: "Track milestones for financial goals including income, investments, and savings.")
-                
-                ForEach(financial) { milestone in
-                    HStack(alignment: .center, spacing: 20) {
-                        GoalTimeline(centered: false, color: .financial)
-                        FinancialItem(financial: milestone)
-                    }
-                    .swipeActions(edge: .leading) {
-                        if let lifeGoal = milestone.lifeGoal {
-                            LifeGoalLinkButton {
-                                onNavigate(lifeGoal)
-                            }
-                        }
-                        
-                        EditGoalButton {
-                            withAnimation {
-                                self.milestone = milestone
-                                scroll.scrollTo("bottom", anchor: .bottom)
-                            }
-                        }
-                    }
-                }
-                .onDelete { deletePath(set: $0) }
-                .listRowSeparator(.hidden)
-                
-                HStack(alignment: .top, spacing: 20) {
-                    GoalTimeline(centered: true, color: .financial)
+        ZStack(alignment: .topLeading) {
+            Circle()
+                .fill(.financial.opacity(0.3))
+                .frame(width: 400, height: 400)
+                .blur(radius: 50)
+                .offset(x: -150, y: -150)
+                .ignoresSafeArea(edges: [.top])
+            
+            ScrollViewReader { scroll in
+                List {
+                    GoalSubtitle(title: "Track milestones across income, investments, and savings.")
                     
-                    VStack(alignment: .leading) {
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text("Income")
-                                    .font(.title3)
-                                
-                                TextField("Income", value: $income, format: .currency(code: currency))
-                                    .keyboardType(.decimalPad)
-                                    .font(.title3)
-                                    .foregroundStyle(.secondary)
-                                    .focused($focused)
-                                    .id(currency)
-                            }
-                            
-                            Spacer()
-                            
-                            if self.milestone != nil {
-                                Button {
-                                    self.milestone = nil
-                                } label: {
-                                    Image(systemName: "trash")
+                    MicroGoalPaywallLink(currentCount: sortedFinancial.count, goalName: "Financial")
+                    
+                    ForEach(sortedFinancial) { milestone in
+                        HStack(alignment: .center, spacing: 20) {
+                            GoalTimeline(centered: false, color: .financial)
+                            FinancialItem(financial: milestone)
+                        }
+                        .swipeActions(edge: .leading) {
+                            if let lifeGoal = milestone.lifeGoal {
+                                LifeGoalLinkButton {
+                                    onNavigate(lifeGoal)
                                 }
-                                .buttonStyle(.borderless)
-                                .tint(.red)
-                            }
-                        }
-                        
-                        Text("Savings")
-                            .font(.title3)
-                        
-                        TextField("Savings", value: $savings, format: .currency(code: currency))
-                            .keyboardType(.decimalPad)
-                            .font(.title3)
-                            .foregroundStyle(.secondary)
-                            .focused($focused)
-                            .id(currency)
-                        
-                        Text("Investments")
-                            .font(.title3)
-                        
-                        TextField("Investments", value: $investments, format: .currency(code: currency))
-                            .keyboardType(.decimalPad)
-                            .font(.title3)
-                            .foregroundStyle(.secondary)
-                            .focused($focused)
-                            .id(currency)
-                        
-                        TextField("Notes", text: $notes, axis: .vertical)
-                            .textInputAutocapitalization(.sentences)
-                            .lineLimit(1...5)
-                            .font(.title3)
-                            .foregroundStyle(.secondary)
-                            .focused($focused)
-                        
-                        DatePicker("Until Date", selection: $dueDate, displayedComponents: .date)
-                        
-                        Button {
-                            if let milestone = self.milestone {
-                                updateMilestone(milestone)
-                            } else {
-                                insertMilestone()
                             }
                             
-                            saveMilestone()
-                        } label: {
-                            Image(systemName: "checkmark")
-                                .frame(maxWidth: .infinity)
+                            EditGoalButton {
+                                withAnimation {
+                                    self.milestone = milestone
+                                    scroll.scrollTo("bottom", anchor: .top)
+                                }
+                            }
                         }
-                        .buttonStyle(.glassProminent)
-                        .tint(.green)
-                        .disabled(income <= 0)
+                    }
+                    .onDelete { deleteMilestone(set: $0) }
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    
+                    if milestone != nil { MicroDivider() }
+                    
+                    HStack(alignment: .top, spacing: 20) {
+                        GoalTimeline(centered: true, color: .financial)
+                        
+                        VStack(alignment: .leading, spacing: 16) {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 16) {
+                                    Text("Income")
+                                        .font(.title3)
+                                    
+                                    TextField("Income", value: $income, format: .currency(code: currency))
+                                        .keyboardType(.decimalPad)
+                                        .font(.title3)
+                                        .foregroundStyle(.secondary)
+                                        .focused($focused)
+                                        .id(currency)
+                                }
+                                
+                                Spacer()
+                                
+                                if self.milestone != nil {
+                                    Button {
+                                        withAnimation {
+                                            self.milestone = nil
+                                        }
+                                    } label: {
+                                        Image(systemName: "trash")
+                                    }
+                                    .buttonStyle(.borderless)
+                                    .tint(.red)
+                                }
+                            }
+                            
+                            Text("Savings")
+                                .font(.title3)
+                            
+                            TextField("Savings", value: $savings, format: .currency(code: currency))
+                                .keyboardType(.decimalPad)
+                                .font(.title3)
+                                .foregroundStyle(.secondary)
+                                .focused($focused)
+                                .id(currency)
+                            
+                            Text("Investments")
+                                .font(.title3)
+                            
+                            TextField("Investments", value: $investments, format: .currency(code: currency))
+                                .keyboardType(.decimalPad)
+                                .font(.title3)
+                                .foregroundStyle(.secondary)
+                                .focused($focused)
+                                .id(currency)
+                            
+                            TextField("Notes", text: $notes, axis: .vertical)
+                                .textInputAutocapitalization(.sentences)
+                                .lineLimit(1...5)
+                                .font(.title3)
+                                .foregroundStyle(.secondary)
+                                .focused($focused)
+                            
+                            DatePicker("Until Date", selection: $dueDate, displayedComponents: .date)
+                            
+                            Button {
+                                if let milestone = self.milestone {
+                                    updateMilestone(milestone)
+                                } else {
+                                    insertMilestone()
+                                }
+                                
+                                saveMilestone()
+                            } label: {
+                                Image(systemName: "checkmark")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.glass)
+                            .tint(.green)
+                            .disabled(income <= 0)
+                        }
+                        .listRowSeparator(.hidden)
                     }
                     .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                    .id("bottom")
+                    .disabled(hasReachedLimit)
                 }
-                .listRowSeparator(.hidden)
-                .id("bottom")
+                .listStyle(.plain)
+                .scrollIndicators(.hidden)
             }
-            .listStyle(.plain)
-            .scrollIndicators(.hidden)
         }
         .toolbar {
             ToolbarItem(placement: .keyboard) {
@@ -169,53 +200,65 @@ struct FinancialGoalsScreen: View {
     }
     
     private func insertMilestone() {
-        modelContext.insert(
-            FinancialGoal(
-                notes: notes,
-                income: income,
-                savings: savings,
-                investments: investments,
-                dueDate: dueDate
+        withAnimation {
+            modelContext.insert(
+                FinancialGoal(
+                    notes: notes,
+                    income: income,
+                    savings: savings,
+                    investments: investments,
+                    dueDate: dueDate
+                )
             )
-        )
-    }
-    
-    private func updateMilestone(_ milestone: FinancialGoal) {
-        milestone.notes = notes
-        milestone.income = income
-        milestone.savings = savings
-        milestone.investments = investments
-        milestone.dueDate = dueDate
-    }
-    
-    private func saveMilestone() {
-        do {
-            try modelContext.save()
-            
-            self.milestone = nil
-            resetForm()
-        } catch {
-            print("Error saving FinancialGoal: \(error)")
         }
     }
     
-    private func deletePath(set: IndexSet) {
-        for offset in set {
+    private func updateMilestone(_ milestone: FinancialGoal) {
+        withAnimation {
+            milestone.notes = notes
+            milestone.income = income
+            milestone.savings = savings
+            milestone.investments = investments
+            milestone.dueDate = dueDate
+        }
+    }
+    
+    private func saveMilestone() {
+        withAnimation {
             do {
-                modelContext.delete(financial[offset])
                 try modelContext.save()
+                
+                self.milestone = nil
+                resetForm()
             } catch {
-                print("Error while deleting milestone: \(error)")
+                print("Error saving FinancialGoal: \(error)")
+            }
+        }
+    }
+    
+    private func deleteMilestone(set: IndexSet) {
+        withAnimation {
+            self.milestone = nil
+            
+            for offset in set {
+                do {
+                    modelContext.delete(sortedFinancial[offset])
+                    try modelContext.save()
+                } catch {
+                    print("Error while deleting milestone: \(error)")
+                }
             }
         }
     }
     
     private func resetForm() {
-        self.notes = ""
-        self.income = 0
-        self.savings = 0
-        self.investments = 0
-        self.dueDate = Date()
+        withAnimation {
+            self.notes = ""
+            self.income = 0
+            self.savings = 0
+            self.investments = 0
+            self.dueDate = Date()
+        }
     }
 }
 

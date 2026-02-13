@@ -1,0 +1,84 @@
+{
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [
+      {
+        "locale" : "en_US",
+        "policyText" : "",
+        "policyURL" : ""
+      }
+    ]
+  },
+  "identifier" : "AAE9F466",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+
+  ],
+  "settings" : {
+    "_applicationInternalID" : "6757645708",
+    "_askToBuyEnabled" : false,
+    "_billingGracePeriodEnabled" : false,
+    "_billingIssuesEnabled" : false,
+    "_developerTeamID" : "H6DH8Y24TS",
+    "_disableDialogs" : false,
+    "_failTransactionsEnabled" : false,
+    "_lastSynchronizedDate" : 792699723.513322,
+    "_locale" : "en_US",
+    "_renewalBillingIssuesEnabled" : false,
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+
+    ],
+    "_timeRate" : 0
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "21933035",
+      "localizations" : [
+
+      ],
+      "name" : "LifeFlow - Premium",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "9.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6759165603",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Full access to premium for 1 year",
+              "displayName" : "LifeFlow Premium - Annual",
+              "locale" : "en_US"
+            },
+            {
+              "description" : "Acesso completo ao premium por 1 ano.",
+              "displayName" : "LifeFlow Premium - Anual",
+              "locale" : "pt_BR"
+            }
+          ],
+          "productID" : "br.com.pedroschwarz.LifeFlow.subscription.premium.annual",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "LifeFlow Premium - Annual",
+          "subscriptionGroupID" : "21933035",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

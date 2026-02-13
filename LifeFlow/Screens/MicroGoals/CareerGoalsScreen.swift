@@ -35,16 +35,16 @@ struct CareerGoalsScreen: View {
                         CareerItem(career: path)
                     }
                     .swipeActions(edge: .leading) {
+                        if let lifeGoal = path.lifeGoal {
+                            LifeGoalLinkButton {
+                                onNavigate(lifeGoal)
+                            }
+                        }
+                        
                         EditGoalButton {
                             withAnimation {
                                 self.path = path
                                 scroll.scrollTo("bottom", anchor: .bottom)
-                            }
-                        }
-                        
-                        if let lifeGoal = path.lifeGoal {
-                            LifeGoalLinkButton {
-                                onNavigate(lifeGoal)
                             }
                         }
                     }

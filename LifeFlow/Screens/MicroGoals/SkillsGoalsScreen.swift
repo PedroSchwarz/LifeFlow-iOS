@@ -35,16 +35,16 @@ struct SkillsGoalsScreen: View {
                         SkillItem(skill: skill, collapsed: false)
                     }
                     .swipeActions(edge: .leading) {
+                        if let lifeGoal = skill.lifeGoal {
+                            LifeGoalLinkButton {
+                                onNavigate(lifeGoal)
+                            }
+                        }
+                        
                         EditGoalButton {
                             withAnimation {
                                 self.skill = skill
                                 scroll.scrollTo("bottom", anchor: .bottom)
-                            }
-                        }
-                        
-                        if let lifeGoal = skill.lifeGoal {
-                            LifeGoalLinkButton {
-                                onNavigate(lifeGoal)
                             }
                         }
                     }

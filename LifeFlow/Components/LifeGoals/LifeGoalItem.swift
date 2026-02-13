@@ -11,13 +11,59 @@ struct LifeGoalItem: View {
     let goal: LifeGoal
     let onPressed: () -> Void
     let onEdit: () -> Void
+    let onToggleComplete: () -> Void
     
     var body: some View {
         Button {
             onPressed()
         } label: {
             HStack(spacing: 20) {
-                GoalTimeline(centered: false, color: .app)
+//                VStack {
+//                    if goal.completed {
+//                        Spacer()
+//                    }
+//                    
+//                    Circle()
+//                        .fill(goal.completed ? .green : .clear)
+//                        .overlay(
+//                            Circle()
+//                                .stroke(.app, lineWidth: 2)
+//                                .opacity(goal.completed ? 0 : 1)
+//                        )
+//                        .frame(width: 10, height: 10)
+//                        .animation(.spring(response: 0.5, dampingFraction: 0.7), value: goal.completed)
+//                    
+//                    RoundedRectangle(cornerRadius: 8)
+//                        .fill(.app.opacity(0.5))
+//                        .frame(maxWidth: 2, maxHeight: goal.completed ? 0 : .infinity)
+//                        .animation(.easeInOut(duration: 0.3).delay(0.2), value: goal.completed)
+//                    
+//                    if goal.completed {
+//                        Spacer()
+//                    }
+//                }
+                
+                VStack {
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(.green.opacity(0.5))
+                        .frame(maxWidth: 2, maxHeight: goal.completed ? .infinity : 0)
+                        .animation(.spring(response: 0.6, dampingFraction: 0.7), value: goal.completed)
+                    
+                    Circle()
+                        .fill(goal.completed ? .green : .clear)
+                        .overlay(
+                            Circle()
+                                .stroke(.app, lineWidth: 2)
+                                .opacity(goal.completed ? 0 : 1)
+                        )
+                        .frame(width: 10, height: 10)
+                        .animation(.spring(response: 0.5, dampingFraction: 0.7), value: goal.completed)
+                    
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(.app.opacity(0.5))
+                        .frame(maxWidth: 2, maxHeight: goal.completed ? 0 : .infinity)
+                        .animation(.easeInOut(duration: 0.4), value: goal.completed)
+                }
                 
                 VStack(alignment: .leading) {
                     HStack(spacing: 4) {
@@ -88,12 +134,32 @@ struct LifeGoalItem: View {
         .buttonStyle(.plain)
         .swipeActions(edge: .leading) {
             Button {
+                onToggleComplete()
+            } label: {
+                Image(systemName: goal.completed ? "arrow.uturn.backward" : "checkmark")
+                    .contentTransition(.symbolEffect(.replace))
+            }
+            .tint(goal.completed ? .orange : .green)
+            
+            Button {
                 onEdit()
             } label: {
                 Image(systemName: "pencil")
             }
             .tint(.blue)
         }
+        .overlay(alignment: .topTrailing, content: {
+            Image(systemName: "checkmark.seal.fill")
+                .padding()
+                .foregroundStyle(.goods)
+                .background {
+                    Circle()
+                        .fill(.white)
+                        .frame(width: 12, height: 12)
+                }
+                .scaleEffect(goal.completed ? 1 : 0)
+                .animation(.spring(response: 0.5, dampingFraction: 0.3).delay(0.7), value: goal.completed)
+        })
         .colorScheme(.dark)
     }
     

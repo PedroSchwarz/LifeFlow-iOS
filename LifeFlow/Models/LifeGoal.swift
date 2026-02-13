@@ -27,6 +27,8 @@ final class LifeGoal: Identifiable {
     @Relationship(deleteRule: .nullify, inverse: \GoodGoal.lifeGoal)
     var goods: [GoodGoal] = []
     
+    var completed: Bool = false
+    
     var createdAt: Date
     
     var startDate: Date {
@@ -56,6 +58,7 @@ final class LifeGoal: Identifiable {
         financial: FinancialGoal? = nil,
         skills: [SkillGoal] = [],
         goods: [GoodGoal] = [],
+        completed: Bool = false,
         createdAt: Date = .now
     ) {
         self.id = id
@@ -64,6 +67,7 @@ final class LifeGoal: Identifiable {
         self.financial = financial
         self.goods = goods
         self.skills = skills
+        self.completed = completed
         self.createdAt = createdAt
     }
 }

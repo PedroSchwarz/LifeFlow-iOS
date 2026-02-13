@@ -52,6 +52,9 @@ struct LifeGoalsScreen: View {
                                 },
                                 onEdit: {
                                     path.append(Routes.saveLifeGoal(goal))
+                                },
+                                onToggleComplete: {
+                                    goal.completed.toggle()
                                 }
                             )
                         }

@@ -37,16 +37,16 @@ struct FinancialGoalsScreen: View {
                         FinancialItem(financial: milestone)
                     }
                     .swipeActions(edge: .leading) {
+                        if let lifeGoal = milestone.lifeGoal {
+                            LifeGoalLinkButton {
+                                onNavigate(lifeGoal)
+                            }
+                        }
+                        
                         EditGoalButton {
                             withAnimation {
                                 self.milestone = milestone
                                 scroll.scrollTo("bottom", anchor: .bottom)
-                            }
-                        }
-                        
-                        if let lifeGoal = milestone.lifeGoal {
-                            LifeGoalLinkButton {
-                                onNavigate(lifeGoal)
                             }
                         }
                     }

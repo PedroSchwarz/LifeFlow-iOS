@@ -37,16 +37,16 @@ struct GoodsGoalsScreen: View {
                         GoodItem(good: good, collapsed: false)
                     }
                     .swipeActions(edge: .leading) {
+                        if let lifeGoal = good.lifeGoal {
+                            LifeGoalLinkButton {
+                                onNavigate(lifeGoal)
+                            }
+                        }
+                        
                         EditGoalButton {
                             withAnimation {
                                 self.good = good
                                 scroll.scrollTo("bottom", anchor: .bottom)
-                            }
-                        }
-                        
-                        if let lifeGoal = good.lifeGoal {
-                            LifeGoalLinkButton {
-                                onNavigate(lifeGoal)
                             }
                         }
                     }

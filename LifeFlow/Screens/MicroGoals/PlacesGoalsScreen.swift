@@ -34,16 +34,16 @@ struct PlacesGoalsScreen: View {
                         PlaceItem(place: place)
                     }
                     .swipeActions(edge: .leading) {
+                        if let lifeGoal = place.lifeGoal {
+                            LifeGoalLinkButton {
+                                onNavigate(lifeGoal)
+                            }
+                        }
+                        
                         EditGoalButton {
                             withAnimation {
                                 self.place = place
                                 scroll.scrollTo("bottom", anchor: .bottom)
-                            }
-                        }
-                        
-                        if let lifeGoal = place.lifeGoal {
-                            LifeGoalLinkButton {
-                                onNavigate(lifeGoal)
                             }
                         }
                     }

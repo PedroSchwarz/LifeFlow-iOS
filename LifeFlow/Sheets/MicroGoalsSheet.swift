@@ -47,7 +47,7 @@ struct MicroGoalsSheet: View {
                     )
                     
                     MicroGoalBox(
-                        title: "Things",
+                        title: "Goods",
                         subtitle: "Meaningful items you want.",
                         color: .goods,
                         onNavigate: {

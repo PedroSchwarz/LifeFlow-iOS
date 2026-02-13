@@ -10,12 +10,9 @@ import StoreKit
 
 struct SettingsScreen: View {
     @AppStorage("financialCurrency") private var currency: String = "USD"
-    @State private var isPremium = false
-    @State private var product: Product?
-    @State private var isLoading = false
-    @State private var showSubscriptionSheet = false
     
-    private let productID = SubscriptionsService.shared.premiumAnnualProductID
+    @State private var subscriptionService = SubscriptionsService.shared
+    @State private var showSubscriptionSheet = false
     
     private let currencies: [String] = [
         "AUD",
@@ -42,13 +39,13 @@ struct SettingsScreen: View {
             }
             
             Section {
-                if isLoading {
+                if subscriptionService.isLoading {
                     HStack {
                         ProgressView()
                         Text("Loading...")
                             .foregroundStyle(.secondary)
                     }
-                } else if isPremium {
+                } else if subscriptionService.isPremium {
                     // Active subscription view
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
@@ -71,6 +68,7 @@ struct SettingsScreen: View {
                             }
                         }
                         .font(.footnote)
+                        .buttonStyle(.borderless)
                     }
                     .padding(.vertical, 8)
                     
@@ -92,7 +90,7 @@ struct SettingsScreen: View {
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                 
-                                if let product = product {
+                                if let product = subscriptionService.product {
                                     Text(product.displayPrice + " per year")
                                         .font(.subheadline)
                                         .foregroundStyle(.primary)
@@ -112,7 +110,7 @@ struct SettingsScreen: View {
                     
                     Button("Restore Purchases") {
                         Task {
-                            await restorePurchases()
+                            try? await subscriptionService.restorePurchases()
                         }
                     }
                     .font(.footnote)
@@ -127,40 +125,11 @@ struct SettingsScreen: View {
         .sheet(isPresented: $showSubscriptionSheet) {
             SubscriptionView()
         }
-        .task {
-            await loadSubscriptionStatus()
-        }
-    }
-    
-    // MARK: - Methods
-    private func loadSubscriptionStatus() async {
-        isLoading = true
-        defer { isLoading = false }
-        
-        // Check subscription status
-        isPremium = await SubscriptionsService.shared.isPremiumAnnualActive()
-        
-        // Load product info if not premium
-        if !isPremium {
-            do {
-                let products = try await Product.products(for: [productID])
-                product = products.first
-            } catch {
-                print("Error loading product: \(error)")
-            }
-        }
-    }
-    
-    private func restorePurchases() async {
-        do {
-            try await AppStore.sync()
-            await loadSubscriptionStatus()
-        } catch {
-            print("Error restoring purchases: \(error)")
-        }
     }
 }
 
 #Preview {
-    SettingsScreen()
+    NavigationStack {
+        SettingsScreen()
+    }
 }

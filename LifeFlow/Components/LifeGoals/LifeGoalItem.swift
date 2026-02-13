@@ -18,31 +18,6 @@ struct LifeGoalItem: View {
             onPressed()
         } label: {
             HStack(spacing: 20) {
-//                VStack {
-//                    if goal.completed {
-//                        Spacer()
-//                    }
-//                    
-//                    Circle()
-//                        .fill(goal.completed ? .green : .clear)
-//                        .overlay(
-//                            Circle()
-//                                .stroke(.app, lineWidth: 2)
-//                                .opacity(goal.completed ? 0 : 1)
-//                        )
-//                        .frame(width: 10, height: 10)
-//                        .animation(.spring(response: 0.5, dampingFraction: 0.7), value: goal.completed)
-//                    
-//                    RoundedRectangle(cornerRadius: 8)
-//                        .fill(.app.opacity(0.5))
-//                        .frame(maxWidth: 2, maxHeight: goal.completed ? 0 : .infinity)
-//                        .animation(.easeInOut(duration: 0.3).delay(0.2), value: goal.completed)
-//                    
-//                    if goal.completed {
-//                        Spacer()
-//                    }
-//                }
-                
                 VStack {
                     RoundedRectangle(cornerRadius: 8)
                         .fill(.green.opacity(0.5))

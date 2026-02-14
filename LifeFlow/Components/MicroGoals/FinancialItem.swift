@@ -11,7 +11,7 @@ struct FinancialItem: View {
     let financial: FinancialGoal
     
     var body: some View {
-        VStack(alignment: .leading) {
+        VStack(alignment: .leading, spacing: 8) {
             MicroGoalItemHeader(
                 dueDate: financial.dueDate,
                 isLinked: financial.isLinked

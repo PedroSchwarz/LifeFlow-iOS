@@ -14,7 +14,7 @@ struct UnlockAppScreen: View {
         VStack(spacing: 20) {
             Text("Tap the **Unlock App** button to access your data")
                 .multilineTextAlignment(.center)
-                .monospaced()
+                .tracking(1)
             
             Button {
                 onUnlock()

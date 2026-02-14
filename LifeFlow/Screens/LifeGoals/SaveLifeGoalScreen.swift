@@ -97,6 +97,8 @@ struct SaveLifeGoalScreen: View {
     
     private let calendar: Calendar = .current
     
+    var isNotPremium: Bool { subscriptionService.isPremium == false }
+    
     private var filteredPlaces: [PlaceGoal] {
         let filtered = places.filter { $0 != placeGoal }
         if subscriptionService.isPremium { return filtered }
@@ -392,11 +394,14 @@ struct SaveLifeGoalScreen: View {
                         .transition(.blurReplace)
                     }
                 )
-                .disabled(subscriptionService.isPremium == false)
-                .overlay(alignment: .topTrailing) {
-                    Image(systemName: "lock")
-                        .foregroundStyle(Color.goods)
-                        .padding(8)
+                .if(isNotPremium) {
+                    $0
+                        .disabled(true)
+                        .overlay(alignment: .topTrailing) {
+                            Image(systemName: "lock")
+                                .foregroundStyle(Color.goods)
+                                .padding(8)
+                        }
                 }
                 
                 if isSelectingGoods {
@@ -455,11 +460,14 @@ struct SaveLifeGoalScreen: View {
                         .transition(.blurReplace)
                     }
                 )
-                .disabled(subscriptionService.isPremium == false)
-                .overlay(alignment: .topTrailing) {
-                    Image(systemName: "lock")
-                        .foregroundStyle(Color.goods)
-                        .padding(8)
+                .if(isNotPremium) {
+                    $0
+                        .disabled(true)
+                        .overlay(alignment: .topTrailing) {
+                            Image(systemName: "lock")
+                                .foregroundStyle(Color.goods)
+                                .padding(8)
+                        }
                 }
                 
                 if isSelectingSkills {

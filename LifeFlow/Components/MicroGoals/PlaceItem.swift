@@ -11,7 +11,7 @@ struct PlaceItem: View {
     let place: PlaceGoal
     
     var body: some View {
-        VStack(alignment: .leading) {
+        VStack(alignment: .leading, spacing: 8) {
             MicroGoalItemHeader(
                 dueDate: place.dueDate,
                 isLinked: place.isLinked

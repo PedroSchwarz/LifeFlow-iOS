@@ -12,43 +12,45 @@ struct SkillItem: View {
     let collapsed: Bool
     
     var body: some View {
-        HStack {
-            VStack(alignment: .leading) {
-                MicroGoalItemHeader(
-                    dueDate: skill.dueDate,
-                    isLinked: skill.isLinked
-                )
-                
-                if collapsed == false {
-                    Text(skill.name)
-                        .font(.largeTitle)
-                } else {
-                    Text(skill.name)
-                        .font(.title)
-                }
-                
-                Text(skill.expectedOutcome)
-                    .font(.headline)
-                    .foregroundStyle(.secondary)
-                
-                if skill.notes.isEmpty == false {
-                    Text(skill.notes)
-                        .foregroundStyle(.secondary)
-                }
-                
-                if collapsed == false {
-                    GoalImagePreview(data: skill.image, maxHeight: .infinity)
-                }
-            }
+        VStack(alignment: .leading, spacing: 8) {
+            MicroGoalItemHeader(
+                dueDate: skill.dueDate,
+                isLinked: skill.isLinked
+            )
             
-            if collapsed {
+            HStack {
+                VStack(alignment: .leading, spacing: 8) {
+                    if collapsed == false {
+                        Text(skill.name)
+                            .font(.largeTitle)
+                    } else {
+                        Text(skill.name)
+                            .font(.title)
+                    }
+                    
+                    Text(skill.expectedOutcome)
+                        .font(.headline)
+                        .foregroundStyle(.secondary)
+                    
+                    if skill.notes.isEmpty == false {
+                        Text(skill.notes)
+                            .foregroundStyle(.secondary)
+                    }
+                    
+                    if collapsed == false {
+                        GoalImagePreview(data: skill.image, maxHeight: .infinity)
+                    }
+                }
+                
                 Spacer()
                 
-                if let data = skill.image, let image = UIImage(data: data) {
-                    Image(uiImage: image)
-                        .resizable()
-                        .frame(width: 80, height: 80)
-                        .clipShape(.circle)
+                if collapsed {
+                    if let data = skill.image, let image = UIImage(data: data) {
+                        Image(uiImage: image)
+                            .resizable()
+                            .frame(width: 80, height: 80)
+                            .clipShape(.circle)
+                    }
                 }
             }
         }

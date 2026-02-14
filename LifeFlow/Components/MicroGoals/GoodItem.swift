@@ -12,41 +12,43 @@ struct GoodItem: View {
     let collapsed: Bool
     
     var body: some View {
-        HStack {
-            VStack(alignment: .leading) {
-                MicroGoalItemHeader(
-                    dueDate: good.dueDate,
-                    isLinked: good.isLinked
-                )
-                
-                if collapsed == false {
-                    Text(good.name)
-                        .font(.largeTitle)
-                } else {
-                    Text(good.name)
-                        .font(.title)
-                }
-                
-                CurrencyText(amount: good.price, font: .headline)
-                
-                if good.notes.isEmpty == false {
-                    Text(good.notes)
-                        .foregroundStyle(.secondary)
-                }
-                
-                if collapsed == false {
-                    GoalImagePreview(data: good.image, maxHeight: .infinity)
-                }
-            }
+        VStack(alignment: .leading, spacing: 8) {
+            MicroGoalItemHeader(
+                dueDate: good.dueDate,
+                isLinked: good.isLinked
+            )
             
-            if collapsed {
+            HStack {
+                VStack(alignment: .leading, spacing: 8) {
+                    if collapsed == false {
+                        Text(good.name)
+                            .font(.largeTitle)
+                    } else {
+                        Text(good.name)
+                            .font(.title)
+                    }
+                    
+                    CurrencyText(amount: good.price, font: .headline)
+                    
+                    if good.notes.isEmpty == false {
+                        Text(good.notes)
+                            .foregroundStyle(.secondary)
+                    }
+                    
+                    if collapsed == false {
+                        GoalImagePreview(data: good.image, maxHeight: .infinity)
+                    }
+                }
+                
                 Spacer()
                 
-                if let data = good.image, let image = UIImage(data: data) {
-                    Image(uiImage: image)
-                        .resizable()
-                        .frame(width: 80, height: 80)
-                        .clipShape(.circle)
+                if collapsed {
+                    if let data = good.image, let image = UIImage(data: data) {
+                        Image(uiImage: image)
+                            .resizable()
+                            .frame(width: 80, height: 80)
+                            .clipShape(.circle)
+                    }
                 }
             }
         }

@@ -11,7 +11,7 @@ struct CareerItem: View {
     let career: CareerGoal
     
     var body: some View {
-        VStack(alignment: .leading) {
+        VStack(alignment: .leading, spacing: 8) {
             MicroGoalItemHeader(
                 dueDate: career.dueDate,
                 isLinked: career.isLinked

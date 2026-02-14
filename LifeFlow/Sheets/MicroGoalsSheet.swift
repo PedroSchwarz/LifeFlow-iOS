@@ -67,11 +67,14 @@ struct MicroGoalsSheet: View {
                             dismiss()
                         }
                     )
-                    .disabled(isNotPremium)
-                    .overlay(alignment: .topTrailing) {
-                        Image(systemName: "lock")
-                            .foregroundStyle(.goods)
-                            .padding(8)
+                    .if(isNotPremium) {
+                        $0
+                            .disabled(true)
+                            .overlay(alignment: .topTrailing) {
+                                Image(systemName: "lock")
+                                    .foregroundStyle(.goods)
+                                    .padding(8)
+                            }
                     }
                     
                     MicroGoalBox(
@@ -83,11 +86,14 @@ struct MicroGoalsSheet: View {
                             dismiss()
                         }
                     )
-                    .disabled(isNotPremium)
-                    .overlay(alignment: .topTrailing) {
-                        Image(systemName: "lock")
-                            .foregroundStyle(.goods)
-                            .padding(8)
+                    .if(isNotPremium) {
+                        $0
+                            .disabled(true)
+                            .overlay(alignment: .topTrailing) {
+                                Image(systemName: "lock")
+                                    .foregroundStyle(.goods)
+                                    .padding(8)
+                            }
                     }
                 }
                 .listRowSeparator(.hidden)

@@ -38,6 +38,10 @@ struct LifeGoalsScreen: View {
     
     @State private var showMicroGoalsSheet: Bool = false
     
+    // Random delays for each circle to make them unique
+    private let skyDelay = Double.random(in: 0...0.5)
+    private let sunsetDelay = Double.random(in: 0...0.5)
+    
     var sortedGoals: [LifeGoal] {
         let sorted = goals.sorted { $0.startDate < $1.startDate }
         if subscriptionService.isPremium {
@@ -100,52 +104,87 @@ struct LifeGoalsScreen: View {
     
     var body: some View {
         NavigationStack(path: $path) {
-            Group {
-                if goals.isEmpty {
-                    ContentUnavailableView(
-                        "No Life Goals set up yet.",
-                        systemImage: "staroflife",
-                        description: Text("Create micro goals for your life, then link them together as Life Goals.")
-                    )
-                    .listRowSeparator(.hidden)
-                } else {
-                    List {
-                        if subscriptionService.isPremium == false {
-                            NavigationLink(value: Routes.settings) {
-                                VStack(alignment: .leading) {
-                                    Text("**\(sortedGoals.count)** out of 3 availables Life Goals Created")
-                                        .font(.headline)
-                                        .fontWeight(.regular)
-                                    
-                                    Text("Subscribe for unlimited access to all your Life Goals")
-                                        .font(.subheadline)
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
-                            .listRowSeparator(.hidden)
-                        }
-                        
-                        ForEach(filteredGoals) { goal in
-                            LifeGoalItem(
-                                goal: goal,
-                                onPressed: {
-                                    path.append(Routes.lifeGoalDetails(goal))
-                                },
-                                onEdit: {
-                                    path.append(Routes.saveLifeGoal(goal))
-                                },
-                                onToggleComplete: {
-                                    toggleCompleteGoal(goal)
-                                }
+            ZStack(alignment: .topLeading) {
+                Circle()
+                    .fill(.sky.opacity(0.5))
+                    .frame(width: 400, height: 400)
+                    .blur(radius: 50)
+                    .phaseAnimator([false, true]) { content, phase in
+                        content
+                            .scaleEffect(phase ? 1.08 : 1.0)
+                            .offset(
+                                x: phase ? -90 : -100,
+                                y: phase ? -90 : -100
                             )
-                            .matchedTransitionSource(id: goal.id, in: animation)
-                        }
-                        .onDelete { deleteGoal($0) }
-                        .listRowSeparator(.hidden)
-                        .listRowSpacing(0)
+                    } animation: { phase in
+                            .easeInOut(duration: 4.0).delay(skyDelay)
                     }
-                    .listStyle(.plain)
-                    .scrollIndicators(.hidden)
+                    .ignoresSafeArea(edges: [.top])
+                
+                Circle()
+                    .fill(.sunset.opacity(0.5))
+                    .frame(width: 250, height: 250)
+                    .blur(radius: 50)
+                    .phaseAnimator([false, true]) { content, phase in
+                        content
+                            .scaleEffect(phase ? 1.12 : 0.98)
+                            .offset(
+                                x: phase ? -95 : -105,
+                                y: phase ? -95 : -105
+                            )
+                    } animation: { phase in
+                            .easeInOut(duration: 3.5).delay(sunsetDelay)
+                    }
+                    .ignoresSafeArea(edges: [.top])
+                
+                Group {
+                    if goals.isEmpty {
+                        ContentUnavailableView(
+                            "No Life Goals set up yet.",
+                            systemImage: "staroflife",
+                            description: Text("Create micro goals for your life, then link them together as Life Goals.")
+                        )
+                        .listRowSeparator(.hidden)
+                    } else {
+                        List {
+                            if subscriptionService.isPremium == false {
+                                NavigationLink(value: Routes.settings) {
+                                    VStack(alignment: .leading) {
+                                        Text("**\(sortedGoals.count)** out of 3 availables Life Goals Created")
+                                            .font(.headline)
+                                            .fontWeight(.regular)
+                                        
+                                        Text("Subscribe for unlimited access to all your Life Goals")
+                                            .font(.subheadline)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                }
+                                .listRowSeparator(.hidden)
+                                .listRowBackground(Color.clear)
+                            }
+                            
+                            ForEach(filteredGoals) { goal in
+                                LifeGoalItem(
+                                    goal: goal,
+                                    onPressed: {
+                                        path.append(Routes.lifeGoalDetails(goal))
+                                    },
+                                    onEdit: {
+                                        path.append(Routes.saveLifeGoal(goal))
+                                    },
+                                    onToggleComplete: {
+                                        toggleCompleteGoal(goal)
+                                    }
+                                )
+                                .matchedTransitionSource(id: goal.id, in: animation)
+                            }
+                            .onDelete { deleteGoal($0) }
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
+                        }
+                        .listStyle(.plain)
+                        .scrollIndicators(.hidden)
+                    }
                 }
             }
             .toolbar {

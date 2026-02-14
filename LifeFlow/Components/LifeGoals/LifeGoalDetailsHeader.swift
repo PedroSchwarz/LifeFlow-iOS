@@ -29,6 +29,7 @@ struct LifeGoalDetailsHeader: View {
     
     var body: some View {
         GeometryReader { proxy in
+            let size = proxy.size
             let minY = proxy.frame(in: .global).minY
             let offsetSpeed: CGFloat = (minY / 0.9)
             let overlayColor: Color = colorScheme == .dark ? .black : .white
@@ -57,7 +58,8 @@ struct LifeGoalDetailsHeader: View {
                 if let place = goal.place, let data = place.image, let imagePreview = UIImage(data: data) {
                     Image(uiImage: imagePreview)
                         .resizable()
-                        .frame(maxWidth: .infinity, maxHeight: height)
+                        .scaledToFill()
+                        .frame(maxWidth: size.width, minHeight: height)
                 } else {
                     RoundedRectangle(cornerRadius: 8)
                         .fill(
@@ -70,7 +72,7 @@ struct LifeGoalDetailsHeader: View {
                                 endPoint: .bottomTrailing
                             )
                         )
-                        .frame(maxWidth: .infinity, minHeight: height)
+                        .frame(maxWidth: size.width, minHeight: height)
                 }
             }
             .overlay {

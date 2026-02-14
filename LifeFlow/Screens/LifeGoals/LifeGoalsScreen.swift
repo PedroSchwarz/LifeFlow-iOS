@@ -192,7 +192,7 @@ struct LifeGoalsScreen: View {
                     Button {
                         path.append(Routes.settings)
                     } label: {
-                        Image(systemName: "person")
+                        Image(systemName: "gearshape")
                     }
                 }
                 

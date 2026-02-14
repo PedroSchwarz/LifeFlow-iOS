@@ -32,7 +32,7 @@ struct SettingsScreen: View {
                 .pickerStyle(.menu)
                 .tint(.secondary)
             } header: {
-                Text("Global Settings")
+                Text("Customizations")
                     .font(.title)
             }
             

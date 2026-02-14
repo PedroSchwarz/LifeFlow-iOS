@@ -22,9 +22,6 @@ struct LocalAuthService {
     /// - Throws: An error describing why authentication could not be performed or failed.
     @discardableResult
     func authenticate() async throws -> Bool {
-        #if DEBUG
-        return true
-        #endif
         let context = LAContext()
         context.interactionNotAllowed = false
         

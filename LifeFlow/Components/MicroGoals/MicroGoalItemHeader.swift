@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct MicroGoalItemHeader: View {
+    @State private var subscriptionService = SubscriptionsService.shared
+    
     let dueDate: Date
     let isLinked: Bool
     
@@ -19,7 +21,7 @@ struct MicroGoalItemHeader: View {
             
             Spacer()
             
-            if isLinked {
+            if subscriptionService.isPremium && isLinked {
                 Image(systemName: "staroflife")
                     .foregroundStyle(.app)
             }

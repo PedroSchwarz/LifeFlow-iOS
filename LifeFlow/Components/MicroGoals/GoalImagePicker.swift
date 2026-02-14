@@ -43,6 +43,11 @@ struct GoalImagePicker: View {
                 .tint(.red)
             }
         }
+        .onChange(of: data, { oldValue, newValue in
+            if newValue == nil && selectedImage != nil {
+                selectedImage = nil
+            }
+        })
     }
 }
 

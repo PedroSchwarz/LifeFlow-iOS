@@ -392,6 +392,12 @@ struct SaveLifeGoalScreen: View {
                         .transition(.blurReplace)
                     }
                 )
+                .disabled(subscriptionService.isPremium == false)
+                .overlay(alignment: .topTrailing) {
+                    Image(systemName: "lock")
+                        .foregroundStyle(Color.goods)
+                        .padding(8)
+                }
                 
                 if isSelectingGoods {
                     ForEach(filteredGoods) { good in
@@ -449,6 +455,12 @@ struct SaveLifeGoalScreen: View {
                         .transition(.blurReplace)
                     }
                 )
+                .disabled(subscriptionService.isPremium == false)
+                .overlay(alignment: .topTrailing) {
+                    Image(systemName: "lock")
+                        .foregroundStyle(Color.goods)
+                        .padding(8)
+                }
                 
                 if isSelectingSkills {
                     ForEach(filteredSkills) { skill in

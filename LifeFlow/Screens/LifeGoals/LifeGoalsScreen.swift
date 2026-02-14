@@ -34,6 +34,8 @@ struct LifeGoalsScreen: View {
     
     @State private var path: NavigationPath = NavigationPath()
     
+    @State private var searchQuery: String = ""
+    
     @State private var showMicroGoalsSheet: Bool = false
     
     var sortedGoals: [LifeGoal] {
@@ -42,6 +44,52 @@ struct LifeGoalsScreen: View {
             return sorted
         } else {
             return Array(sorted.prefix(3))
+        }
+    }
+    
+    var filteredGoals: [LifeGoal] {
+        if searchQuery.isEmpty { return sortedGoals }
+        
+        let lowercasedQuery = searchQuery.lowercased()
+        
+        return sortedGoals.filter { goal in
+            // Check place name (if exists)
+            if let place = goal.place, place.name.lowercased().contains(lowercasedQuery) {
+                return true
+            }
+            
+            // Check career fields (if exists)
+            if let career = goal.career {
+                if career.title.lowercased().contains(lowercasedQuery) ||
+                    career.companyName.lowercased().contains(lowercasedQuery) {
+                    return true
+                }
+            }
+            
+            // Check financial fields (if exists) - convert Decimal to string
+            if let financial = goal.financial {
+                let incomeString = financial.income.description
+                let investmentsString = financial.investments.description
+                let savingsString = financial.savings.description
+                
+                if incomeString.lowercased().contains(lowercasedQuery) ||
+                    investmentsString.lowercased().contains(lowercasedQuery) ||
+                    savingsString.lowercased().contains(lowercasedQuery) {
+                    return true
+                }
+            }
+            
+            // Check goods (if not empty)
+            if goal.goods.contains(where: { $0.name.lowercased().contains(lowercasedQuery) }) {
+                return true
+            }
+            
+            // Check skills (if not empty)
+            if goal.skills.contains(where: { $0.name.lowercased().contains(lowercasedQuery) }) {
+                return true
+            }
+            
+            return false
         }
     }
     
@@ -77,7 +125,7 @@ struct LifeGoalsScreen: View {
                             .listRowSeparator(.hidden)
                         }
                         
-                        ForEach(sortedGoals) { goal in
+                        ForEach(filteredGoals) { goal in
                             LifeGoalItem(
                                 goal: goal,
                                 onPressed: {
@@ -127,6 +175,11 @@ struct LifeGoalsScreen: View {
                     }
                     .disabled(hasReachedLimit)
                 }
+            }
+            .if(subscriptionService.isPremium) {
+                $0
+                    .searchable(text: $searchQuery, prompt: "Search by key...")
+                    .searchToolbarBehavior(.minimize)
             }
             .navigationTitle("LifeFlow")
             .navigationSubtitle("Plan. Visualize. Achieve.")
@@ -191,7 +244,7 @@ struct LifeGoalsScreen: View {
     private func deleteGoal(_ set: IndexSet) {
         for offset in set {
             do {
-                modelContext.delete(sortedGoals[offset])
+                modelContext.delete(filteredGoals[offset])
                 try modelContext.save()
             } catch {
                 print("Error while deleting life goal: \(error)")

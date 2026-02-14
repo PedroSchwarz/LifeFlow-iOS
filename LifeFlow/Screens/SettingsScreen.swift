@@ -9,22 +9,20 @@ import SwiftUI
 import StoreKit
 
 struct SettingsScreen: View {
+    @Environment(\.openURL) var openURL
     @AppStorage("financialCurrency") private var currency: String = "USD"
+    
+    let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
     
     @State private var subscriptionService = SubscriptionsService.shared
     @State private var showSubscriptionSheet = false
     
-    private let currencies: [String] = [
-        "AUD",
-        "BRL",
-        "EUR",
-        "USD"
-    ]
-    
+    private let currencies = Locale.commonISOCurrencyCodes.sorted()
+
     var body: some View {
         Form {
             Section {
-                Picker("Select your Goals Currency", selection: $currency) {
+                Picker("Select a currency for your goals", selection: $currency) {
                     ForEach(currencies, id: \.self) {
                         Text($0)
                             .tag($0)
@@ -34,7 +32,7 @@ struct SettingsScreen: View {
                 .pickerStyle(.menu)
                 .tint(.secondary)
             } header: {
-                Text("Financial Section")
+                Text("Global Settings")
                     .font(.title)
             }
             
@@ -111,17 +109,40 @@ struct SettingsScreen: View {
                     Button("Restore Purchases") {
                         Task {
                             try? await subscriptionService.restorePurchases()
-                        }
+                        } 
                     }
                     .font(.footnote)
-                    .foregroundStyle(.secondary)
                 }
             } header: {
-                Text("Premium Subscriptions")
+                Text("Subscriptions")
+                    .font(.title)
+            }
+            
+            Section {
+                Button {
+                    if let url = URL(string: "https://apps.apple.com") {
+                        openURL(url)
+                    }
+                } label: {
+                    Label("Rate us on the App Store", systemImage: "star.fill")
+                }
+                .buttonStyle(.plain)
+            } header: {
+                Text("Support the App")
                     .font(.title)
             }
         }
         .navigationTitle("Settings")
+        .safeAreaInset(edge: .bottom, content: {
+            VStack {
+                Text("Crafted by Schwarz Software Solutions")
+                    .font(.caption)
+                
+                Text("App Version \(appVersion ?? "1.0.0")")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        })
         .sheet(isPresented: $showSubscriptionSheet) {
             SubscriptionView()
         }

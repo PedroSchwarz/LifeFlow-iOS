@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import StoreKit
 
 enum Routes: Hashable {
     case placesGoals
@@ -21,6 +22,9 @@ enum Routes: Hashable {
 
 struct LifeGoalsScreen: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.requestReview) var requestReview
+    
+    @AppStorage("appCycle") private var appCycle: Int = 0
     
     @Namespace private var animation
     
@@ -61,7 +65,7 @@ struct LifeGoalsScreen: View {
                         if subscriptionService.isPremium == false {
                             NavigationLink(value: Routes.settings) {
                                 VStack(alignment: .leading) {
-                                    Text("**\(sortedGoals.count)** out of 3 availables Life Goals Created so far")
+                                    Text("**\(sortedGoals.count)** out of 3 availables Life Goals Created")
                                         .font(.headline)
                                         .fontWeight(.regular)
                                     
@@ -70,6 +74,7 @@ struct LifeGoalsScreen: View {
                                         .foregroundStyle(.secondary)
                                 }
                             }
+                            .listRowSeparator(.hidden)
                         }
                         
                         ForEach(sortedGoals) { goal in
@@ -161,6 +166,15 @@ struct LifeGoalsScreen: View {
                 case .settings:
                     SettingsScreen()
                 }
+            }
+            .onAppear {
+                if appCycle > 5 { return }
+                 
+                if appCycle == 5 {
+                    requestReview()
+                }
+                
+                appCycle += 1
             }
         }
     }

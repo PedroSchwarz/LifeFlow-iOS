@@ -495,7 +495,7 @@ struct SaveLifeGoalScreen: View {
             }
         }
         .navigationTitle("Build a Life Goal")
-        .navigationSubtitle("Link together your micro goals and build a visual plan.")
+        .navigationSubtitle("Link your micro goals and build a visual plan.")
         .onAppear {
             if let goal = self.goal {
                 self.placeGoal = goal.place

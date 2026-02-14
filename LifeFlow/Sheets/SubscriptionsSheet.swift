@@ -58,7 +58,8 @@ struct SubscriptionView: View {
                 
                 // Features
                 VStack(alignment: .leading, spacing: 16) {
-                    FeatureRow(icon: "checkmark.circle.fill", text: "Create unlimited Life Goals and track your progress", color: .green)
+                    FeatureRow(icon: "infinity", text: "Create unlimited Life and Micro Goals and track your progress", color: .purple)
+                    FeatureRow(icon: "checkmark", text: "Complete Life Goals to mark your achievements and stay motivated.", color: .green)
                     FeatureRow(icon: "star.fill", text: "Unlock Goods and Skills micro-goals for detailed planning", color: .yellow)
                     FeatureRow(icon: "brain.fill", text: "Get AI-powered goal suggestions tailored to your journey", color: .pink)
                     FeatureRow(icon: "arrow.trianglehead.2.clockwise.rotate.90.icloud.fill", text: "Seamlessly sync your data across all your devices", color: .blue)

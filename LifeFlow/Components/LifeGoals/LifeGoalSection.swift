@@ -34,13 +34,12 @@ struct LifeGoalSection<Content: View>: View {
                             Text(title)
                                 .font(.title3)
                                 .bold()
-                                .monospaced()
                             
                             if disabled {
                                 Text(subtitle)
                                     .font(.headline)
+                                    .fontWeight(.regular)
                                     .multilineTextAlignment(.center)
-                                    .monospaced()
                             }
                         }
                     }
@@ -59,7 +58,6 @@ struct LifeGoalSection<Content: View>: View {
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .glassEffect(in: .rect(cornerRadius: 8))
                 .disabled(disabled)
             }
         }

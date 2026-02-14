@@ -24,6 +24,7 @@ struct MicroGoalsSheet: View {
                         Text("Subscribe for access to more Micro Goals such as Goods and Skills.")
                             .font(.subheadline)
                     }
+                    .listRowSeparator(.hidden)
                 }
                 
                 LazyVGrid(columns: .init(repeating: .init(.flexible(), spacing: 8, alignment: .top), count: 2)) {

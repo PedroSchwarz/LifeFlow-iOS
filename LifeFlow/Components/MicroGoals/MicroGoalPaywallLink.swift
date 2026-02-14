@@ -18,11 +18,11 @@ struct MicroGoalPaywallLink: View {
             if subscriptionService.isPremium == false {
                 NavigationLink(value: Routes.settings) {
                     VStack(alignment: .leading) {
-                        Text("**\(currentCount)** out of 3 availables \(goalName) Goals Created so far")
+                        Text("**\(currentCount)** out of 3 availables \(goalName) Goals created")
                             .font(.headline)
                             .fontWeight(.regular)
                         
-                        Text("Subscribe for unlimited access to all your \(goalName) Goals")
+                        Text("Subscribe for unlimited access to all your goals")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }

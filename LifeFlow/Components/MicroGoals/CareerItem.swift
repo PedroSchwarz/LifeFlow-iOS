@@ -34,7 +34,7 @@ struct CareerItem: View {
                 
                 Spacer(minLength: 16)
                 
-                Text("**\(career.companySize.rawValue.capitalized)** Size")
+                Text("**\(career.companySize.value)** Size")
                     .font(.subheadline)
             }
             .padding(.vertical, 8)

@@ -36,7 +36,7 @@ struct LifeGoalDetailsScreen: View {
                     if let career = goal.career {
                         LifeGoalDetailsSection(
                             color: .career,
-                            title: "Your career chapter",
+                            title: String(localized: ".yourCareerChapter", defaultValue: "Your career chapter"),
                             content: {
                                 CareerItem(career: career)
                             }
@@ -47,7 +47,7 @@ struct LifeGoalDetailsScreen: View {
                     if let financial = goal.financial {
                         LifeGoalDetailsSection(
                             color: .financial,
-                            title: "Your financial milestone",
+                            title: String(localized: ".yourFinancialMilestone", defaultValue: "Your financial milestone"),
                             content: {
                                 FinancialItem(financial: financial)
                             }
@@ -58,7 +58,7 @@ struct LifeGoalDetailsScreen: View {
                     if sortedGoods.isEmpty == false {
                         LifeGoalDetailsSection(
                             color: .goods,
-                            title: "What you come to own",
+                            title: String(localized: ".whatYouComeToOwn", defaultValue: "What you come to own"),
                             content: {
                                 LazyVStack(spacing: 20) {
                                     ForEach(sortedGoods) { good in
@@ -73,7 +73,7 @@ struct LifeGoalDetailsScreen: View {
                     if sortedSkills.isEmpty == false {
                         LifeGoalDetailsSection(
                             color: .skills,
-                            title: "Your growth journey",
+                            title: String(localized: ".yourGrowthJourney", defaultValue: "Your growth journey"),
                             content: {
                                 LazyVStack(spacing: 20) {
                                     ForEach(sortedSkills) { skill in

@@ -48,9 +48,9 @@ struct PlacesGoalsScreen: View {
             
             ScrollViewReader { scroll in
                 List {
-                    GoalSubtitle(title: "Keep track of every place you dream of visiting or living in.")
+                    GoalSubtitle(title: String(localized: ".places.title", defaultValue: "Keep track of every place you dream of visiting or living in."))
                     
-                    MicroGoalPaywallLink(currentCount: sortedPlaces.count, goalName: "Places")
+                    MicroGoalPaywallLink(currentCount: sortedPlaces.count, goalName: String(localized: ".places", defaultValue: "Places"))
                     
                     ForEach(sortedPlaces) { place in
                         HStack(alignment: .center, spacing: 20) {

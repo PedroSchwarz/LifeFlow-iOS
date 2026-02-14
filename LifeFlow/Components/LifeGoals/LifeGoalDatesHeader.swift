@@ -12,16 +12,9 @@ struct LifeGoalDatesHeader: View {
     let endDate: Date
     
     var body: some View {
-        HStack(spacing: 4) {
-            Text("From")
-            Text(startDate, format: .dateTime.day().month().year())
-                .bold()
-            Text("to")
-            Text(endDate, format: .dateTime.day().month().year())
-                .bold()
-        }
-        .font(.title2)
-        .foregroundStyle(.secondary)
+        Text("From **\(startDate, format: .dateTime.day().month().year())** to **\(endDate, format: .dateTime.day().month().year())**")
+            .font(.title2)
+            .foregroundStyle(.secondary)
     }
 }
 

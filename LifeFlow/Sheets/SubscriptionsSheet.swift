@@ -58,12 +58,36 @@ struct SubscriptionView: View {
                 
                 // Features
                 VStack(alignment: .leading, spacing: 16) {
-                    FeatureRow(icon: "infinity", text: "Create unlimited Life and Micro Goals and track your progress", color: .purple)
-                    FeatureRow(icon: "checkmark", text: "Complete Life Goals to mark your achievements and stay motivated.", color: .green)
-                    FeatureRow(icon: "star.fill", text: "Unlock Goods and Skills micro-goals for detailed planning", color: .yellow)
-                    FeatureRow(icon: "brain.fill", text: "Get AI-powered goal suggestions tailored to your journey", color: .pink)
-                    FeatureRow(icon: "arrow.trianglehead.2.clockwise.rotate.90.icloud.fill", text: "Seamlessly sync your data across all your devices", color: .blue)
-                    FeatureRow(icon: "bolt.fill", text: "Enjoy an ad-free, distraction-free experience", color: .red)
+                    FeatureRow(
+                        icon: "infinity",
+                        text: String(localized: ".unlimitedGoals", defaultValue: "Create unlimited Life and Micro Goals and track your progress"),
+                        color: .purple
+                    )
+                    FeatureRow(
+                        icon: "checkmark",
+                        text: String(localized: ".completeGoals", defaultValue: "Complete Life Goals to mark your achievements and stay motivated."),
+                        color: .green
+                    )
+                    FeatureRow(
+                        icon: "star.fill",
+                        text: String(localized: ".unlockGoodsAndSkills", defaultValue: "Unlock Goods and Skills micro-goals for detailed planning"),
+                        color: .yellow
+                    )
+                    FeatureRow(
+                        icon: "brain.fill",
+                        text: String(localized: ".getAiPoweredSuggestions", defaultValue: "Get AI-powered goal suggestions tailored to your journey"),
+                        color: .pink
+                    )
+                    FeatureRow(
+                        icon: "arrow.trianglehead.2.clockwise.rotate.90.icloud.fill",
+                        text: String(localized: ".syncData", defaultValue: "Seamlessly sync your data across all your devices"),
+                        color: .blue
+                    )
+                    FeatureRow(
+                        icon: "bolt.fill",
+                        text: String(localized: ".adfree", defaultValue: "Enjoy an ad-free, distraction-free experience"),
+                        color: .red
+                    )
                 }
                 
                 Spacer()
@@ -77,7 +101,7 @@ struct SubscriptionView: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                     
-                    if let monthlyPrice = calculateMonthlyPrice(from: product.price) {
+                    if let monthlyPrice = calculateMonthlyPrice(from: product.price, with: product.priceFormatStyle.locale) {
                         Text("Only \(monthlyPrice)/month")
                             .font(.caption)
                             .foregroundStyle(.green)
@@ -182,11 +206,11 @@ struct SubscriptionView: View {
         }
     }
     
-    private func calculateMonthlyPrice(from annualPrice: Decimal) -> String? {
+    private func calculateMonthlyPrice(from annualPrice: Decimal, with locale: Locale) -> String? {
         let monthlyPrice = annualPrice / 12
         let formatter = NumberFormatter()
         formatter.numberStyle = .currency
-        formatter.locale = Locale.current
+        formatter.locale = locale
         return formatter.string(from: monthlyPrice as NSNumber)
     }
 }

@@ -29,8 +29,8 @@ struct MicroGoalsSheet: View {
                 
                 LazyVGrid(columns: .init(repeating: .init(.flexible(), spacing: 8, alignment: .top), count: 2)) {
                     MicroGoalBox(
-                        title: "Places",
-                        subtitle: "Where you want to go or live.",
+                        title: String(localized: ".places", defaultValue: "Places"),
+                        subtitle: String(localized: ".whereYouWantToGoOrLive", defaultValue: "Where you want to go or live."),
                         color: .places,
                         onNavigate: {
                             onNavigate(.placesGoals)
@@ -39,8 +39,8 @@ struct MicroGoalsSheet: View {
                     )
                     
                     MicroGoalBox(
-                        title: "Career",
-                        subtitle: "Roles, companies, and milestones.",
+                        title: String(localized: ".career", defaultValue: "Career"),
+                        subtitle: String(localized: ".rolesCompaniesAndMilestones", defaultValue: "Roles, companies, and milestones."),
                         color: .career,
                         onNavigate: {
                             onNavigate(.careerGoals)
@@ -49,8 +49,8 @@ struct MicroGoalsSheet: View {
                     )
                     
                     MicroGoalBox(
-                        title: "Finances",
-                        subtitle: "Income, savings, and investments.",
+                        title: String(localized: ".finances", defaultValue: "Finances"),
+                        subtitle: String(localized: ".incomeSavingsAndInvestments", defaultValue: "Income, savings, and investments."),
                         color: .financial,
                         onNavigate: {
                             onNavigate(.financialGoals)
@@ -59,8 +59,8 @@ struct MicroGoalsSheet: View {
                     )
                     
                     MicroGoalBox(
-                        title: "Goods",
-                        subtitle: "Meaningful items you want.",
+                        title: String(localized: ".goods", defaultValue: "Goods"),
+                        subtitle: String(localized: ".meaningfulItemsYouWant", defaultValue: "Meaningful items you want."),
                         color: .goods,
                         onNavigate: {
                             onNavigate(.goodsGoals)
@@ -78,8 +78,8 @@ struct MicroGoalsSheet: View {
                     }
                     
                     MicroGoalBox(
-                        title: "Skills",
-                        subtitle: "What you want to learn or improve.",
+                        title: String(localized: "Skills", defaultValue: "Skills"),
+                        subtitle: String(localized: ".whatYouWantToLearnOrImprove", defaultValue: "What you want to learn or improve."),
                         color: .skills,
                         onNavigate: {
                             onNavigate(.skillsGoals)

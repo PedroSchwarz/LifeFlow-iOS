@@ -49,9 +49,9 @@ struct CareerGoalsScreen: View {
             
             ScrollViewReader { scroll in
                 List {
-                    GoalSubtitle(title: "Design your career path from beginning to success.")
+                    GoalSubtitle(title: String(localized: ".career.title", defaultValue: "Design your career path from beginning to success."))
                     
-                    MicroGoalPaywallLink(currentCount: sortedCareer.count, goalName: "Career")
+                    MicroGoalPaywallLink(currentCount: sortedCareer.count, goalName: String(localized: ".places", defaultValue: "Places"))
                     
                     ForEach(sortedCareer) { path in
                         HStack(alignment: .center, spacing: 20) {
@@ -121,14 +121,14 @@ struct CareerGoalsScreen: View {
                             
                             Picker("Company's Size", selection: $companySize) {
                                 ForEach(CompanySize.allCases, id: \.rawValue) {
-                                    Text($0.rawValue.capitalized)
+                                    Text($0.value)
                                         .tag($0)
                                 }
                             }
                             .pickerStyle(.menu)
                             .tint(.secondary)
                             
-                            DatePicker("Until Date", selection: $dueDate, displayedComponents: .date)
+                            DatePicker("Target Date", selection: $dueDate, displayedComponents: .date)
                             
                             Button {
                                 if let path = self.path {

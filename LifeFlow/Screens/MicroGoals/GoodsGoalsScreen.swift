@@ -50,9 +50,9 @@ struct GoodsGoalsScreen: View {
             
             ScrollViewReader { scroll in
                 List {
-                    GoalSubtitle(title: "Keep track of the assets you plan to own.")
+                    GoalSubtitle(title: String(localized: ".goods.title", defaultValue: "Keep track of the assets you plan to own."))
                     
-                    MicroGoalPaywallLink(currentCount: sortedGoods.count, goalName: "Goods")
+                    MicroGoalPaywallLink(currentCount: sortedGoods.count, goalName: String(localized: ".goods", defaultValue: "Goods"))
                     
                     ForEach(sortedGoods) { good in
                         HStack(alignment: .center, spacing: 20) {
@@ -126,7 +126,7 @@ struct GoodsGoalsScreen: View {
                                 self.imageData = image
                             }
                             
-                            DatePicker("Until Date", selection: $dueDate, displayedComponents: .date)
+                            DatePicker("Target Date", selection: $dueDate, displayedComponents: .date)
                             
                             Button {
                                 if let good = self.good {

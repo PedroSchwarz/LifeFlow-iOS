@@ -204,9 +204,11 @@ struct SaveLifeGoalScreen: View {
                             isSelectingGoal.toggle()
                         }
                     },
-                    title: "Place",
+                    title: String(localized: ".place", defaultValue: "Place"),
                     icon: "mountain.2",
-                    subtitle: filteredPlaces.isEmpty ? "No places available" : "Add the place you want to live or experience",
+                    subtitle: filteredPlaces.isEmpty ?
+                        String(localized: ".noPlacesAvailable", defaultValue: "No places available") :
+                        String(localized: ".addPlace", defaultValue: "Add the place you want to live or experience"),
                     disabled: filteredPlaces.isEmpty,
                     color: .places,
                     content: {
@@ -259,9 +261,11 @@ struct SaveLifeGoalScreen: View {
                             isSelectingCareer.toggle()
                         }
                     },
-                    title: "Career Path",
+                    title: String(localized: ".careerPath", defaultValue: "Career Path"),
                     icon: "briefcase",
-                    subtitle: filteredCareer.isEmpty ? "No career paths available" : "Define the role you see yourself growing into",
+                    subtitle: filteredCareer.isEmpty ?
+                        String(localized: ".noCareerPathsAvailable", defaultValue: "No career paths available") :
+                        String(localized: ".describeYourCareer", defaultValue: "Define the role you see yourself growing into"),
                     disabled: filteredCareer.isEmpty,
                     color: .career,
                     content: {
@@ -314,9 +318,11 @@ struct SaveLifeGoalScreen: View {
                             isSelectingFinancial.toggle()
                         }
                     },
-                    title: "Financial Milestone",
+                    title: String(localized: ".financialMilestone", defaultValue: "Financial Milestone"),
                     icon: "chart.bar",
-                    subtitle: filteredFinancial.isEmpty ? "No financial milestones available" : "Set a target that represents your progress",
+                    subtitle: filteredFinancial.isEmpty ?
+                        String(localized: ".noFinancialMilestonesAvailable", defaultValue: "No financial milestones available") :
+                        String(localized: ".setFinancialMilestone", defaultValue: "Set a target that represents your progress"),
                     disabled: filteredFinancial.isEmpty,
                     color: .financial,
                     content: {
@@ -369,9 +375,11 @@ struct SaveLifeGoalScreen: View {
                             isSelectingGoods.toggle()
                         }
                     },
-                    title: "Goods",
+                    title: String(localized: ".goods", defaultValue: "Goods"),
                     icon: "building",
-                    subtitle: filteredGoods.isEmpty ? "No goods available" : "Plan the assets you want to acquire",
+                    subtitle: filteredGoods.isEmpty ?
+                        String(localized: ".noGoodsAvailable", defaultValue: "No goods available") :
+                        String(localized: ".planAssetsToAcquire", defaultValue: "Plan the assets you want to acquire"),
                     disabled: filteredGoods.isEmpty,
                     color: .goods,
                     content: {
@@ -437,9 +445,11 @@ struct SaveLifeGoalScreen: View {
                             isSelectingSkills.toggle()
                         }
                     },
-                    title: "Skills",
+                    title: String(localized: ".lifegoal.skills", defaultValue: "Skills"),
                     icon: "brain.head.profile",
-                    subtitle: filteredSkills.isEmpty ? "No skills available" : "Define the skills you want to develop",
+                    subtitle: filteredSkills.isEmpty ?
+                        String(localized: ".noSkillsAvailable", defaultValue: "No skills available") :
+                        String(localized: ".defineSkillsToDevelop", defaultValue: "Define the skills you want to develop"),
                     disabled: filteredSkills.isEmpty,
                     color: .skills,
                     content: {

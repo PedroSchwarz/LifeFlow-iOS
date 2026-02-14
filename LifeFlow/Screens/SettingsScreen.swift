@@ -22,13 +22,14 @@ struct SettingsScreen: View {
     var body: some View {
         Form {
             Section {
-                Picker("Select a currency for your goals", selection: $currency) {
+                Picker(selection: $currency) {
                     ForEach(currencies, id: \.self) {
                         Text($0)
                             .tag($0)
                     }
+                } label: {
+                    Text("Displayed Currency")
                 }
-                .padding(.vertical, 8)
                 .pickerStyle(.menu)
                 .tint(.secondary)
             } header: {

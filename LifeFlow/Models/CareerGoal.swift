@@ -48,4 +48,13 @@ enum CompanySize: String, CaseIterable, Codable {
     case small
     case medium
     case large
+    
+    var value: String {
+        switch (self) {
+        case .large: return String(localized: ".companySizeLarge", defaultValue: "Large")
+        case .medium: return String(localized: ".companySizeMedium", defaultValue: "Medium")
+        case .small: return String(localized: ".companySizeSmall", defaultValue: "Small")
+        case .startup: return String(localized: ".companySizeStartup", defaultValue: "Startup")
+        }
+    }
 }

@@ -51,9 +51,9 @@ struct FinancialGoalsScreen: View {
             
             ScrollViewReader { scroll in
                 List {
-                    GoalSubtitle(title: "Track milestones across income, investments, and savings.")
+                    GoalSubtitle(title: String(localized: ".financial.title", defaultValue: "Track milestones across income, investments, and savings."))
                     
-                    MicroGoalPaywallLink(currentCount: sortedFinancial.count, goalName: "Financial")
+                    MicroGoalPaywallLink(currentCount: sortedFinancial.count, goalName: String(localized: ".finances", defaultValue: "Financial"))
                     
                     ForEach(sortedFinancial) { milestone in
                         HStack(alignment: .center, spacing: 20) {
@@ -141,7 +141,7 @@ struct FinancialGoalsScreen: View {
                                 .foregroundStyle(.secondary)
                                 .focused($focused)
                             
-                            DatePicker("Until Date", selection: $dueDate, displayedComponents: .date)
+                            DatePicker("Target Date", selection: $dueDate, displayedComponents: .date)
                             
                             Button {
                                 if let milestone = self.milestone {

@@ -48,9 +48,9 @@ struct SkillsGoalsScreen: View {
             
             ScrollViewReader { scroll in
                 List {
-                    GoalSubtitle(title: "Keep track of the skills and hobbies you want to grow.")
+                    GoalSubtitle(title: String(localized: ".skills.title", defaultValue: "Keep track of the skills and hobbies you want to grow."))
                     
-                    MicroGoalPaywallLink(currentCount: sortedSkills.count, goalName: "Skills")
+                    MicroGoalPaywallLink(currentCount: sortedSkills.count, goalName: String(localized: ".skills", defaultValue: "Skills"))
                     
                     ForEach(sortedSkills) { skill in
                         HStack(alignment: .center, spacing: 20) {
@@ -85,7 +85,7 @@ struct SkillsGoalsScreen: View {
                         
                         VStack(spacing: 16) {
                             HStack {
-                                TextField("Skill's Name", text: $name)
+                                TextField("Name", text: $name)
                                     .textInputAutocapitalization(.words)
                                     .font(.title2)
                                     .focused($focused)
@@ -125,7 +125,7 @@ struct SkillsGoalsScreen: View {
                                 self.imageData = image
                             }
                             
-                            DatePicker("Until Date", selection: $dueDate, displayedComponents: .date)
+                            DatePicker("Target Date", selection: $dueDate, displayedComponents: .date)
                             
                             Button {
                                 if let skill = self.skill {

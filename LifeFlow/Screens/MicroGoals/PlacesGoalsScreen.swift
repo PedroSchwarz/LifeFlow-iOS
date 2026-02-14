@@ -34,6 +34,7 @@ struct PlacesGoalsScreen: View {
         else { return places.count >= 3 }
     }
     
+    let animation: Namespace.ID
     let onNavigate: (LifeGoal) -> Void
     
     var body: some View {
@@ -55,6 +56,7 @@ struct PlacesGoalsScreen: View {
                         HStack(alignment: .center, spacing: 20) {
                             GoalTimeline(centered: false, color: .places)
                             PlaceItem(place: place)
+                                .matchedTransitionSource(id: place.lifeGoal?.id ?? UUID(), in: animation)
                         }
                         .swipeActions(edge: .leading) {
                             if let lifeGoal = place.lifeGoal {
@@ -230,6 +232,6 @@ struct PlacesGoalsScreen: View {
     }
 }
 
-#Preview {
-    PlacesGoalsScreen { _ in }
-}
+//#Preview {
+//    PlacesGoalsScreen { _ in }
+//}

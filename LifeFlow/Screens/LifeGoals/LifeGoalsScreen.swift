@@ -38,6 +38,8 @@ struct LifeGoalsScreen: View {
     
     @State private var showMicroGoalsSheet: Bool = false
     
+    @State private var refreshID = UUID()
+    
     // Random delays for each circle to make them unique
     private let skyDelay = Double.random(in: 0...0.5)
     private let sunsetDelay = Double.random(in: 0...0.5)
@@ -182,6 +184,7 @@ struct LifeGoalsScreen: View {
                             .listRowSeparator(.hidden)
                             .listRowBackground(Color.clear)
                         }
+                        .id(refreshID)
                         .listStyle(.plain)
                         .scrollIndicators(.hidden)
                     }
@@ -228,15 +231,15 @@ struct LifeGoalsScreen: View {
             .navigationDestination(for: Routes.self) { route in
                 switch route {
                 case .placesGoals:
-                    PlacesGoalsScreen {
+                    PlacesGoalsScreen(animation: animation) {
                         path.append(Routes.lifeGoalDetails($0))
                     }
                 case .careerGoals:
-                    CareerGoalsScreen {
+                    CareerGoalsScreen(animation: animation) {
                         path.append(Routes.lifeGoalDetails($0))
                     }
                 case .financialGoals:
-                    FinancialGoalsScreen {
+                    FinancialGoalsScreen(animation: animation) {
                         path.append(Routes.lifeGoalDetails($0))
                     }
                 case .goodsGoals:
@@ -255,6 +258,7 @@ struct LifeGoalsScreen: View {
                         onEdit: { path.append(Routes.saveLifeGoal(goal)) }
                     )
                     .navigationTransition(.zoom(sourceID: goal.id, in: animation))
+                    .onDisappear { refreshID = UUID() }
                 case .settings:
                     SettingsScreen()
                 }

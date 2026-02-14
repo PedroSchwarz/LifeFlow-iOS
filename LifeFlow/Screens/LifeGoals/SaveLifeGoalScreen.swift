@@ -205,7 +205,8 @@ struct SaveLifeGoalScreen: View {
                         }
                     },
                     title: "Place",
-                    subtitle: "No places available",
+                    icon: "mountain.2",
+                    subtitle: filteredPlaces.isEmpty ? "No places available" : "Add the place you want to live or experience",
                     disabled: filteredPlaces.isEmpty,
                     color: .places,
                     content: {
@@ -259,7 +260,8 @@ struct SaveLifeGoalScreen: View {
                         }
                     },
                     title: "Career Path",
-                    subtitle: "No career paths available",
+                    icon: "briefcase",
+                    subtitle: filteredCareer.isEmpty ? "No career paths available" : "Define the role you see yourself growing into",
                     disabled: filteredCareer.isEmpty,
                     color: .career,
                     content: {
@@ -313,7 +315,8 @@ struct SaveLifeGoalScreen: View {
                         }
                     },
                     title: "Financial Milestone",
-                    subtitle: "No financial milestones available",
+                    icon: "chart.bar",
+                    subtitle: filteredFinancial.isEmpty ? "No financial milestones available" : "Set a target that represents your progress",
                     disabled: filteredFinancial.isEmpty,
                     color: .financial,
                     content: {
@@ -367,11 +370,12 @@ struct SaveLifeGoalScreen: View {
                         }
                     },
                     title: "Goods",
-                    subtitle: "No goods available",
+                    icon: "building",
+                    subtitle: filteredGoods.isEmpty ? "No goods available" : "Plan the assets you want to acquire",
                     disabled: filteredGoods.isEmpty,
                     color: .goods,
                     content: {
-                        LazyVStack(alignment: .leading) {
+                        LazyVStack(alignment: .leading, spacing: 20) {
                             ForEach(sortedGoods) { good in
                                 GoodItem(good: good, collapsed: true)
                                 
@@ -402,6 +406,7 @@ struct SaveLifeGoalScreen: View {
                                 .foregroundStyle(Color.goods)
                                 .padding(8)
                         }
+                        .opacity(sortedGoods.isEmpty ? 0.5 : 1)
                 }
                 
                 if isSelectingGoods {
@@ -433,11 +438,12 @@ struct SaveLifeGoalScreen: View {
                         }
                     },
                     title: "Skills",
-                    subtitle: "No skills available",
+                    icon: "brain.head.profile",
+                    subtitle: filteredSkills.isEmpty ? "No skills available" : "Define the skills you want to develop",
                     disabled: filteredSkills.isEmpty,
                     color: .skills,
                     content: {
-                        LazyVStack(alignment: .leading) {
+                        LazyVStack(alignment: .leading, spacing: 20) {
                             ForEach(sortedSkills) { skill in
                                 SkillItem(skill: skill, collapsed: true)
                                 
@@ -468,6 +474,7 @@ struct SaveLifeGoalScreen: View {
                                 .foregroundStyle(Color.goods)
                                 .padding(8)
                         }
+                        .opacity(sortedSkills.isEmpty ? 0.5 : 1)
                 }
                 
                 if isSelectingSkills {

@@ -153,11 +153,6 @@ struct LifeGoalItem: View {
             Image(systemName: "checkmark.seal.fill")
                 .padding()
                 .foregroundStyle(.goods)
-                .background {
-                    Circle()
-                        .fill(.white)
-                        .frame(width: 12, height: 12)
-                }
                 .scaleEffect(goal.completed ? 1 : 0)
                 .animation(.spring(response: 0.5, dampingFraction: 0.3).delay(0.7), value: goal.completed)
         })

@@ -17,7 +17,7 @@ struct LifeGoalDetailsSection<Content: View>: View {
             HStack {
                 Circle()
                     .fill(color)
-                    .frame(width: 16, height: 16)
+                    .frame(width: 10, height: 10)
                 
                 Text(title)
                     .font(.title3)

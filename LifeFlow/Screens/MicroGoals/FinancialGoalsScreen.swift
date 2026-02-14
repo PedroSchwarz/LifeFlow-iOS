@@ -37,6 +37,7 @@ struct FinancialGoalsScreen: View {
         else { return financial.count >= 3 }
     }
     
+    let animation: Namespace.ID
     let onNavigate: (LifeGoal) -> Void
     
     var body: some View {
@@ -58,6 +59,7 @@ struct FinancialGoalsScreen: View {
                         HStack(alignment: .center, spacing: 20) {
                             GoalTimeline(centered: false, color: .financial)
                             FinancialItem(financial: milestone)
+                                .matchedTransitionSource(id: milestone.lifeGoal?.id ?? UUID(), in: animation)
                         }
                         .swipeActions(edge: .leading) {
                             if let lifeGoal = milestone.lifeGoal {
@@ -262,6 +264,6 @@ struct FinancialGoalsScreen: View {
     }
 }
 
-#Preview {
-    FinancialGoalsScreen { _ in }
-}
+//#Preview {
+//    FinancialGoalsScreen { _ in }
+//}

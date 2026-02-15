@@ -34,6 +34,7 @@ struct MicroGoalBox: View {
             .padding(8)
             .frame(maxWidth: .infinity, minHeight: 120, alignment: .topLeading)
             .clipShape(.rect(cornerRadius: 8))
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .glassEffect(in: .rect(cornerRadius: 8))

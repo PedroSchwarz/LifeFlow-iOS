@@ -18,6 +18,7 @@ enum Routes: Hashable {
     case saveLifeGoal(LifeGoal?)
     case lifeGoalDetails(LifeGoal)
     case settings
+    case aiSuggestions
 }
 
 struct LifeGoalsScreen: View {
@@ -203,6 +204,16 @@ struct LifeGoalsScreen: View {
                 
                 ToolbarSpacer(.fixed)
                 
+                if true {
+                    ToolbarItem {
+                        AIButton {
+                            path.append(Routes.aiSuggestions)
+                        }
+                    }
+                    
+                    ToolbarSpacer(.fixed)
+                }
+                
                 ToolbarItemGroup {
                     Button {
                         showMicroGoalsSheet = true
@@ -261,6 +272,8 @@ struct LifeGoalsScreen: View {
                     .onDisappear { refreshID = UUID() }
                 case .settings:
                     SettingsScreen()
+                case .aiSuggestions:
+                    AISuggestions()
                 }
             }
             .onAppear {

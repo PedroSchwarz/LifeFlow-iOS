@@ -14,11 +14,11 @@ struct LifeGoalDetailsScreen: View {
     let onEdit: () -> Void
     
     private var sortedGoods: [GoodGoal] {
-        goal.goods.sorted { $0.dueDate < $1.dueDate }
+        goal.notNullGoods.sorted { $0.dueDate < $1.dueDate }
     }
     
     private var sortedSkills: [SkillGoal] {
-        goal.skills.sorted { $0.dueDate < $1.dueDate }
+        goal.notNullSkills.sorted { $0.dueDate < $1.dueDate }
     }
     
     var body: some View {

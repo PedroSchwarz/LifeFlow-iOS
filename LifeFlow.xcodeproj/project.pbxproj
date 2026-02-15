@@ -105,6 +105,9 @@
 				en,
 				Base,
 				"pt-BR",
+				es,
+				de,
+				fr,
 			);
 			mainGroup = 21E4A9062F0C1D140035EC39;
 			minimizedProjectReferenceProxies = 1;
@@ -267,6 +270,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = LifeFlowIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = LifeFlow/LifeFlow.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = H6DH8Y24TS;
@@ -275,8 +279,8 @@
 				INFOPLIST_FILE = LifeFlow/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = LifeFlow;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
-				INFOPLIST_KEY_NSFaceIDUsageDescription = "LifeFlow needs access to Face ID to keep your account safe.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "LifeFlow needs access to your photos to storage images";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "LifeFlow uses Face ID to securely protect and provide quick access to your account.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "LifeFlow needs access to your photos so you can select and store images for your goals.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -304,6 +308,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = LifeFlowIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = LifeFlow/LifeFlow.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 5;
 				DEVELOPMENT_TEAM = H6DH8Y24TS;
@@ -312,8 +317,8 @@
 				INFOPLIST_FILE = LifeFlow/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = LifeFlow;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.lifestyle";
-				INFOPLIST_KEY_NSFaceIDUsageDescription = "LifeFlow needs access to Face ID to keep your account safe.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "LifeFlow needs access to your photos to storage images";
+				INFOPLIST_KEY_NSFaceIDUsageDescription = "LifeFlow uses Face ID to securely protect and provide quick access to your account.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "LifeFlow needs access to your photos so you can select and store images for your goals.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

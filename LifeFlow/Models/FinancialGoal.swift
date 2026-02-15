@@ -10,16 +10,16 @@ import SwiftData
 
 @Model
 final class FinancialGoal {
-    @Attribute(.unique)  var id: UUID = UUID()
-    var notes: String
-    var income: Decimal
-    var savings: Decimal
-    var investments: Decimal
-    var dueDate: Date
+    var id: UUID = UUID()
+    var notes: String = ""
+    var income: Decimal = 0
+    var savings: Decimal = 0
+    var investments: Decimal = 0
+    var dueDate: Date = Date()
     
     var lifeGoal: LifeGoal?
-    var order: Int
-    var createdAt: Date
+    var order: Int = 3
+    var createdAt: Date = Date()
     
     var isLinked: Bool {
         lifeGoal != nil
@@ -32,11 +32,11 @@ final class FinancialGoal {
         investments: Decimal,
         dueDate: Date
     ) {
+        self.id = UUID()
         self.notes = notes
         self.income = income
         self.savings = savings
         self.investments = investments
-        
         self.dueDate = dueDate
         self.order = 3
         self.createdAt = .now

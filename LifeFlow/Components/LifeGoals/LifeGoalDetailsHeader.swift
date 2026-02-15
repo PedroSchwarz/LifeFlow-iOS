@@ -48,7 +48,7 @@ struct LifeGoalDetailsHeader: View {
                 Color.career
             } else if goal.financial != nil {
                 Color.financial
-            } else if goal.goods.isEmpty == false {
+            } else if (goal.goods ?? []).isEmpty == false {
                 Color.goods
             } else {
                 Color.skills

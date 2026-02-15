@@ -10,7 +10,7 @@ import SwiftData
 
 @Model
 final class LifeGoal: Identifiable {
-    @Attribute(.unique) var id: UUID
+    var id: UUID = UUID()
     
     @Relationship(deleteRule: .nullify, inverse: \PlaceGoal.lifeGoal)
     var place: PlaceGoal?
@@ -22,22 +22,25 @@ final class LifeGoal: Identifiable {
     var financial: FinancialGoal?
     
     @Relationship(deleteRule: .nullify, inverse: \SkillGoal.lifeGoal)
-    var skills: [SkillGoal] = []
+    var skills: [SkillGoal]?
     
     @Relationship(deleteRule: .nullify, inverse: \GoodGoal.lifeGoal)
-    var goods: [GoodGoal] = []
+    var goods: [GoodGoal]?
     
     var completed: Bool = false
+    var createdAt: Date = Date()
     
-    var createdAt: Date
+    var notNullGoods: [GoodGoal] { goods ?? [] }
+    
+    var notNullSkills: [SkillGoal] { skills ?? [] }
     
     var startDate: Date {
         return [
             place?.dueDate,
             career?.dueDate,
             financial?.dueDate,
-            skills.lazy.map(\.dueDate).max(),
-            goods.lazy.map(\.dueDate).max()
+            skills?.lazy.map(\.dueDate).max(),
+            goods?.lazy.map(\.dueDate).max()
         ].compactMap { $0 }.min() ?? .now
     }
     
@@ -46,8 +49,8 @@ final class LifeGoal: Identifiable {
             place?.dueDate,
             career?.dueDate,
             financial?.dueDate,
-            skills.lazy.map(\.dueDate).max(),
-            goods.lazy.map(\.dueDate).max()
+            skills?.lazy.map(\.dueDate).max(),
+            goods?.lazy.map(\.dueDate).max()
         ].compactMap { $0 }.max() ?? .now
     }
     
@@ -56,8 +59,8 @@ final class LifeGoal: Identifiable {
         place: PlaceGoal? = nil,
         career: CareerGoal? = nil,
         financial: FinancialGoal? = nil,
-        skills: [SkillGoal] = [],
-        goods: [GoodGoal] = [],
+        skills: [SkillGoal]? = nil,
+        goods: [GoodGoal]? = nil,
         completed: Bool = false,
         createdAt: Date = .now
     ) {

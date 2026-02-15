@@ -83,7 +83,7 @@ struct LifeGoalItem: View {
                             Color.career
                         } else if goal.financial != nil {
                             Color.financial
-                        } else if goal.goods.isEmpty == false {
+                        } else if (goal.goods ?? []).isEmpty == false {
                             Color.goods
                         } else {
                             Color.skills
@@ -204,7 +204,7 @@ struct LifeGoalItem: View {
         if hasPlace && hasCareer && hasFinancial {
             CurrencyText(amount: goal.financial!.income, font: .title3)
             
-            if goal.goods.isEmpty == false || goal.skills.isEmpty == false {
+            if (goal.goods ?? []).isEmpty == false || (goal.skills ?? []).isEmpty == false {
                 Spacer(minLength: 32)
                 goodsAndSkills(font: .title3)
             }
@@ -217,15 +217,15 @@ struct LifeGoalItem: View {
     @ViewBuilder
     private func goodsAndSkills(font: Font) -> some View {
         HStack {
-            if goal.goods.isEmpty == false {
+            if (goal.goods ?? []).isEmpty == false {
                 Text("Goods")
             }
             
-            if goal.goods.isEmpty == false && goal.skills.isEmpty == false {
+            if (goal.goods ?? []).isEmpty == false && (goal.skills ?? []).isEmpty == false {
                 Text("**+**")
             }
             
-            if goal.skills.isEmpty == false {
+            if (goal.skills ?? []).isEmpty == false {
                 Text("Skills")
             }
         }

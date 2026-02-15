@@ -10,15 +10,15 @@ import SwiftData
 
 @Model
 final class PlaceGoal {
-    @Attribute(.unique) var id: UUID = UUID()
-    var name: String
-    var notes: String
+    var id: UUID = UUID()
+    var name: String = ""
+    var notes: String = ""
     @Attribute(.externalStorage) var image: Data?
-    var dueDate: Date
+    var dueDate: Date = Date()
     
     var lifeGoal: LifeGoal?
-    var order: Int
-    var createdAt: Date
+    var order: Int = 1
+    var createdAt: Date = Date()
     
     var isLinked: Bool {
         lifeGoal != nil
@@ -30,11 +30,11 @@ final class PlaceGoal {
         image: Data? = nil,
         dueDate: Date
     ) {
+        self.id = UUID()
         self.name = name
         self.notes = notes
         self.image = image
         self.dueDate = dueDate
-        
         self.order = 1
         self.createdAt = .now
     }

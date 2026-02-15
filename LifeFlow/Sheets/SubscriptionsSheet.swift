@@ -78,11 +78,11 @@ struct SubscriptionView: View {
                         text: String(localized: ".getAiPoweredSuggestions", defaultValue: "Get AI-powered goal suggestions tailored to your journey"),
                         color: .pink
                     )
-                    FeatureRow(
-                        icon: "arrow.trianglehead.2.clockwise.rotate.90.icloud.fill",
-                        text: String(localized: ".syncData", defaultValue: "Seamlessly sync your data across all your devices"),
-                        color: .blue
-                    )
+//                    FeatureRow(
+//                        icon: "arrow.trianglehead.2.clockwise.rotate.90.icloud.fill",
+//                        text: String(localized: ".syncData", defaultValue: "Seamlessly sync your data across all your devices"),
+//                        color: .blue
+//                    )
                     FeatureRow(
                         icon: "bolt.fill",
                         text: String(localized: ".adfree", defaultValue: "Enjoy an ad-free, distraction-free experience"),

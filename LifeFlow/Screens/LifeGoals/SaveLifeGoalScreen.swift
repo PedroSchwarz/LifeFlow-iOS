@@ -67,7 +67,7 @@ struct SaveLifeGoalScreen: View {
             )
         }
         
-        if let goodsIDs = goal?.goods.compactMap({ $0.id }) {
+        if let goodsIDs = goal?.goods?.compactMap({ $0.id }) {
             self._goods = Query(
                 filter: #Predicate<GoodGoal> { goodsIDs.contains($0.id) || $0.lifeGoal == nil },
                 sort: \GoodGoal.dueDate,
@@ -75,7 +75,7 @@ struct SaveLifeGoalScreen: View {
             )
         }
         
-        if let skillsIDs = goal?.skills.compactMap({ $0.id }) {
+        if let skillsIDs = goal?.skills?.compactMap({ $0.id }) {
             self._skills = Query(
                 filter: #Predicate<SkillGoal> { skillsIDs.contains($0.id) || $0.lifeGoal == nil },
                 sort: \SkillGoal.dueDate,
@@ -538,8 +538,8 @@ struct SaveLifeGoalScreen: View {
                 self.placeGoal = goal.place
                 self.careerGoal = goal.career
                 self.financialGoal = goal.financial
-                self.goodsGoals = goal.goods
-                self.skillsGoals = goal.skills
+                self.goodsGoals = goal.goods ?? []
+                self.skillsGoals = goal.skills ?? []
             }
         }
     }

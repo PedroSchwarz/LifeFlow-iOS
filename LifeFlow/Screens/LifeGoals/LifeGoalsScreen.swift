@@ -86,12 +86,12 @@ struct LifeGoalsScreen: View {
             }
             
             // Check goods (if not empty)
-            if goal.goods.contains(where: { $0.name.lowercased().contains(lowercasedQuery) }) {
+            if goal.notNullGoods.contains(where: { $0.name.lowercased().contains(lowercasedQuery) }) {
                 return true
             }
             
             // Check skills (if not empty)
-            if goal.skills.contains(where: { $0.name.lowercased().contains(lowercasedQuery) }) {
+            if goal.notNullSkills.contains(where: { $0.name.lowercased().contains(lowercasedQuery) }) {
                 return true
             }
             

@@ -21,10 +21,19 @@ struct LifeFlowApp: App {
             SkillGoal.self,
             LifeGoal.self
         ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+        let modelConfiguration = ModelConfiguration(
+            schema: schema,
+            isStoredInMemoryOnly: false,
+            cloudKitDatabase: .automatic
+        )
 
         do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
+            let container = try ModelContainer(for: schema, configurations: [modelConfiguration])
+            
+            // Enable automatic merging of external changes
+            container.mainContext.autosaveEnabled = true
+            
+            return container
         } catch {
             fatalError("Could not create ModelContainer: \(error)")
         }

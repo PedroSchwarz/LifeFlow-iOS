@@ -10,16 +10,16 @@ import SwiftData
 
 @Model
 final class SkillGoal {
-    @Attribute(.unique) var id: UUID = UUID()
-    var name: String
-    var notes: String
-    var expectedOutcome: String
+    var id: UUID = UUID()
+    var name: String = ""
+    var notes: String = ""
+    var expectedOutcome: String = ""
     @Attribute(.externalStorage) var image: Data?
-    var dueDate: Date
+    var dueDate: Date = Date()
     
     var lifeGoal: LifeGoal?
-    var order: Int
-    var createdAt: Date
+    var order: Int = 5
+    var createdAt: Date = Date()
     
     var isLinked: Bool {
         lifeGoal != nil
@@ -32,12 +32,12 @@ final class SkillGoal {
         image: Data? = nil,
         dueDate: Date
     ) {
+        self.id = UUID()
         self.name = name
         self.notes = notes
         self.expectedOutcome = expectedOutcome
         self.image = image
         self.dueDate = dueDate
-        
         self.order = 5
         self.createdAt = .now
     }

@@ -1,5 +1,5 @@
 //
-//  Item.swift
+//  CareerGoal.swift
 //  LifeFlow
 //
 //  Created by Pedro Schwarz Rodrigues on 05/01/26.
@@ -10,16 +10,16 @@ import SwiftData
 
 @Model
 final class CareerGoal {
-    @Attribute(.unique)  var id: UUID = UUID()
-    var title: String
-    var notes: String
-    var companyName: String
-    var companySize: CompanySize
-    var dueDate: Date
+    var id: UUID = UUID()
+    var title: String = ""
+    var notes: String = ""
+    var companyName: String = ""
+    var companySize: CompanySize = CompanySize.startup
+    var dueDate: Date = Date()
     
     var lifeGoal: LifeGoal?
-    var order: Int
-    var createdAt: Date
+    var order: Int = 2
+    var createdAt: Date = Date()
     
     var isLinked: Bool {
         lifeGoal != nil
@@ -32,12 +32,12 @@ final class CareerGoal {
         companySize: CompanySize,
         dueDate: Date
     ) {
+        self.id = UUID()
         self.title = title
         self.notes = notes
         self.companyName = companyName
         self.companySize = companySize
         self.dueDate = dueDate
-        
         self.order = 2
         self.createdAt = .now
     }

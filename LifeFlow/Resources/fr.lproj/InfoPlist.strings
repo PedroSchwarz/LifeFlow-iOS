@@ -1,0 +1,11 @@
+/* 
+  InfoPlist.strings
+  LifeFlow
+
+  Created by Pedro Schwarz Rodrigues on 14/02/26.
+  
+*/
+
+"NSFaceIDUsageDescription" = "Nous utilisons Face ID pour protéger votre compte et rendre la connexion plus rapide.";
+"NSPhotoLibraryUsageDescription" = "Nous avons besoin d’accéder à vos photos pour que vous puissiez ajouter des images à vos objectifs.";
+

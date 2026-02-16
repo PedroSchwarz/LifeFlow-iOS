@@ -122,6 +122,9 @@ struct PlacesGoalsScreen: View {
                             DatePicker("Target Date", selection: $dueDate, displayedComponents: .date)
                             
                             Button {
+                                let generator = UIImpactFeedbackGenerator(style: .medium)
+                                generator.impactOccurred()
+                                
                                 if let place = self.place {
                                     updatePlace(place)
                                 } else {

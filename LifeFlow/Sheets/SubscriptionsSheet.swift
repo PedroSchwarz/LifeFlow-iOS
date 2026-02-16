@@ -57,33 +57,103 @@ struct SubscriptionView: View {
                 .padding(.top)
                 
                 // Features
-                VStack(alignment: .leading, spacing: 16) {
-                    FeatureRow(
-                        icon: "infinity",
-                        text: String(localized: ".unlimitedGoals", defaultValue: "Create unlimited Life and Micro Goals and track your progress"),
-                        color: .purple
-                    )
-                    FeatureRow(
-                        icon: "checkmark",
-                        text: String(localized: ".completeGoals", defaultValue: "Complete Life Goals to mark your achievements and stay motivated."),
-                        color: .green
-                    )
-                    FeatureRow(
-                        icon: "star.fill",
-                        text: String(localized: ".unlockGoodsAndSkills", defaultValue: "Unlock Goods and Skills micro-goals for detailed planning"),
-                        color: .yellow
-                    )
-                    FeatureRow(
-                        icon: "brain.fill",
-                        text: String(localized: ".getAiPoweredSuggestions", defaultValue: "Get AI-powered goal suggestions tailored to your journey"),
-                        color: .pink
-                    )
-                    FeatureRow(
-                        icon: "magnifyingglass",
-                        text: String(localized: ".quickSearchLifeGoals", defaultValue: "Quick search goals to find exactly what you're looking for"),
-                        color: .blue
-                    )
+                ZStack(alignment: .topTrailing) {
+                    Circle()
+                        .fill(Color.places.opacity(0.2))
+                        .frame(width: 175, height: 175)
+                        .blur(radius: 10)
+                        .offset(x: -75)
+                        .phaseAnimator([false, true]) { content, phase in
+                            content
+                                .scaleEffect(phase ? 1.15 : 0.95)
+                                .offset(
+                                    x: phase ? -55 : -75,
+                                    y: phase ? -75 : -95
+                                )
+                        } animation: { phase in
+                                .easeInOut(duration: 10)
+                        }
+                    
+                    Circle()
+                        .fill(Color.financial.opacity(0.5))
+                        .frame(width: 150, height: 150)
+                        .blur(radius: 10)
+                        .offset(y: 100)
+                        .phaseAnimator([false, true]) { content, phase in
+                            content
+                                .scaleEffect(phase ? 1.15 : 0.95)
+                                .offset(
+                                    x: phase ? -55 : -75,
+                                    y: phase ? -75 : -95
+                                )   
+                        } animation: { phase in
+                                .easeInOut(duration: 10)
+                        }
+                    
+                    Circle()
+                        .fill(Color.goods.opacity(0.5))
+                        .frame(width: 200, height: 200)
+                        .blur(radius: 10)
+                        .offset(x: -50, y: 220)
+                        .phaseAnimator([false, true]) { content, phase in
+                            content
+                                .scaleEffect(phase ? 1.15 : 0.95)
+                                .offset(
+                                    x: phase ? -55 : -75,
+                                    y: phase ? -75 : -95
+                                )
+                        } animation: { phase in
+                                .easeInOut(duration: 10)
+                        }
+                    
+                    Circle()
+                        .fill(Color.career.opacity(0.5))
+                        .frame(width: 150, height: 150)
+                        .blur(radius: 10)
+                        .offset(x: 30, y: 250)
+                        .phaseAnimator([false, true]) { content, phase in
+                            content
+                                .scaleEffect(phase ? 1.15 : 0.95)
+                                .offset(
+                                    x: phase ? -55 : -75,
+                                    y: phase ? -75 : -95
+                                )
+                        } animation: { phase in
+                                .easeInOut(duration: 10)
+                        }
+                    
+                    VStack(alignment: .leading, spacing: 16) {
+                        FeatureRow(
+                            icon: "infinity",
+                            text: String(localized: ".unlimitedGoals", defaultValue: "Create unlimited Life and Micro Goals and track your progress"),
+                            color: .purple
+                        )
+                        FeatureRow(
+                            icon: "checkmark.circle",
+                            text: String(localized: ".completeGoals", defaultValue: "Complete Life Goals to mark your achievements and stay motivated."),
+                            color: .green
+                        )
+                        FeatureRow(
+                            icon: "star.fill",
+                            text: String(localized: ".unlockGoodsAndSkills", defaultValue: "Unlock Goods and Skills micro-goals for detailed planning"),
+                            color: .yellow
+                        )
+                        FeatureRow(
+                            icon: "brain.fill",
+                            text: String(localized: ".getAiPoweredSuggestions", defaultValue: "Get AI-powered goal suggestions tailored to your journey"),
+                            color: .pink
+                        )
+                        FeatureRow(
+                            icon: "magnifyingglass",
+                            text: String(localized: ".quickSearchLifeGoals", defaultValue: "Quick search goals to find exactly what you're looking for"),
+                            color: .blue
+                        )
+                    }
+                    .padding(16)
+                    .glassEffect(.regular, in: .rect(cornerRadius: 8))
+                    .clipShape(.rect(cornerRadius: 8))
                 }
+//                .clipShape(.rect(cornerRadius: 8))
                 
                 Spacer()
                 
@@ -105,6 +175,9 @@ struct SubscriptionView: View {
                 
                 // Purchase Button
                 Button {
+                    let generator = UIImpactFeedbackGenerator(style: .medium)
+                    generator.impactOccurred()
+                    
                     Task {
                         await purchase(product)
                     }
@@ -222,11 +295,11 @@ struct FeatureRow: View {
             Image(systemName: icon)
                 .resizable()
                 .scaledToFit()
-                .frame(width: 18, height: 18)
+                .frame(width: 18)
                 .foregroundStyle(color)
             
             Text(text)
-                .font(.body)
+                .font(.callout)
                 .lineLimit(3)
             
             Spacer()

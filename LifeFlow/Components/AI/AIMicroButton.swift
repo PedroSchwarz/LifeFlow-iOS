@@ -27,13 +27,13 @@ struct AIMicroButton: View {
                 Spacer()
                 
                 Text(title)
-                    .font(.title2)
+                    .font(.body)
                     .foregroundStyle(isSelected ? .primary : .secondary)
                 
                 Spacer()
             }
             .padding(8)
-            .frame(maxWidth: .infinity, minHeight: 120, alignment: .center)
+            .frame(maxWidth: .infinity, minHeight: 100, alignment: .center)
             .clipShape(.rect(cornerRadius: 8))
             .contentShape(.rect)
         }

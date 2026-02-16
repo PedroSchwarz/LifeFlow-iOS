@@ -20,6 +20,8 @@ final class PlaceGoal {
     var order: Int = 1
     var createdAt: Date = Date()
     
+    var aiGenerated: Bool = false
+    
     var isLinked: Bool {
         lifeGoal != nil
     }
@@ -28,7 +30,8 @@ final class PlaceGoal {
         name: String,
         notes: String,
         image: Data? = nil,
-        dueDate: Date
+        dueDate: Date,
+        aiGenerated: Bool = false
     ) {
         self.id = UUID()
         self.name = name
@@ -37,5 +40,6 @@ final class PlaceGoal {
         self.dueDate = dueDate
         self.order = 1
         self.createdAt = .now
+        self.aiGenerated = aiGenerated
     }
 }

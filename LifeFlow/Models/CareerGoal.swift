@@ -21,6 +21,8 @@ final class CareerGoal {
     var order: Int = 2
     var createdAt: Date = Date()
     
+    var aiGenerated: Bool = false
+    
     var isLinked: Bool {
         lifeGoal != nil
     }
@@ -30,7 +32,8 @@ final class CareerGoal {
         notes: String,
         companyName: String,
         companySize: CompanySize,
-        dueDate: Date
+        dueDate: Date,
+        aiGenerated: Bool = false
     ) {
         self.id = UUID()
         self.title = title
@@ -40,6 +43,7 @@ final class CareerGoal {
         self.dueDate = dueDate
         self.order = 2
         self.createdAt = .now
+        self.aiGenerated = aiGenerated
     }
 }
 

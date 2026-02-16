@@ -14,7 +14,8 @@ struct CareerItem: View {
         VStack(alignment: .leading, spacing: 8) {
             MicroGoalItemHeader(
                 dueDate: career.dueDate,
-                isLinked: career.isLinked
+                isLinked: career.isLinked,
+                aiGenerated: career.aiGenerated
             )
             
             Text(career.title)

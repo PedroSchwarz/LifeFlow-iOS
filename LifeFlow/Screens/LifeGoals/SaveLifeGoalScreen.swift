@@ -85,7 +85,7 @@ struct SaveLifeGoalScreen: View {
     }
     
     @State private var placeGoal: PlaceGoal? = nil
-    @State private var isSelectingGoal: Bool = false
+    @State private var isSelectingPlace: Bool = false
     @State private var careerGoal: CareerGoal? = nil
     @State private var isSelectingCareer: Bool = false
     @State private var financialGoal: FinancialGoal? = nil
@@ -198,10 +198,10 @@ struct SaveLifeGoalScreen: View {
                 // MARK: - Place
                 LifeGoalSection(
                     hasItem: placeGoal != nil,
-                    isSelectingItem: isSelectingGoal,
+                    isSelectingItem: isSelectingPlace,
                     onToggleSelection: {
                         withAnimation {
-                            isSelectingGoal.toggle()
+                            isSelectingPlace.toggle()
                         }
                     },
                     title: String(localized: ".place", defaultValue: "Place"),
@@ -224,10 +224,10 @@ struct SaveLifeGoalScreen: View {
                                     },
                                     onToggleSelection: {
                                         withAnimation {
-                                            isSelectingGoal.toggle()
+                                            isSelectingPlace.toggle()
                                         }
                                     },
-                                    isSelecing: isSelectingGoal,
+                                    isSelecing: isSelectingPlace,
                                     canSelect: isEmptyPlaces == false
                                 )
                             }
@@ -236,12 +236,12 @@ struct SaveLifeGoalScreen: View {
                     }
                 )
                 
-                if isSelectingGoal {
+                if isSelectingPlace {
                     ForEach(filteredPlaces) { place in
                         Button {
                             withAnimation(.linear) {
                                 self.placeGoal = place
-                                self.isSelectingGoal = false
+                                self.isSelectingPlace = false
                             }
                         } label: {
                             PlaceItem(place: place)
@@ -518,6 +518,9 @@ struct SaveLifeGoalScreen: View {
             
             ToolbarItem {
                 Button {
+                    let generator = UIImpactFeedbackGenerator(style: .medium)
+                    generator.impactOccurred()
+                    
                     if let goal = self.goal {
                         updateGoal(goal)
                     } else {
@@ -542,6 +545,11 @@ struct SaveLifeGoalScreen: View {
                 self.skillsGoals = goal.skills ?? []
             }
         }
+        .sensoryFeedback(.impact(weight: .heavy), trigger: isSelectingPlace)
+        .sensoryFeedback(.impact(weight: .heavy), trigger: isSelectingCareer)
+        .sensoryFeedback(.impact(weight: .heavy), trigger: isSelectingFinancial)
+        .sensoryFeedback(.impact(weight: .heavy), trigger: isSelectingGoods)
+        .sensoryFeedback(.impact(weight: .heavy), trigger: isSelectingSkills)
     }
     
     private func insertGoal() {

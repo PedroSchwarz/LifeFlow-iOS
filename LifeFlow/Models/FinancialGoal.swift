@@ -21,6 +21,8 @@ final class FinancialGoal {
     var order: Int = 3
     var createdAt: Date = Date()
     
+    var aiGenerated: Bool = false
+    
     var isLinked: Bool {
         lifeGoal != nil
     }
@@ -30,7 +32,8 @@ final class FinancialGoal {
         income: Decimal,
         savings: Decimal,
         investments: Decimal,
-        dueDate: Date
+        dueDate: Date,
+        aiGenerated: Bool = false
     ) {
         self.id = UUID()
         self.notes = notes
@@ -40,5 +43,6 @@ final class FinancialGoal {
         self.dueDate = dueDate
         self.order = 3
         self.createdAt = .now
+        self.aiGenerated = aiGenerated
     }
 }

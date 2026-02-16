@@ -17,13 +17,16 @@ struct UnlockAppScreen: View {
                 .tracking(1)
             
             Button {
+                let generator = UIImpactFeedbackGenerator(style: .medium)
+                generator.impactOccurred()
+                
                 onUnlock()
             } label: {
                 Text("Unlock App")
                     .font(.title3)
                     .padding(.horizontal)
             }
-            .buttonStyle(.glassProminent)
+            .buttonStyle(.glass)
         }
         .padding()
     }

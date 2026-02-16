@@ -128,6 +128,9 @@ struct SkillsGoalsScreen: View {
                             DatePicker("Target Date", selection: $dueDate, displayedComponents: .date)
                             
                             Button {
+                                let generator = UIImpactFeedbackGenerator(style: .medium)
+                                generator.impactOccurred()
+                                
                                 if let skill = self.skill {
                                     updateSkill(skill)
                                 } else {

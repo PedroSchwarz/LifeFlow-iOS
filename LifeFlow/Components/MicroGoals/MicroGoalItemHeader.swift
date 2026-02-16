@@ -12,10 +12,20 @@ struct MicroGoalItemHeader: View {
     
     let dueDate: Date
     let isLinked: Bool
+    let aiGenerated: Bool
     
     var body: some View {
         HStack {
-            Text(dueDate, format: .dateTime.month().year())
+            if subscriptionService.isPremium && aiGenerated {
+                AnimatedMeshGradient()
+                    .mask {
+                        Image(systemName: "sparkles")
+                    }
+                    .frame(width: 18, height: 18)
+                    .clipped()
+            }
+            
+            Text(dueDate, format: .dateTime.month(.abbreviated).year())
                 .font(.headline)
                 .foregroundStyle(.secondary)
             
@@ -30,5 +40,5 @@ struct MicroGoalItemHeader: View {
 }
 
 #Preview {
-    MicroGoalItemHeader(dueDate: .now, isLinked: false)
+    MicroGoalItemHeader(dueDate: .now, isLinked: false, aiGenerated: false)
 }

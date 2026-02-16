@@ -14,7 +14,8 @@ struct FinancialItem: View {
         VStack(alignment: .leading, spacing: 8) {
             MicroGoalItemHeader(
                 dueDate: financial.dueDate,
-                isLinked: financial.isLinked
+                isLinked: financial.isLinked,
+                aiGenerated: financial.aiGenerated
             )
             
             CurrencyText(amount: financial.income, font: .largeTitle)

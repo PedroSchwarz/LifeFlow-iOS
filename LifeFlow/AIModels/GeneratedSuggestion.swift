@@ -31,7 +31,7 @@ struct GeneratedSuggestion: Codable, Identifiable {
     @Guide(description: "The category of the goal based on what it is for")
     let type: SuggestionCategory
     
-    var id: UUID { UUID() }
+    var id: String = UUID().uuidString
     
     var formattedDate: Date {
         let formatter = ISO8601DateFormatter()

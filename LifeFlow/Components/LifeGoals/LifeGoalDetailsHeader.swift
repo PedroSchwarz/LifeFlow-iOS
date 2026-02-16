@@ -12,7 +12,7 @@ struct LifeGoalDetailsHeader: View {
     let goal: LifeGoal
     
     private var height: CGFloat {
-        if goal.place != nil {
+        if goal.place != nil && goal.place?.image != nil {
             500
         } else {
             250
@@ -20,7 +20,7 @@ struct LifeGoalDetailsHeader: View {
     }
     
     private var threshold: CGFloat {
-        if goal.place != nil {
+        if goal.place != nil && goal.place?.image != nil {
             -350
         } else {
             -100
@@ -42,8 +42,10 @@ struct LifeGoalDetailsHeader: View {
                 -minY
             }
             
-            let goalColor = if goal.place != nil {
+            let goalColor = if goal.place != nil && goal.place?.image != nil {
                 Color.primary
+            } else if goal.place != nil {
+                Color.places
             } else if goal.career != nil {
                 Color.career
             } else if goal.financial != nil {

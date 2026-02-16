@@ -14,7 +14,8 @@ struct PlaceItem: View {
         VStack(alignment: .leading, spacing: 8) {
             MicroGoalItemHeader(
                 dueDate: place.dueDate,
-                isLinked: place.isLinked
+                isLinked: place.isLinked,
+                aiGenerated: place.aiGenerated
             )
             
             Text(place.name)

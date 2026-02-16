@@ -49,15 +49,17 @@ struct LifeGoalItem: View {
                 VStack(alignment: .leading) {
                     HStack(spacing: 4) {
                         Text("From")
-                        Text(goal.startDate, format: .dateTime.month().year())
+                        Text(goal.startDate, format: .dateTime.month(.abbreviated).year())
                             .bold()
                         Text("to")
-                        Text(goal.endDate, format: .dateTime.month().year())
+                        Text(goal.endDate, format: .dateTime.month(.abbreviated).year())
                             .bold()
                     }
                     .font(.headline)
                     .foregroundStyle(.secondary)
-                    
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .allowsTightening(true)
                     
                     // Primary content (title-sized)
                     primaryContent
@@ -155,6 +157,9 @@ struct LifeGoalItem: View {
                 .foregroundStyle(.goods)
                 .scaleEffect(goal.completed ? 1 : 0)
                 .animation(.spring(response: 0.5, dampingFraction: 0.3).delay(0.7), value: goal.completed)
+        })
+        .sensoryFeedback(.success, trigger: goal.completed, condition: { oldValue, newValue in
+            oldValue == false && newValue
         })
         .colorScheme(.dark)
     }

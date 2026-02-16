@@ -15,7 +15,8 @@ struct SkillItem: View {
         VStack(alignment: .leading, spacing: 8) {
             MicroGoalItemHeader(
                 dueDate: skill.dueDate,
-                isLinked: skill.isLinked
+                isLinked: skill.isLinked,
+                aiGenerated: skill.aiGenerated
             )
             
             HStack {

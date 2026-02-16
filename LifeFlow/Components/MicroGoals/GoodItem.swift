@@ -15,7 +15,8 @@ struct GoodItem: View {
         VStack(alignment: .leading, spacing: 8) {
             MicroGoalItemHeader(
                 dueDate: good.dueDate,
-                isLinked: good.isLinked
+                isLinked: good.isLinked,
+                aiGenerated: good.aiGenerated
             )
             
             HStack {

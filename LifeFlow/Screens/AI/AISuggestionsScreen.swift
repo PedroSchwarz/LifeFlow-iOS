@@ -41,7 +41,7 @@ struct AISuggestionsScreen: View {
     }
     
     private var showTextFieldOutline: Bool {
-        description.isEmpty == false || focused
+        (description.isEmpty == false || focused) && isGenerating == false
     }
     
     private var canGenerate: Bool {
@@ -62,14 +62,13 @@ struct AISuggestionsScreen: View {
                     Text("Review AI-generated suggestions.")
                     Text("Swipe to accept or dismiss.")
                 }
-                .font(.body)
+                .font(.caption)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
                 
                 TextField("Describe your goals here...", text: $description, axis: .vertical)
                     .textInputAutocapitalization(.sentences)
                     .lineLimit(10...25)
-                    .font(.title3)
                     .foregroundStyle(.primary)
                     .focused($focused)
                     .foregroundStyle(.secondary)
@@ -91,6 +90,7 @@ struct AISuggestionsScreen: View {
                     }
                     .compositingGroup()
                     .clipShape(.rect(cornerRadius: 16))
+                    .disabled(isGenerating)
                 
                 DatePicker("Target Date", selection: $targetDate, displayedComponents: .date)
             }
@@ -103,6 +103,7 @@ struct AISuggestionsScreen: View {
                     isSelected: isPlacesSelected,
                     onPressed: { isPlacesSelected.toggle() }
                 )
+                .sensoryFeedback(.selection, trigger: isPlacesSelected)
                 
                 AIMicroButton(
                     title: String(localized: ".career", defaultValue: "Career"),
@@ -110,6 +111,7 @@ struct AISuggestionsScreen: View {
                     isSelected: isCareerSelected,
                     onPressed: { isCareerSelected.toggle() }
                 )
+                .sensoryFeedback(.selection, trigger: isCareerSelected)
                 
                 AIMicroButton(
                     title: String(localized: ".finances", defaultValue: "Finances"),
@@ -117,6 +119,7 @@ struct AISuggestionsScreen: View {
                     isSelected: isFinancesSelected,
                     onPressed: { isFinancesSelected.toggle() }
                 )
+                .sensoryFeedback(.selection, trigger: isFinancesSelected)
                 
                 AIMicroButton(
                     title: String(localized: ".goods", defaultValue: "Goods"),
@@ -124,6 +127,7 @@ struct AISuggestionsScreen: View {
                     isSelected: isGoodsSelected,
                     onPressed: { isGoodsSelected.toggle() }
                 )
+                .sensoryFeedback(.selection, trigger: isGoodsSelected)
                 
                 AIMicroButton(
                     title: String(localized: "Skills", defaultValue: "Skills"),
@@ -131,6 +135,7 @@ struct AISuggestionsScreen: View {
                     isSelected: isSkillsSelected,
                     onPressed: { isSkillsSelected.toggle() }
                 )
+                .sensoryFeedback(.selection, trigger: isSkillsSelected)
             }
             .padding(.horizontal)
             .padding(.bottom)
@@ -144,8 +149,23 @@ struct AISuggestionsScreen: View {
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.glass)
+            .overlay {
+                if canGenerate {
+                    AnimatedMeshGradient()
+                        .allowsHitTesting(false)
+                        .mask {
+                            Capsule()
+                                .stroke(style: .init(lineWidth: 3))
+                                .blur(radius: 2)
+                        }
+                        .transition(.opacity.animation(.linear))
+                        .clipShape(.capsule)
+                }
+            }
+            .compositingGroup()
             .padding(.horizontal)
             .disabled(canGenerate == false)
+            .sensoryFeedback(.impact(weight: .heavy), trigger: isGenerating)
         }
         .toolbar {
             ToolbarItem(placement: .keyboard) {
@@ -208,7 +228,7 @@ struct AISuggestionsScreen: View {
                 forGoods: isGoodsSelected,
                 forSkills: isSkillsSelected,
                 targetDate: targetDate
-            )
+            ).removingDuplicateIDs()
             
             withAnimation {
                 self.suggestions = suggestions

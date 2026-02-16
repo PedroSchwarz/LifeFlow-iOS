@@ -230,9 +230,7 @@ struct LifeGoalsScreen: View {
                 }
             }
             .if(subscriptionService.isPremium) {
-                $0
-                    .searchable(text: $searchQuery, prompt: "Search by key...")
-                    .searchToolbarBehavior(.minimize)
+                $0.searchable(text: $searchQuery, prompt: "Search by key...")
             }
             .navigationTitle("LifeFlow")
             .navigationSubtitle("Plan. Visualize. Achieve.")
@@ -277,9 +275,9 @@ struct LifeGoalsScreen: View {
                 }
             }
             .onAppear {
-                if appCycle > 5 { return }
+                if appCycle > 10 { return }
                  
-                if appCycle == 5 {
+                if appCycle == 10 {
                     requestReview()
                 }
                 

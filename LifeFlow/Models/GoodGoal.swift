@@ -21,6 +21,8 @@ final class GoodGoal {
     var order: Int = 4
     var createdAt: Date = Date()
     
+    var aiGenerated: Bool = false
+    
     var isLinked: Bool {
         lifeGoal != nil
     }
@@ -30,7 +32,8 @@ final class GoodGoal {
         notes: String,
         price: Decimal,
         image: Data? = nil,
-        dueDate: Date
+        dueDate: Date,
+        aiGenerated: Bool = false
     ) {
         self.id = UUID()
         self.name = name
@@ -40,5 +43,6 @@ final class GoodGoal {
         self.dueDate = dueDate
         self.order = 4
         self.createdAt = .now
+        self.aiGenerated = aiGenerated
     }
 }

@@ -21,6 +21,8 @@ final class SkillGoal {
     var order: Int = 5
     var createdAt: Date = Date()
     
+    var aiGenerated: Bool = false
+    
     var isLinked: Bool {
         lifeGoal != nil
     }
@@ -30,7 +32,8 @@ final class SkillGoal {
         notes: String,
         expectedOutcome: String,
         image: Data? = nil,
-        dueDate: Date
+        dueDate: Date,
+        aiGenerated: Bool = false
     ) {
         self.id = UUID()
         self.name = name
@@ -40,5 +43,6 @@ final class SkillGoal {
         self.dueDate = dueDate
         self.order = 5
         self.createdAt = .now
+        self.aiGenerated = aiGenerated
     }
 }

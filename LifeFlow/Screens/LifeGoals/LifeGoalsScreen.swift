@@ -204,7 +204,7 @@ struct LifeGoalsScreen: View {
                 
                 ToolbarSpacer(.fixed)
                 
-                if true {
+                if subscriptionService.isPremium {
                     ToolbarItem {
                         AIButton {
                             path.append(Routes.aiSuggestions)
@@ -273,7 +273,7 @@ struct LifeGoalsScreen: View {
                 case .settings:
                     SettingsScreen()
                 case .aiSuggestions:
-                    AISuggestions()
+                    AISuggestionsScreen()
                 }
             }
             .onAppear {

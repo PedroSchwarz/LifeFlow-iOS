@@ -7,10 +7,14 @@
 
 import SwiftUI
 
-struct AISuggestions: View {
+struct AISuggestionsScreen: View {
+    private let aiSuggestionService = AISuggestionsService.shared
+    
     @State private var isGenerating: Bool = false
     @State private var description: String = ""
     @State private var targetDate: Date = .now
+    @State private var hasGenerationError: Bool = false
+    @State private var suggestions: [GeneratedSuggestion] = []
     
     @State private var isPlacesSelected: Bool = false
     @State private var isCareerSelected: Bool = false
@@ -20,8 +24,28 @@ struct AISuggestions: View {
     
     @FocusState private var focused: Bool
     
+    private var isShowingError: Binding<Bool> {
+        .init {
+            hasGenerationError
+        } set: { value in
+            hasGenerationError = value
+        }
+    }
+    
+    private var isShowingSuggestion: Binding<Bool> {
+        .init {
+            suggestions.isEmpty == false
+        } set: { value in
+            suggestions = []
+        }
+    }
+    
+    private var showTextFieldOutline: Bool {
+        description.isEmpty == false || focused
+    }
+    
     private var canGenerate: Bool {
-        !isGenerating && !description.isEmpty && (
+        suggestions.isEmpty && !isGenerating && !description.isEmpty && (
             isPlacesSelected || isCareerSelected ||
             isFinancesSelected || isGoodsSelected ||
             isSkillsSelected
@@ -46,14 +70,12 @@ struct AISuggestions: View {
                     .textInputAutocapitalization(.sentences)
                     .lineLimit(10...25)
                     .font(.title3)
+                    .foregroundStyle(.primary)
                     .focused($focused)
                     .foregroundStyle(.secondary)
                     .padding()
-                    .background {
-                        Color(.systemGray6)
-                    }
-                    .overlay(alignment: .center) {
-                        if focused {
+                    .overlay {
+                        if showTextFieldOutline {
                             AnimatedMeshGradient()
                                 .allowsHitTesting(false)
                                 .mask {
@@ -61,6 +83,10 @@ struct AISuggestions: View {
                                         .stroke(lineWidth: 2)
                                         .blur(radius: 2)
                                 }
+                        } else {
+                            RoundedRectangle(cornerRadius: 16)
+                                .stroke(lineWidth: 2)
+                                .fill(Color(.systemGray6))
                         }
                     }
                     .compositingGroup()
@@ -108,21 +134,10 @@ struct AISuggestions: View {
             }
             .padding(.horizontal)
             .padding(.bottom)
-        }
-        .safeAreaInset(edge: .bottom) {
+            
             Button {
                 Task {
-                    await MainActor.run {
-                        withAnimation {
-                            isGenerating = true
-                        }
-                    }
-                    try? await Task.sleep(for: .seconds(5))
-                    await MainActor.run {
-                        withAnimation {
-                            isGenerating = false
-                        }
-                    }
+                    await generateSuggestions()
                 }
             } label: {
                 Label("Generate", systemImage: "sparkles")
@@ -159,9 +174,56 @@ struct AISuggestions: View {
         }
         .scrollIndicators(.hidden)
         .navigationTitle("AI Suggestions")
+        .navigationBarBackButtonHidden(isGenerating)
+        .alert("We couldn’t generate suggestions", isPresented: isShowingError) {
+            Button("Try again", role: .close) { }
+        } message: {
+            Text("Try adding a little more detail or refining your description to help us create better suggestions.")
+                .multilineTextAlignment(.center)
+        }
+        .sheet(isPresented: isShowingSuggestion) {
+            AISuggestionsSheet(suggestions: suggestions)
+        }
+    }
+    
+    @MainActor
+    private func generateSuggestions() async {
+        withAnimation {
+            isGenerating = true
+            hasGenerationError = false
+        }
+        
+        defer {
+            withAnimation {
+                isGenerating = false
+            }
+        }
+        
+        do {
+            let suggestions = try await aiSuggestionService.generateSuggestions(
+                description: description,
+                forPlace: isPlacesSelected,
+                forCareer: isCareerSelected,
+                forFinancial: isFinancesSelected,
+                forGoods: isGoodsSelected,
+                forSkills: isSkillsSelected,
+                targetDate: targetDate
+            )
+            
+            withAnimation {
+                self.suggestions = suggestions
+                hasGenerationError = suggestions.isEmpty
+            }
+            
+        } catch {
+            hasGenerationError = true
+            #if DEBUG
+            print("Suggestion generation error:", error)
+            #endif
+        }
     }
 }
 
 #Preview {
-    AISuggestions()
+    AISuggestionsScreen()
 }

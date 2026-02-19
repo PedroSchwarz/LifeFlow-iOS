@@ -100,7 +100,12 @@ struct PlaceMapSheet: View {
                 PlaceMapOptionsSheet(
                     address: place.mapsAddress,
                     title: title,
-                    onSaveAddress: saveAddress
+                    saveAddress: saveAddress,
+                    resetAddress: {
+                        Task {
+                            await resetAddress()
+                        }
+                    }
                 )
             }
         }
@@ -207,6 +212,20 @@ struct PlaceMapSheet: View {
             try modelContext.save()
         } catch {
             print("Error while saving mapsAddress: \(title) with error: \(error)")
+        }
+    }
+    
+    // MARK: - Reset Maps Address
+    
+    private func resetAddress() async {
+        place.mapsAddress = nil
+        
+        do {
+            try modelContext.save()
+            
+            await loadAddress()
+        } catch {
+            print("Error while resetting mapsAddress with error: \(error)")
         }
     }
 }

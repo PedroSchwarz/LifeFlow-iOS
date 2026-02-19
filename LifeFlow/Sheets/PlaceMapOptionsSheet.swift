@@ -11,7 +11,8 @@ struct PlaceMapOptionsSheet: View {
     
     let address: String?
     let title: String
-    let onSaveAddress: () -> Void
+    let saveAddress: () -> Void
+    let resetAddress: () -> Void
     
     var body: some View {
         NavigationStack {
@@ -25,7 +26,7 @@ struct PlaceMapOptionsSheet: View {
                 Spacer()
                 
                 Button {
-                    onSaveAddress()
+                    saveAddress()
                 } label: {
                     Text("Save Address")
                         .frame(maxWidth: .infinity, alignment: .center)
@@ -33,6 +34,16 @@ struct PlaceMapOptionsSheet: View {
                 .buttonStyle(.glass)
                 .controlSize(.extraLarge)
                 .disabled(title == address)
+                
+                Button {
+                    resetAddress()
+                } label: {
+                    Text("Reset Address")
+                        .frame(maxWidth: .infinity, alignment: .center)
+                }
+                .buttonStyle(.glass)
+                .controlSize(.extraLarge)
+                .disabled(address == nil)
                 
                 Button {
                     
@@ -47,10 +58,10 @@ struct PlaceMapOptionsSheet: View {
             .padding()
             .navigationTitle("More Options")
         }
-        .presentationDetents([.medium, .fraction(0.4)])
+        .presentationDetents([.medium, .large])
     }
 }
 
 #Preview {
-    PlaceMapOptionsSheet(address: "Germany", title: "Germany", onSaveAddress: { })
+    PlaceMapOptionsSheet(address: "Germany", title: "Germany", saveAddress: { }, resetAddress: { })
 }

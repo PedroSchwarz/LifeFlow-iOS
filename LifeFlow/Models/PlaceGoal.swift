@@ -22,6 +22,8 @@ final class PlaceGoal {
     
     var aiGenerated: Bool = false
     
+    var mapsAddress: String? = nil
+    
     var isLinked: Bool {
         lifeGoal != nil
     }
@@ -41,5 +43,6 @@ final class PlaceGoal {
         self.order = 1
         self.createdAt = .now
         self.aiGenerated = aiGenerated
+        self.mapsAddress = nil
     }
 }

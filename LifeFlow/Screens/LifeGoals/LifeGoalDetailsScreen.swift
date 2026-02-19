@@ -10,6 +10,8 @@ import SwiftUI
 struct LifeGoalDetailsScreen: View {
     @AppStorage("financialCurrency") private var currency: String = "USD"
     
+    @State private var showPlaceMap: Bool = false
+    
     let goal: LifeGoal
     let onEdit: () -> Void
     
@@ -24,7 +26,9 @@ struct LifeGoalDetailsScreen: View {
     var body: some View {
         ScrollView {
             LazyVStack {
-                LifeGoalDetailsHeader(goal: goal)
+                LifeGoalDetailsHeader(goal: goal) {
+                    showPlaceMap = true
+                }
                 
                 LazyVStack(alignment: .leading, spacing: 20) {
                     LifeGoalDatesHeader(
@@ -102,6 +106,11 @@ struct LifeGoalDetailsScreen: View {
                 } label: {
                     Image(systemName: "pencil")
                 }
+            }
+        }
+        .sheet(isPresented: $showPlaceMap) {
+            if let place = goal.place {
+                PlaceMapSheet(place: place)
             }
         }
     }

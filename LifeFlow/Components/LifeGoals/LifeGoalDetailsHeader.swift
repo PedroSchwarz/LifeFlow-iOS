@@ -9,7 +9,11 @@ import SwiftUI
 
 struct LifeGoalDetailsHeader: View {
     @Environment(\.colorScheme) private var colorScheme
+    
+    @State private var subscriptionService = SubscriptionsService.shared
+    
     let goal: LifeGoal
+    let onMapPressed: () -> Void
     
     private var height: CGFloat {
         if goal.place != nil && goal.place?.image != nil {
@@ -91,21 +95,39 @@ struct LifeGoalDetailsHeader: View {
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading) {
                     if let place = goal.place  {
-                        HStack {
-                            Text(place.name)
-                                .font(.title)
-                                .lineLimit(2)
+                        HStack(alignment: .bottom) {
+                            VStack(alignment: .leading) {
+                                Text(place.name)
+                                    .font(.title)
+                                    .lineLimit(2)
+                                
+                                Text(place.notes)
+                                    .font(.title3)
+                                    .foregroundStyle(.secondary)
+                                
+                                Text(place.dueDate, format: .dateTime.month(.abbreviated).year())
+                                    .font(.headline)
+                                    .foregroundStyle(.secondary)
+                                    .padding(.top, 4)
+                            }
                             
                             Spacer()
                             
-                            Text(place.dueDate, format: .dateTime.month().year())
-                                .font(.headline)
-                                .foregroundStyle(.secondary)
+                            if subscriptionService.isPremium && goal.place != nil {
+                                Button {
+                                    onMapPressed()
+                                } label: {
+                                    AnimatedMeshGradient()
+                                        .frame(width: 18, height: 18)
+                                        .mask {
+                                            Image(systemName: "map")
+                                        }
+                                }
+                                .buttonBorderShape(.circle)
+                                .buttonStyle(.glass)
+                                .controlSize(.large)
+                            }
                         }
-                        
-                        Text(place.notes)
-                            .font(.title3)
-                            .foregroundStyle(.secondary)
                     }
                 }
                 .padding()

@@ -94,32 +94,32 @@ struct AISuggestionsService {
         ### Example 1 — Place Goal
         User: "I want to travel to Asia"
         
-        Response should be: \(GeneratedSuggestion.placeExample)
+        Here is an example of the desired response, but don't copy its content: \(GeneratedSuggestion.placeExample)
         
         ### Example 2 — Career Goal
         User: "I want to find a job as a sofware developer while in Europe. I have experience with React, Swift"
         
-        Response should be: \(GeneratedSuggestion.careerExample)
+        Here is an example of the desired response, but don't copy its content: \(GeneratedSuggestion.careerExample)
         
         ### Example 2.5 — Career Goal + Company Name
         User: "I want to work at Apple as a sofware developer."
         
-        Response should be: \(GeneratedSuggestion.careerExample2)
+        Here is an example of the desired response, but don't copy its content: \(GeneratedSuggestion.careerExample2)
         
         ### Example 3 — Financial Goal
         User: "I want to make enough money to pay my bills in Asia and be able to enjoy my time"
         
-        Response should be: \(GeneratedSuggestion.financialExample)
+        Here is an example of the desired response, but don't copy its content: \(GeneratedSuggestion.financialExample)
         
         ### Example 4 — Goods Goal
         User: "buy a tesla and a house"
         
-        Response should be: \(GeneratedSuggestion.goodsExample)
+        Here is an example of the desired response, but don't copy its content: \(GeneratedSuggestion.goodsExample)
         
         ### Example 5 — Skills Goal
         User: "learn spanish and get fit"
         
-        Response should be: \(GeneratedSuggestion.skillsExample)
+        Here is an example of the desired response, but don't copy its content: \(GeneratedSuggestion.skillsExample)
         
         ---
         ## MULTI-GOAL INPUT HANDLING

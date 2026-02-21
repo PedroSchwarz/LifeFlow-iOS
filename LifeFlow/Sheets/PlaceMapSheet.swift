@@ -25,7 +25,8 @@ struct PlaceMapSheet: View {
     @State private var searchQuery: String = ""
     @State private var showMoreOptionsSheet: Bool = false
     
-    @State private var debounceTask: Task<Void, Never>?
+    @State private var searchDebounceTask: Task<Void, Never>?
+    @State private var lookAroundDebounceTask: Task<Void, Never>?
     
     let place: PlaceGoal
     
@@ -48,7 +49,14 @@ struct PlaceMapSheet: View {
                         }
                         .onMapCameraChange(frequency: .onEnd) { context in
                             guard mapItem != nil else { return }
-                            Task {
+                            
+                            lookAroundDebounceTask?.cancel()
+                            
+                            lookAroundDebounceTask = Task {
+                                try? await Task.sleep(for: .seconds(2))
+                                
+                                guard !Task.isCancelled else { return }
+                                
                                 await fetchLookAroundScene(for: context.camera.centerCoordinate)
                             }
                         }
@@ -97,7 +105,8 @@ struct PlaceMapSheet: View {
                 await loadAddress()
             }
             .sheet(isPresented: $showMoreOptionsSheet) {
-                PlaceMapOptionsSheet(
+                PlaceItinerarySheet(
+                    coordinates: mapItem?.location.coordinate,
                     address: place.mapsAddress,
                     title: title,
                     saveAddress: saveAddress,
@@ -134,7 +143,7 @@ struct PlaceMapSheet: View {
     // MARK: - Search Address
     
     private func searchAddress(_ oldValue: String, _ newValue: String) async {
-        debounceTask?.cancel()
+        searchDebounceTask?.cancel()
         
         let trimmedNew = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
         let trimmedOld = oldValue.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -142,7 +151,7 @@ struct PlaceMapSheet: View {
         guard !trimmedNew.isEmpty else { return }
         guard trimmedNew != trimmedOld else { return }
         
-        debounceTask = Task {
+        searchDebounceTask = Task {
             try? await Task.sleep(for: .seconds(2))
             
             guard !Task.isCancelled else { return }

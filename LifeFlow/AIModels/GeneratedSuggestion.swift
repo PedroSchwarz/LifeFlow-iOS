@@ -1,5 +1,5 @@
 //
-//  GeneratedGoal.swift
+//  GeneratedSuggestion.swift
 //  LifeFlow
 //
 //  Created by Pedro Schwarz Rodrigues on 15/02/26.

@@ -1,0 +1,241 @@
+//
+//  PlaceItinerarySheet.swift
+//  LifeFlow
+//
+//  Created by Pedro Schwarz Rodrigues on 19/02/26.
+//
+
+import SwiftUI
+import MapKit
+
+struct PlaceItinerarySheet: View {
+    @State private var itineraryGeneratorService: ItineraryGeneratorService?
+    
+    @State private var presentationDetent: PresentationDetent = .medium
+    
+    @State private var hasAccomodation: Bool = true
+    @State private var stayingDuration: Int = 1
+    
+    @State private var wantsRestaurants: Bool = true
+    @State private var wantsSightseeing: Bool = true
+    @State private var wantsShopping: Bool = true
+    @State private var wantsMovies: Bool = true
+    @State private var wantsNightlife: Bool = true
+    @State private var wantsOutdoors: Bool = true
+    @State private var wantsMuseums: Bool = true
+    
+    @State private var isGenerating: Bool = false
+    
+    let coordinates: CLLocationCoordinate2D?
+    let address: String?
+    let title: String
+    let saveAddress: () -> Void
+    let resetAddress: () -> Void
+    
+    private var canSave: Bool {
+        title != address
+    }
+    
+    private var canReset: Bool {
+        address != nil
+    }
+    
+    private var canGenerate: Bool {
+        address != nil && coordinates != nil
+    }
+    
+    private var hasGeneratedError: Binding<Bool> {
+        .init {
+            itineraryGeneratorService?.error != nil
+        } set: { value in
+            if value == false {
+                itineraryGeneratorService?.error = nil
+            }
+        }
+    }
+    
+    var body: some View {
+        NavigationStack {
+            Group {
+                if let coordinates = self.coordinates, let itinerary = itineraryGeneratorService?.itinerary {
+                    ItineraryView(
+                        placeCoordinates: coordinates,
+                        itinerary: itinerary
+                    )
+                    .transition(.opacity)
+                } else {
+                    Form {
+                        if presentationDetent == .large {
+                            VStack(spacing: 32) {
+                                Toggle("Accommodation confirmed?", isOn: $hasAccomodation)
+                                
+                                Picker("How long is your trip? (Days)", selection: $stayingDuration) {
+                                    ForEach(1..<6, id: \.self) {
+                                        Text("\($0)")
+                                            .tag($0)
+                                    }
+                                }
+                                .pickerStyle(.automatic)
+                            }
+                            .padding()
+                            .listRowInsets(.horizontal, .zero)
+                            .listRowBackground(Color.clear)
+                            .glassEffect(in: .rect(cornerRadius: 16))
+                            .transition(.opacity)
+                            
+                            Section {
+                                LazyVGrid(columns: .init(repeating: .init(.flexible()), count: 2)) {
+                                    AIMicroButton(title: "Nightlife", color: .career, isSelected: wantsNightlife, onPressed: { wantsNightlife.toggle() })
+                                    AIMicroButton(title: "Movies", color: .places, isSelected: wantsMovies, onPressed: { wantsMovies.toggle() })
+                                    
+                                    AIMicroButton(title: "Sightseeing", color: .skills, isSelected: wantsSightseeing, onPressed: { wantsSightseeing.toggle() })
+                                    AIMicroButton(title: "Museums", color: .goods, isSelected: wantsMuseums, onPressed: { wantsMuseums.toggle() })
+                                    
+                                    AIMicroButton(title: "Outdoors", color: .financial, isSelected: wantsOutdoors, onPressed: { wantsOutdoors.toggle() })
+                                    AIMicroButton(title: "Restaurants", color: .sunset, isSelected: wantsRestaurants, onPressed: { wantsRestaurants.toggle() })
+                                    
+                                    AIMicroButton(title: "Shopping", color: .sky, isSelected: wantsShopping, onPressed: { wantsShopping.toggle() })
+                                }
+                            } header: {
+                                Text("What would you like to do?")
+                            }
+                            .listRowInsets(.horizontal, .zero)
+                            .listRowBackground(Color.clear)
+                            .listRowSeparator(.hidden)
+                            .transition(.opacity)
+                        } else {
+                            Text("Pull up to customize your trip")
+                                .font(.headline)
+                                .transition(.opacity)
+                                .listRowInsets(.horizontal, .zero)
+                                .listRowBackground(Color.clear)
+                                .listRowSeparator(.hidden)
+                        }
+                        
+                        VStack {
+                            Button {
+                                saveAddress()
+                            } label: {
+                                Text("Save Location")
+                                    .frame(maxWidth: .infinity, alignment: .center)
+                            }
+                            .buttonStyle(.glass)
+                            .controlSize(.extraLarge)
+                            .disabled(canSave == false)
+                            
+                            Button {
+                                resetAddress()
+                            } label: {
+                                Text("Reset Location")
+                                    .frame(maxWidth: .infinity, alignment: .center)
+                            }
+                            .buttonStyle(.glass)
+                            .controlSize(.extraLarge)
+                            .disabled(canReset == false)
+                            
+                            Button {
+                                Task {
+                                    await MainActor.run {
+                                        isGenerating = true
+                                        presentationDetent = .large
+                                    }
+                                    
+                                    await itineraryGeneratorService?.generateItinerary(
+                                        for: stayingDuration,
+                                        hasAccomodation: hasAccomodation,
+                                        wantsNightlife: wantsNightlife,
+                                        wantsMovies: wantsMovies,
+                                        wantsSightseeing: wantsSightseeing,
+                                        wantsMuseums: wantsMuseums,
+                                        wantsOutdoors: wantsOutdoors,
+                                        wantsRestaurants: wantsRestaurants,
+                                        wantsShopping: wantsShopping
+                                    )
+                                    
+                                    await MainActor.run { isGenerating = false }
+                                }
+                            } label: {
+                                Label("Generate Itinerary", systemImage: "sparkles")
+                                    .frame(maxWidth: .infinity, alignment: .center)
+                                    .foregroundStyle(.primary)
+                            }
+                            .buttonStyle(.glass)
+                            .controlSize(.extraLarge)
+                            .disabled(canGenerate == false)
+                            .overlay {
+                                if canGenerate {
+                                    AnimatedMeshGradient()
+                                        .allowsHitTesting(false)
+                                        .mask {
+                                            Capsule()
+                                                .stroke(style: .init(lineWidth: 3))
+                                                .blur(radius: 2)
+                                        }
+                                        .transition(.opacity.animation(.linear))
+                                        .clipShape(.capsule)
+                                }
+                            }
+                            .compositingGroup()
+                        }
+                        .listRowInsets(.horizontal, .zero)
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                    }
+                    .scrollIndicators(.hidden)
+                    .transition(.opacity)
+                }
+            }
+            .navigationTitle("Itinerary")
+            .if(address != nil) {
+                $0.navigationSubtitle(address!)
+            }
+            .alert(
+                "Oops!",
+                isPresented: hasGeneratedError,
+                actions: {
+                    Button(role: .close) { }
+                },
+                message: {
+                    Text("Unable to generate an itinerary at this time. Please try again later.")
+                }
+            )
+            .overlay {
+                if isGenerating {
+                    AnimatedMeshGradient()
+                        .ignoresSafeArea()
+                        .mask {
+                            RoundedRectangle(cornerRadius: 44)
+                                .stroke(style: .init(lineWidth: 44, lineCap: .round, lineJoin: .round))
+                                .blur(radius: 44)
+                        }
+                        .transition(.opacity)
+                }
+            }
+            .toolbar {
+                if itineraryGeneratorService?.itinerary != nil {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            itineraryGeneratorService?.resetItinerary()
+                        } label: {
+                            Image(systemName: "chevron.left")
+                        }
+                    }
+                }
+            }
+            .task(id: coordinates?.latitude) {
+                if coordinates != nil, let address = self.address {
+                    let generator = ItineraryGeneratorService(address: address)
+                    self.itineraryGeneratorService = generator
+                }
+            }
+        }
+        .interactiveDismissDisabled(isGenerating)
+        .presentationDetents([.medium, .large], selection: $presentationDetent)
+        .animation(.spring, value: presentationDetent)
+        .animation(.spring, value: itineraryGeneratorService?.itinerary)
+    }
+}
+
+#Preview {
+    PlaceItinerarySheet(coordinates: nil, address: "Germany", title: "Germany", saveAddress: { }, resetAddress: { })
+}

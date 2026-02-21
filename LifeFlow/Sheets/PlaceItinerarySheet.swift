@@ -9,7 +9,7 @@ import SwiftUI
 import MapKit
 
 struct PlaceItinerarySheet: View {
-    @State private var itineraryGeneratorService: ItineraryGeneratorService?
+    @State private var aiItineraryGeneratorService: AIItineraryGeneratorService?
     
     @State private var presentationDetent: PresentationDetent = .medium
     
@@ -46,10 +46,10 @@ struct PlaceItinerarySheet: View {
     
     private var hasGeneratedError: Binding<Bool> {
         .init {
-            itineraryGeneratorService?.error != nil
+            aiItineraryGeneratorService?.error != nil
         } set: { value in
             if value == false {
-                itineraryGeneratorService?.error = nil
+                aiItineraryGeneratorService?.error = nil
             }
         }
     }
@@ -57,7 +57,7 @@ struct PlaceItinerarySheet: View {
     var body: some View {
         NavigationStack {
             Group {
-                if let coordinates = self.coordinates, let itinerary = itineraryGeneratorService?.itinerary {
+                if let coordinates = self.coordinates, let itinerary = aiItineraryGeneratorService?.itinerary {
                     ItineraryView(
                         placeCoordinates: coordinates,
                         itinerary: itinerary
@@ -203,10 +203,10 @@ struct PlaceItinerarySheet: View {
                 }
             }
             .toolbar {
-                if itineraryGeneratorService?.itinerary != nil {
+                if aiItineraryGeneratorService?.itinerary != nil {
                     ToolbarItem(placement: .topBarLeading) {
                         Button {
-                            itineraryGeneratorService?.resetItinerary()
+                            aiItineraryGeneratorService?.resetItinerary()
                         } label: {
                             Image(systemName: "chevron.left")
                         }
@@ -215,8 +215,8 @@ struct PlaceItinerarySheet: View {
             }
             .task(id: address) {
                 if coordinates != nil, let address = self.address {
-                    let generator = ItineraryGeneratorService(address: address)
-                    self.itineraryGeneratorService = generator
+                    let generator = AIItineraryGeneratorService(address: address)
+                    self.aiItineraryGeneratorService = generator
                     generator.prewarmModel()
                 }
             }
@@ -224,7 +224,7 @@ struct PlaceItinerarySheet: View {
         .interactiveDismissDisabled(isGenerating)
         .presentationDetents([.medium, .large], selection: $presentationDetent)
         .animation(.spring, value: presentationDetent)
-        .animation(.spring, value: itineraryGeneratorService?.itinerary)
+        .animation(.spring, value: aiItineraryGeneratorService?.itinerary)
     }
     
     // MARK: - Generate Itinerary
@@ -236,7 +236,7 @@ struct PlaceItinerarySheet: View {
             }
         }
         
-        await itineraryGeneratorService?.generateItinerary(
+        await aiItineraryGeneratorService?.generateItinerary(
             for: stayingDuration,
             hasAccomodation: hasAccomodation,
             wantsNightlife: wantsNightlife,

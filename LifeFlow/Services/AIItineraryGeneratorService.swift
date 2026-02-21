@@ -10,7 +10,7 @@ import Observation
 
 @Observable
 @MainActor
-final class ItineraryGeneratorService {
+final class AIItineraryGeneratorService {
     let address: String
     
     private var session: LanguageModelSession
@@ -23,10 +23,11 @@ final class ItineraryGeneratorService {
         
         let instructions = Instructions {
         """
-        \(localeInstructions())
         Your job is to create an itinerary for the user.
         Each day needs an activity, hotel and restaurant.
         Give it a fun title and description.
+        Only generate DayPlan list for the exactly days count: 1 day = 1 DayPlan, 2 days = 2 DayPlan.
+        Minimum of 1 and Maximum of 5 Activity items per DayPlan.
         Here is an example of the desired format, but don't copy its content:
         \(Itinerary.exampleTripToJapan)
         """

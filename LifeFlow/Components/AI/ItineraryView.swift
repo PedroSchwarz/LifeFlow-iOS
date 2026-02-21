@@ -37,18 +37,11 @@ struct ItineraryView: View {
                     ForEach(days, id: \.title) { plan in
                         DayView(
                             placeCoordinates: placeCoordinates,
-                            plan: plan,
-                            scrollProxy: scrollProxy
+                            plan: plan
                         )
                     }
                     .listRowSeparator(.hidden)
                 }
-                
-                Rectangle()
-                    .fill(Color.clear)
-                    .frame(height: 16)
-                    .listRowSeparator(.hidden)
-                    .id("bottom")
             }
             .listStyle(.plain)
             .scrollIndicators(.hidden)
@@ -90,7 +83,6 @@ struct ItineraryView: View {
 private struct DayView: View {
     let placeCoordinates: CLLocationCoordinate2D
     let plan: DayPlan.PartiallyGenerated
-    let scrollProxy: ScrollViewProxy
 
     @State private var mapItem: MKMapItem?
     @State private var locationLookupService = LocationLookupService()
@@ -137,8 +129,7 @@ private struct DayView: View {
             
             if let activities = plan.activities {
                 ActivityList(
-                    activities: activities,
-                    scrollProxy: scrollProxy
+                    activities: activities
                 )
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal)
@@ -154,7 +145,6 @@ private struct DayView: View {
 
 private struct ActivityList: View {
     let activities: [Activity].PartiallyGenerated
-    let scrollProxy: ScrollViewProxy
     
     var body: some View {
         ForEach(activities, id: \.title) { activity in
@@ -176,11 +166,6 @@ private struct ActivityList: View {
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
-                }
-            }
-            .onAppear {
-                withAnimation {
-                    scrollProxy.scrollTo("bottom", anchor: .top)
                 }
             }
         }

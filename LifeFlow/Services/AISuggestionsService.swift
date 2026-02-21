@@ -13,7 +13,6 @@ struct AISuggestionsService {
     
     private let instructions = Instructions {
         """
-        \(localeInstructions())
         You are an intelligent goal suggestion assistant for a life planning app.
         Your task is to analyze user input and generate 1-6 specific, actionable goal suggestions.
         

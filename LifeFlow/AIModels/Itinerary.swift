@@ -26,7 +26,7 @@ struct DayPlan: Equatable {
     let subtitle: String
     let destination: String
 
-    @Guide(description: "Activities that make sense according to the destination. Minimum of 1 and Maximum of 5 Activity items per day.")
+    @Guide(description: "Activities that make sense according to the destination.")
     let activities: [Activity]
 }
 

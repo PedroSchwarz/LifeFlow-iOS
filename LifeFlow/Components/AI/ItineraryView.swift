@@ -11,37 +11,52 @@ import MapKit
 
 struct ItineraryView: View {
     let placeCoordinates: CLLocationCoordinate2D
-    let itinerary: Itinerary
+    let itinerary: Itinerary.PartiallyGenerated
 
     var body: some View {
-        List {
-            VStack(alignment: .leading) {
-                Text(itinerary.title)
-                    .contentTransition(.opacity)
-                    .font(.title3)
-                    .fontWeight(.bold)
+        ScrollViewReader { scrollProxy in
+            List {
+                VStack(alignment: .leading) {
+                    if let title = itinerary.title {
+                        Text(title)
+                            .contentTransition(.opacity)
+                            .font(.title3)
+                            .fontWeight(.bold)
+                    }
+                    
+                    if let description = itinerary.description {
+                        Text(description)
+                            .contentTransition(.opacity)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .listRowSeparator(.hidden)
                 
-                Text(itinerary.description)
-                    .contentTransition(.opacity)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                if let days = itinerary.days {
+                    ForEach(days, id: \.title) { plan in
+                        DayView(
+                            placeCoordinates: placeCoordinates,
+                            plan: plan,
+                            scrollProxy: scrollProxy
+                        )
+                    }
+                    .listRowSeparator(.hidden)
+                }
+                
+                Rectangle()
+                    .fill(Color.clear)
+                    .frame(height: 16)
+                    .listRowSeparator(.hidden)
+                    .id("bottom")
             }
-            .listRowSeparator(.hidden)
-            
-            ForEach(itinerary.days, id: \.title) { plan in
-                DayView(
-                    placeCoordinates: placeCoordinates,
-                    plan: plan
-                )
-            }
-            .listRowSeparator(.hidden)
+            .listStyle(.plain)
+            .scrollIndicators(.hidden)
         }
-        .listStyle(.plain)
-        .scrollIndicators(.hidden)
         .toolbar {
-            if let pdf = makeExportPDF() {
+            if let completed = itinerary.toItinerary(), let pdf = makeExportPDF(completed) {
                 ToolbarItem {
-                    ShareLink(item: pdf, preview: .init(itinerary.title)) {
+                    ShareLink(item: pdf, preview: .init(completed.title)) {
                         Label("Share Itinerary", systemImage: "square.and.arrow.up")
                     }
                 }
@@ -52,7 +67,7 @@ struct ItineraryView: View {
     
     // MARK: - Export as PDF
     
-    private func makeExportPDF() -> URL? {
+    private func makeExportPDF(_ itinerary: Itinerary) -> URL? {
         let renderer = ImageRenderer(content: ItineraryExportView(itinerary: itinerary))
         renderer.proposedSize = .init(width: 390, height: nil)
         
@@ -74,7 +89,8 @@ struct ItineraryView: View {
 
 private struct DayView: View {
     let placeCoordinates: CLLocationCoordinate2D
-    let plan: DayPlan
+    let plan: DayPlan.PartiallyGenerated
+    let scrollProxy: ScrollViewProxy
 
     @State private var mapItem: MKMapItem?
     @State private var locationLookupService = LocationLookupService()
@@ -82,27 +98,33 @@ private struct DayView: View {
     var body: some View {
         LazyVStack(alignment: .leading, spacing: 16) {
             ZStack(alignment: .bottom) {
-                ItineraryMapView(
-                    placeCoordinates: placeCoordinates,
-                    mapItem: mapItem
-                )
-                .task(id: plan.destination) {
-                    guard !plan.destination.isEmpty else { return }
-                    
-                    if let fetchedItem = await locationLookupService.mapItem(atLocation: plan.destination) {
-                        self.mapItem = fetchedItem
+                if let destination = plan.destination {
+                    ItineraryMapView(
+                        placeCoordinates: placeCoordinates,
+                        mapItem: mapItem
+                    )
+                    .task(id: destination) {
+                        guard !destination.isEmpty else { return }
+                        
+                        if let fetchedItem = await locationLookupService.mapItem(atLocation: destination) {
+                            self.mapItem = fetchedItem
+                        }
                     }
                 }
                 
                 VStack(alignment: .leading) {
-                    Text(plan.title)
+                    if let title = plan.title {
+                        Text(title)
                             .contentTransition(.opacity)
                             .font(.headline)
+                    }
 
-                        Text(plan.subtitle)
+                    if let subtitle = plan.subtitle {
+                        Text(subtitle)
                             .contentTransition(.opacity)
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
+                    }
                 }
                 .padding(12)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -113,9 +135,14 @@ private struct DayView: View {
             .frame(height: 200)
             .padding([.horizontal, .top], 4)
             
-            ActivityList(activities: plan.activities)
+            if let activities = plan.activities {
+                ActivityList(
+                    activities: activities,
+                    scrollProxy: scrollProxy
+                )
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal)
+            }
         }
         .padding(.bottom)
         .geometryGroup()
@@ -126,20 +153,34 @@ private struct DayView: View {
 }
 
 private struct ActivityList: View {
-    let activities: [Activity]
+    let activities: [Activity].PartiallyGenerated
+    let scrollProxy: ScrollViewProxy
     
     var body: some View {
         ForEach(activities, id: \.title) { activity in
             HStack(alignment: .top, spacing: 12) {
-                    ActivityIcon(symbolName: activity.type.symbolName)
+                if let type = activity.type {
+                    ActivityIcon(symbolName: type.symbolName)
+                }
+                
                 VStack(alignment: .leading) {
-                    Text(activity.title)
-                        .contentTransition(.opacity)
-                        .font(.headline)
-                    Text(activity.description)
-                        .contentTransition(.opacity)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    if let title = activity.title {
+                        Text(title)
+                            .contentTransition(.opacity)
+                            .font(.headline)
+                    }
+                    
+                    if let description = activity.description {
+                        Text(description)
+                            .contentTransition(.opacity)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .onAppear {
+                withAnimation {
+                    scrollProxy.scrollTo("bottom", anchor: .top)
                 }
             }
         }

@@ -103,7 +103,7 @@ struct PlaceMapSheet: View {
                                     .controlSize(.large)
                                 }
                             }
-                            .padding(.horizontal)
+                            .padding(.horizontal, 24)
                         }
                     }
                     .animation(.easeInOut(duration: 0.3), value: lookAroundScene != nil)

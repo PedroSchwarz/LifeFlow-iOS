@@ -98,3 +98,39 @@ extension Itinerary {
         ]
     )
 }
+
+extension Activity.PartiallyGenerated {
+    func toActivity() -> Activity? {
+        guard let type = self.type,
+              let title = self.title,
+              let description = self.description
+        else { return nil }
+        
+        return Activity(type: type, title: title, description: description)
+    }
+}
+
+extension DayPlan.PartiallyGenerated {
+    func toDayPlan() -> DayPlan? {
+        guard let title = self.title,
+              let subtitle = self.subtitle,
+              let destination = self.destination
+        else { return nil }
+        
+        let activities = (self.activities ?? []).compactMap { $0.toActivity() }
+        
+        return DayPlan(title: title, subtitle: subtitle, destination: destination, activities: activities)
+    }
+}
+
+extension Itinerary.PartiallyGenerated {
+    func toItinerary() -> Itinerary? {
+        guard let title = self.title,
+              let description = self.description
+        else { return nil }
+        
+        let days = (self.days ?? []).compactMap { $0.toDayPlan() }
+        
+        return Itinerary(title: title, description: description, days: days)
+    }
+}

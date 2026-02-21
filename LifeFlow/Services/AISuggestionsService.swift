@@ -149,11 +149,13 @@ struct AISuggestionsService {
     
     init() {
         self.session = LanguageModelSession(instructions: instructions)
+        self.session.prewarm()
     }
     
     // Call this when the user starts a fresh suggestion session
     mutating func resetSession() {
         self.session = LanguageModelSession(instructions: instructions)
+        self.session.prewarm()
     }
     
     func generateSuggestions(

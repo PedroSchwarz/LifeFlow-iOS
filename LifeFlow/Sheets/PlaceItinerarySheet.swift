@@ -26,7 +26,7 @@ struct PlaceItinerarySheet: View {
     
     @State private var isGenerating: Bool = false
     
-    let coordinates: CLLocationCoordinate2D?
+    var coordinates: CLLocationCoordinate2D? = nil
     let address: String?
     let title: String
     let saveAddress: () -> Void
@@ -64,123 +64,113 @@ struct PlaceItinerarySheet: View {
                     )
                     .transition(.opacity)
                 } else {
-                    Form {
-                        if presentationDetent == .large {
-                            VStack(spacing: 32) {
-                                Toggle("Accommodation confirmed?", isOn: $hasAccomodation)
+                    ScrollViewReader { scrollProxy in
+                        Form {
+                            if presentationDetent == .large {
+                                VStack(spacing: 32) {
+                                    Toggle("Accommodation confirmed?", isOn: $hasAccomodation)
+                                    
+                                    Picker("How long is your trip? (Days)", selection: $stayingDuration) {
+                                        ForEach(1..<6, id: \.self) {
+                                            Text("\($0)")
+                                                .tag($0)
+                                        }
+                                    }
+                                    .pickerStyle(.menu)
+                                    .tint(.primary)
+                                }
+                                .padding()
+                                .listRowInsets(.horizontal, .zero)
+                                .listRowBackground(Color.clear)
+                                .glassEffect(in: .rect(cornerRadius: 16))
+                                .transition(.opacity)
+                                .id("top")
                                 
-                                Picker("How long is your trip? (Days)", selection: $stayingDuration) {
-                                    ForEach(1..<6, id: \.self) {
-                                        Text("\($0)")
-                                            .tag($0)
+                                Section {
+                                    LazyVGrid(columns: .init(repeating: .init(.flexible()), count: 2)) {
+                                        AIMicroButton(title: "Nightlife", color: .career, isSelected: wantsNightlife, onPressed: { wantsNightlife.toggle() })
+                                        AIMicroButton(title: "Movies", color: .places, isSelected: wantsMovies, onPressed: { wantsMovies.toggle() })
+                                        
+                                        AIMicroButton(title: "Sightseeing", color: .skills, isSelected: wantsSightseeing, onPressed: { wantsSightseeing.toggle() })
+                                        AIMicroButton(title: "Museums", color: .goods, isSelected: wantsMuseums, onPressed: { wantsMuseums.toggle() })
+                                        
+                                        AIMicroButton(title: "Outdoors", color: .financial, isSelected: wantsOutdoors, onPressed: { wantsOutdoors.toggle() })
+                                        AIMicroButton(title: "Restaurants", color: .sunset, isSelected: wantsRestaurants, onPressed: { wantsRestaurants.toggle() })
+                                        
+                                        AIMicroButton(title: "Shopping", color: .sky, isSelected: wantsShopping, onPressed: { wantsShopping.toggle() })
+                                    }
+                                } header: {
+                                    Text("What would you like to do?")
+                                }
+                                .listRowInsets(.horizontal, .zero)
+                                .listRowBackground(Color.clear)
+                                .listRowSeparator(.hidden)
+                                .transition(.opacity)
+                            } else {
+                                Text("Pull up to customize your trip")
+                                    .font(.headline)
+                                    .transition(.opacity)
+                                    .listRowInsets(.horizontal, .zero)
+                                    .listRowBackground(Color.clear)
+                                    .listRowSeparator(.hidden)
+                            }
+                            
+                            VStack {
+                                Button {
+                                    saveAddress()
+                                } label: {
+                                    Text("Save Location")
+                                        .frame(maxWidth: .infinity, alignment: .center)
+                                }
+                                .buttonStyle(.glass)
+                                .controlSize(.large)
+                                .disabled(canSave == false)
+                                
+                                Button {
+                                    resetAddress()
+                                } label: {
+                                    Text("Reset Location")
+                                        .frame(maxWidth: .infinity, alignment: .center)
+                                }
+                                .buttonStyle(.glass)
+                                .controlSize(.large)
+                                .disabled(canReset == false)
+                                
+                                Button {
+                                    withAnimation {
+                                        scrollProxy.scrollTo("top", anchor: .top)
+                                    }
+                                    
+                                    Task {
+                                        await generateItinerary()
+                                    }
+                                } label: {
+                                    Label("Generate Itinerary", systemImage: "sparkles")
+                                        .frame(maxWidth: .infinity, alignment: .center)
+                                        .foregroundStyle(.primary)
+                                }
+                                .buttonStyle(.glass)
+                                .controlSize(.large)
+                                .disabled(canGenerate == false)
+                                .overlay {
+                                    if canGenerate {
+                                        AnimatedMeshGradient()
+                                            .allowsHitTesting(false)
+                                            .mask {
+                                                Capsule()
+                                                    .stroke(style: .init(lineWidth: 3))
+                                                    .blur(radius: 2)
+                                            }
+                                            .transition(.opacity.animation(.linear))
+                                            .clipShape(.capsule)
                                     }
                                 }
-                                .pickerStyle(.menu)
-                                .tint(.primary)
-                            }
-                            .padding()
-                            .listRowInsets(.horizontal, .zero)
-                            .listRowBackground(Color.clear)
-                            .glassEffect(in: .rect(cornerRadius: 16))
-                            .transition(.opacity)
-                            
-                            Section {
-                                LazyVGrid(columns: .init(repeating: .init(.flexible()), count: 2)) {
-                                    AIMicroButton(title: "Nightlife", color: .career, isSelected: wantsNightlife, onPressed: { wantsNightlife.toggle() })
-                                    AIMicroButton(title: "Movies", color: .places, isSelected: wantsMovies, onPressed: { wantsMovies.toggle() })
-                                    
-                                    AIMicroButton(title: "Sightseeing", color: .skills, isSelected: wantsSightseeing, onPressed: { wantsSightseeing.toggle() })
-                                    AIMicroButton(title: "Museums", color: .goods, isSelected: wantsMuseums, onPressed: { wantsMuseums.toggle() })
-                                    
-                                    AIMicroButton(title: "Outdoors", color: .financial, isSelected: wantsOutdoors, onPressed: { wantsOutdoors.toggle() })
-                                    AIMicroButton(title: "Restaurants", color: .sunset, isSelected: wantsRestaurants, onPressed: { wantsRestaurants.toggle() })
-                                    
-                                    AIMicroButton(title: "Shopping", color: .sky, isSelected: wantsShopping, onPressed: { wantsShopping.toggle() })
-                                }
-                            } header: {
-                                Text("What would you like to do?")
+                                .compositingGroup()
                             }
                             .listRowInsets(.horizontal, .zero)
                             .listRowBackground(Color.clear)
                             .listRowSeparator(.hidden)
-                            .transition(.opacity)
-                        } else {
-                            Text("Pull up to customize your trip")
-                                .font(.headline)
-                                .transition(.opacity)
-                                .listRowInsets(.horizontal, .zero)
-                                .listRowBackground(Color.clear)
-                                .listRowSeparator(.hidden)
                         }
-                        
-                        VStack {
-                            Button {
-                                saveAddress()
-                            } label: {
-                                Text("Save Location")
-                                    .frame(maxWidth: .infinity, alignment: .center)
-                            }
-                            .buttonStyle(.glass)
-                            .controlSize(.extraLarge)
-                            .disabled(canSave == false)
-                            
-                            Button {
-                                resetAddress()
-                            } label: {
-                                Text("Reset Location")
-                                    .frame(maxWidth: .infinity, alignment: .center)
-                            }
-                            .buttonStyle(.glass)
-                            .controlSize(.extraLarge)
-                            .disabled(canReset == false)
-                            
-                            Button {
-                                Task {
-                                    await MainActor.run {
-                                        isGenerating = true
-                                        presentationDetent = .large
-                                    }
-                                    
-                                    await itineraryGeneratorService?.generateItinerary(
-                                        for: stayingDuration,
-                                        hasAccomodation: hasAccomodation,
-                                        wantsNightlife: wantsNightlife,
-                                        wantsMovies: wantsMovies,
-                                        wantsSightseeing: wantsSightseeing,
-                                        wantsMuseums: wantsMuseums,
-                                        wantsOutdoors: wantsOutdoors,
-                                        wantsRestaurants: wantsRestaurants,
-                                        wantsShopping: wantsShopping
-                                    )
-                                    
-                                    await MainActor.run { isGenerating = false }
-                                }
-                            } label: {
-                                Label("Generate Itinerary", systemImage: "sparkles")
-                                    .frame(maxWidth: .infinity, alignment: .center)
-                                    .foregroundStyle(.primary)
-                            }
-                            .buttonStyle(.glass)
-                            .controlSize(.extraLarge)
-                            .disabled(canGenerate == false)
-                            .overlay {
-                                if canGenerate {
-                                    AnimatedMeshGradient()
-                                        .allowsHitTesting(false)
-                                        .mask {
-                                            Capsule()
-                                                .stroke(style: .init(lineWidth: 3))
-                                                .blur(radius: 2)
-                                        }
-                                        .transition(.opacity.animation(.linear))
-                                        .clipShape(.capsule)
-                                }
-                            }
-                            .compositingGroup()
-                        }
-                        .listRowInsets(.horizontal, .zero)
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
                     }
                     .scrollIndicators(.hidden)
                     .transition(.opacity)
@@ -223,10 +213,11 @@ struct PlaceItinerarySheet: View {
                     }
                 }
             }
-            .task(id: coordinates?.latitude) {
+            .task(id: address) {
                 if coordinates != nil, let address = self.address {
                     let generator = ItineraryGeneratorService(address: address)
                     self.itineraryGeneratorService = generator
+                    generator.prewarmModel()
                 }
             }
         }
@@ -234,6 +225,34 @@ struct PlaceItinerarySheet: View {
         .presentationDetents([.medium, .large], selection: $presentationDetent)
         .animation(.spring, value: presentationDetent)
         .animation(.spring, value: itineraryGeneratorService?.itinerary)
+    }
+    
+    // MARK: - Generate Itinerary
+    private func generateItinerary() async {
+        await MainActor.run {
+            withAnimation {
+                isGenerating = true
+                presentationDetent = .large
+            }
+        }
+        
+        await itineraryGeneratorService?.generateItinerary(
+            for: stayingDuration,
+            hasAccomodation: hasAccomodation,
+            wantsNightlife: wantsNightlife,
+            wantsMovies: wantsMovies,
+            wantsSightseeing: wantsSightseeing,
+            wantsMuseums: wantsMuseums,
+            wantsOutdoors: wantsOutdoors,
+            wantsRestaurants: wantsRestaurants,
+            wantsShopping: wantsShopping
+        )
+        
+        await MainActor.run {
+            withAnimation {
+                isGenerating = false
+            }
+        }
     }
 }
 

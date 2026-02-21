@@ -11,12 +11,12 @@ import Observation
 @Observable
 @MainActor
 final class ItineraryGeneratorService {
-    var error: Error?
     let address: String
     
     private var session: LanguageModelSession
     
-    private(set) var itinerary: Itinerary?
+    private(set) var itinerary: Itinerary.PartiallyGenerated?
+    var error: Error?
 
     init(address: String) {
         self.address = address
@@ -90,8 +90,14 @@ final class ItineraryGeneratorService {
                     "DO NOT suggest shopping."
                 }
             }
-            let response = try await session.respond(to: prompt, generating: Itinerary.self)
-            self.itinerary = response.content
+            let stream = session.streamResponse(
+                to: prompt,
+                generating: Itinerary.self,
+                includeSchemaInPrompt: false
+            )
+            for try await partialResponse in stream {
+                self.itinerary = partialResponse.content
+            }
         } catch {
             self.error = error
         }
@@ -102,5 +108,6 @@ final class ItineraryGeneratorService {
     }
 
     func prewarmModel() {
+        session.prewarm()
     }
 }

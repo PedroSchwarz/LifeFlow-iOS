@@ -15,7 +15,6 @@ struct AIRelevantPlaceService {
         for name: String,
         with notes: String
     ) async throws -> String {
-        // Fresh session per call — prevents context drift over time
         let session = LanguageModelSession(
             instructions: Instructions {
                 """

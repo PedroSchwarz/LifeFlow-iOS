@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct AISuggestionsScreen: View {
-    private let aiSuggestionService = AISuggestionsService.shared
+    private var aiSuggestionService = AISuggestionsService.shared
     
     @State private var isGenerating: Bool = false
     @State private var description: String = ""
@@ -50,6 +50,10 @@ struct AISuggestionsScreen: View {
             isFinancesSelected || isGoodsSelected ||
             isSkillsSelected
         )
+    }
+    
+    init() {
+        aiSuggestionService.resetSession()
     }
     
     var body: some View {

@@ -7,6 +7,7 @@
 
 import SwiftUI
 import SwiftData
+import MapKit
 
 struct PlacesGoalsScreen: View {
     @Environment(\.modelContext) private var modelContext
@@ -23,12 +24,12 @@ struct PlacesGoalsScreen: View {
     @State private var dueDate: Date = Date()
     @State private var imageData: Data? = nil
     
-    var sortedPlaces: [PlaceGoal] {
+    private var sortedPlaces: [PlaceGoal] {
         if subscriptionService.isPremium { return places }
         else { return Array(places.prefix(3)) }
     }
     
-    var hasReachedLimit: Bool {
+    private var hasReachedLimit: Bool {
         if place != nil { return false }
         if subscriptionService.isPremium { return false }
         else { return places.count >= 3 }

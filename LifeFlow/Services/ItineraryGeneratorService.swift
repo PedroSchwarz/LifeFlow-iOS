@@ -1,0 +1,114 @@
+//
+//  ItineraryGeneratorService.swift
+//  LifeFlow
+//
+//  Created by Pedro Schwarz Rodrigues on 18/02/26.
+//
+
+import FoundationModels
+import Observation
+
+@Observable
+@MainActor
+final class ItineraryGeneratorService {
+    let address: String
+    
+    private var session: LanguageModelSession
+    
+    private(set) var itinerary: Itinerary.PartiallyGenerated?
+    var error: Error?
+
+    init(address: String) {
+        self.address = address
+        
+        let instructions = Instructions {
+        """
+        \(localeInstructions())
+        Your job is to create an itinerary for the user.
+        Each day needs an activity, hotel and restaurant.
+        Give it a fun title and description.
+        Here is an example of the desired format, but don't copy its content:
+        \(Itinerary.exampleTripToJapan)
+        """
+        }
+        
+        self.session = LanguageModelSession(instructions: instructions)
+    }
+
+    func generateItinerary(
+        for count: Int,
+        hasAccomodation: Bool,
+        wantsNightlife: Bool,
+        wantsMovies: Bool,
+        wantsSightseeing: Bool,
+        wantsMuseums: Bool,
+        wantsOutdoors: Bool,
+        wantsRestaurants: Bool,
+        wantsShopping: Bool
+    ) async {
+        do {
+            let prompt = Prompt {
+                "Generate a \(count)-\(count > 1 ? "days" : "day") itinerary to \(address)."
+                "With the following activity kinds preferences:"
+                if hasAccomodation {
+                    "User has accomodation, DO NOT suggest hotel."
+                } else {
+                    "User does NOT have accomodation, suggest hotel."
+                }
+                if wantsNightlife {
+                    "Suggest nightlife options."
+                } else {
+                    "DO NOT suggest nightlife options."
+                }
+                if wantsMovies {
+                    "Suggest movies."
+                } else {
+                    "DO NOT suggest movies."
+                }
+                if wantsSightseeing {
+                    "Suggest zoos, aquariums, landmarks."
+                } else {
+                    "DO NOT suggest zoos, aquariums, landmarks."
+                }
+                if wantsMuseums {
+                    "Suggest museums."
+                } else {
+                    "DO NOT suggest museums."
+                }
+                if wantsOutdoors {
+                    "Suggest outdoors activities."
+                } else {
+                    "DO NOT suggest outdoors activities."
+                }
+                if wantsRestaurants {
+                    "Suggest foodAndDining."
+                } else {
+                    "DO NOT suggest foodAndDining."
+                }
+                if wantsShopping {
+                    "Suggest shopping."
+                } else {
+                    "DO NOT suggest shopping."
+                }
+            }
+            let stream = session.streamResponse(
+                to: prompt,
+                generating: Itinerary.self,
+                includeSchemaInPrompt: false
+            )
+            for try await partialResponse in stream {
+                self.itinerary = partialResponse.content
+            }
+        } catch {
+            self.error = error
+        }
+    }
+    
+    func resetItinerary() {
+        itinerary = nil
+    }
+
+    func prewarmModel() {
+        session.prewarm()
+    }
+}

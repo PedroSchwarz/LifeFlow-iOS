@@ -18,6 +18,7 @@ struct AIRelevantPlaceService {
         let session = LanguageModelSession(
             instructions: Instructions {
                 """
+                \(localeInstructions())
                 You are a geocoding assistant for a travel app.
                 Your sole task is to convert a trip name and optional notes into the single most relevant city for MapKit geocoding.
                 

@@ -70,7 +70,7 @@ struct PlaceItinerarySheet: View {
                                 VStack(spacing: 32) {
                                     Toggle("Accommodation confirmed?", isOn: $hasAccomodation)
                                     
-                                    Picker("How long is your trip? (Days)", selection: $stayingDuration) {
+                                    Picker("Trip length (days)", selection: $stayingDuration) {
                                         ForEach(1..<6, id: \.self) {
                                             Text("\($0)")
                                                 .tag($0)
@@ -88,16 +88,16 @@ struct PlaceItinerarySheet: View {
                                 
                                 Section {
                                     LazyVGrid(columns: .init(repeating: .init(.flexible()), count: 2)) {
-                                        AIMicroButton(title: "Nightlife", color: .career, isSelected: wantsNightlife, onPressed: { wantsNightlife.toggle() })
-                                        AIMicroButton(title: "Movies", color: .places, isSelected: wantsMovies, onPressed: { wantsMovies.toggle() })
+                                        AIMicroButton(title: String(localized: ".nightlife", defaultValue: "Nightlife"), color: .career, isSelected: wantsNightlife, onPressed: { wantsNightlife.toggle() })
+                                        AIMicroButton(title: String(localized: ".movies", defaultValue: "Movies"), color: .places, isSelected: wantsMovies, onPressed: { wantsMovies.toggle() })
                                         
-                                        AIMicroButton(title: "Sightseeing", color: .skills, isSelected: wantsSightseeing, onPressed: { wantsSightseeing.toggle() })
-                                        AIMicroButton(title: "Museums", color: .goods, isSelected: wantsMuseums, onPressed: { wantsMuseums.toggle() })
+                                        AIMicroButton(title: String(localized: ".sightseeing", defaultValue: "Sightseeing"), color: .skills, isSelected: wantsSightseeing, onPressed: { wantsSightseeing.toggle() })
+                                        AIMicroButton(title: String(localized: ".museums", defaultValue: "Museums"), color: .goods, isSelected: wantsMuseums, onPressed: { wantsMuseums.toggle() })
                                         
-                                        AIMicroButton(title: "Outdoors", color: .financial, isSelected: wantsOutdoors, onPressed: { wantsOutdoors.toggle() })
-                                        AIMicroButton(title: "Restaurants", color: .sunset, isSelected: wantsRestaurants, onPressed: { wantsRestaurants.toggle() })
+                                        AIMicroButton(title: String(localized: ".outdoors", defaultValue: "Outdoors"), color: .financial, isSelected: wantsOutdoors, onPressed: { wantsOutdoors.toggle() })
+                                        AIMicroButton(title: String(localized: ".restaurants", defaultValue: "Restaurants"), color: .sunset, isSelected: wantsRestaurants, onPressed: { wantsRestaurants.toggle() })
                                         
-                                        AIMicroButton(title: "Shopping", color: .sky, isSelected: wantsShopping, onPressed: { wantsShopping.toggle() })
+                                        AIMicroButton(title: String(localized: ".shopping", defaultValue: "Shopping"), color: .sky, isSelected: wantsShopping, onPressed: { wantsShopping.toggle() })
                                     }
                                 } header: {
                                     Text("What would you like to do?")

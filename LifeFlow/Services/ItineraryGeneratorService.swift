@@ -23,6 +23,7 @@ final class ItineraryGeneratorService {
         
         let instructions = Instructions {
         """
+        \(localeInstructions())
         Your job is to create an itinerary for the user.
         Each day needs an activity, hotel and restaurant.
         Give it a fun title and description.

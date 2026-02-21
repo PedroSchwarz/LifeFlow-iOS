@@ -75,7 +75,8 @@ struct PlaceItinerarySheet: View {
                                             .tag($0)
                                     }
                                 }
-                                .pickerStyle(.automatic)
+                                .pickerStyle(.menu)
+                                .tint(.primary)
                             }
                             .padding()
                             .listRowInsets(.horizontal, .zero)

@@ -18,6 +18,8 @@ struct PlaceMapSheet: View {
     @State private var isFetching: Bool = false
     @State private var hasLoaded = false
     
+    @State private var isMovingCamera: Bool = false
+    
     @State private var title: String
     @State private var mapItem: MKMapItem?
     @State private var cameraPosition: MapCameraPosition = .automatic
@@ -27,6 +29,10 @@ struct PlaceMapSheet: View {
     
     @State private var searchDebounceTask: Task<Void, Never>?
     @State private var lookAroundDebounceTask: Task<Void, Never>?
+    
+    private var showLookAroundView: Bool {
+        isMovingCamera == false && lookAroundScene != nil
+    }
     
     let place: PlaceGoal
     
@@ -53,11 +59,22 @@ struct PlaceMapSheet: View {
                             lookAroundDebounceTask?.cancel()
                             
                             lookAroundDebounceTask = Task {
-                                try? await Task.sleep(for: .seconds(2))
+                                try? await Task.sleep(for: .seconds(1))
                                 
                                 guard !Task.isCancelled else { return }
                                 
+                                await MainActor.run {
+                                    withAnimation(.spring) {
+                                        isMovingCamera = false
+                                    }
+                                }
+                                
                                 await fetchLookAroundScene(for: context.camera.centerCoordinate)
+                            }
+                        }
+                        .onMapCameraChange(frequency: .continuous) { _ in
+                            withAnimation(.spring) {
+                                isMovingCamera = true
                             }
                         }
                         .mapStyle(.standard(elevation: .realistic))
@@ -66,13 +83,27 @@ struct PlaceMapSheet: View {
                             MapPitchToggle()
                         }
                         .overlay(alignment: .bottomLeading) {
-                            if lookAroundScene != nil {
-                                LookAroundPreview(scene: $lookAroundScene)
-                                    .frame(width: 230, height: 140)
-                                    .cornerRadius(10)
-                                    .transition(.scale(scale: 0.9).combined(with: .opacity))
-                                    .padding()
+                            VStack(alignment: .leading) {
+                                if showLookAroundView {
+                                    LookAroundPreview(scene: $lookAroundScene)
+                                        .frame(width: 230, height: 140)
+                                        .cornerRadius(10)
+                                        .transition(.scale(scale: 0.9).combined(with: .opacity))
+                                        .animation(.spring, value: showLookAroundView)
+                                }
+                                
+                                if isMovingCamera == false {
+                                    Button {
+                                        showMoreOptionsSheet = true
+                                    } label: {
+                                        Label("Generate Itinerary", systemImage: "sparkles")
+                                            .frame(maxWidth: .infinity, alignment: .center)
+                                    }
+                                    .buttonStyle(.glass)
+                                    .controlSize(.large)
+                                }
                             }
+                            .padding(.horizontal)
                         }
                     }
                     .animation(.easeInOut(duration: 0.3), value: lookAroundScene != nil)
@@ -82,14 +113,6 @@ struct PlaceMapSheet: View {
             .toolbar {
                 ToolbarItem {
                     Button(role: .close) { dismiss() }
-                }
-                
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        showMoreOptionsSheet = true
-                    } label: {
-                        Image(systemName: "ellipsis")
-                    }
                 }
             }
             .navigationTitle(title)

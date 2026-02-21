@@ -16,13 +16,11 @@ struct ItineraryView: View {
     var body: some View {
         List {
             VStack(alignment: .leading) {
-                // MARK: - [CODE-ALONG] Chapter 4.2.2: Update to unwrap all PartiallyGenerated types
                 Text(itinerary.title)
                     .contentTransition(.opacity)
                     .font(.title3)
                     .fontWeight(.bold)
                 
-                // MARK: - [CODE-ALONG] Chapter 4.2.2: Update to unwrap all PartiallyGenerated types
                 Text(itinerary.description)
                     .contentTransition(.opacity)
                     .font(.subheadline)
@@ -30,7 +28,6 @@ struct ItineraryView: View {
             }
             .listRowSeparator(.hidden)
             
-            // MARK: - [CODE-ALONG] Chapter 4.2.2: Update to unwrap all PartiallyGenerated types
             ForEach(itinerary.days, id: \.title) { plan in
                 DayView(
                     placeCoordinates: placeCoordinates,
@@ -41,7 +38,37 @@ struct ItineraryView: View {
         }
         .listStyle(.plain)
         .scrollIndicators(.hidden)
+        .toolbar {
+            if let pdf = makeExportPDF() {
+                ToolbarItem {
+                    ShareLink(item: pdf, preview: .init(itinerary.title)) {
+                        Label("Share Itinerary", systemImage: "square.and.arrow.up")
+                    }
+                }
+            }
+        }
         .animation(.easeOut, value: itinerary)
+    }
+    
+    // MARK: - Export as PDF
+    
+    private func makeExportPDF() -> URL? {
+        let renderer = ImageRenderer(content: ItineraryExportView(itinerary: itinerary))
+        renderer.proposedSize = .init(width: 390, height: nil)
+        
+        let url = URL.temporaryDirectory.appending(path: "\(itinerary.title).pdf")
+        
+        renderer.render { size, context in
+            var box = CGRect(origin: .zero, size: size)
+            guard let pdf = CGContext(url as CFURL, mediaBox: &box, nil) else { return }
+            
+            pdf.beginPDFPage(nil)
+            context(pdf)
+            pdf.endPDFPage()
+            pdf.closePDF()
+        }
+        
+        return url
     }
 }
 
@@ -99,7 +126,6 @@ private struct DayView: View {
 }
 
 private struct ActivityList: View {
-    // MARK: - [CODE-ALONG] Chapter 4.2.1: Update to accept PartiallyGenerated type
     let activities: [Activity]
     
     var body: some View {

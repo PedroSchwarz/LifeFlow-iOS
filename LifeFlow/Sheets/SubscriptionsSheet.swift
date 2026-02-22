@@ -7,7 +7,7 @@
 import SwiftUI
 import StoreKit
 
-struct SubscriptionView: View {
+struct SubscriptionSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var subscriptionService = SubscriptionsService.shared
     @State private var isPurchasing = false
@@ -314,5 +314,5 @@ struct FeatureRow: View {
 // MARK: - Preview
 
 #Preview {
-    SubscriptionView()
+    SubscriptionSheet()
 }

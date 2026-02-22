@@ -175,7 +175,7 @@ struct SettingsScreen: View {
             .background(Color(.systemBackground))
         })
         .sheet(isPresented: $showSubscriptionSheet) {
-            SubscriptionView()
+            SubscriptionSheet()
         }
         .fullScreenCover(isPresented: $showTutorial) {
             TutorialScreen(showActions: false)

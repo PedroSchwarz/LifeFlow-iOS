@@ -10,7 +10,8 @@ import SwiftData
 
 @main
 struct LifeFlowApp: App {
-    @State var viewModel: AppViewModel = AppViewModel(localAuthService: .init())
+    @State private var viewModel: AppViewModel = AppViewModel(localAuthService: .init())
+    @State private var subscriptionsService: SubscriptionsService = .shared
     
     var sharedModelContainer: ModelContainer = {
         let schema = Schema([

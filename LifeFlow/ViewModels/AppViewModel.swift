@@ -22,6 +22,8 @@ final class AppViewModel {
     func authenticate() async {
         isLoading = true
         
+        try? await Task.sleep(for: .seconds(1))
+        
         do {
             isAuthenticated = try await localAuthService.authenticate()
         } catch {

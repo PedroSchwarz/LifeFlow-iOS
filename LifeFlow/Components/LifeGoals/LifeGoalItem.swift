@@ -81,7 +81,9 @@ struct LifeGoalItem: View {
                                 .fill(.black.opacity(0.6))
                         }
                     } else {
-                        let goalColor = if goal.career != nil {
+                        let goalColor = if let place = goal.place, place.image == nil {
+                            Color.places
+                        } else if goal.career != nil {
                             Color.career
                         } else if goal.financial != nil {
                             Color.financial
@@ -122,7 +124,7 @@ struct LifeGoalItem: View {
                                        endPoint: .bottomTrailing
                                       )
                                 )
-                                .frame(maxWidth: .infinity, maxHeight: 200)
+                                .frame(maxWidth: .infinity, maxHeight: 300)
                             
                             RoundedRectangle(cornerRadius: 8)
                                 .fill(.black.opacity(0.2))
@@ -170,10 +172,12 @@ struct LifeGoalItem: View {
             Text(place.name)
                 .font(.title)
                 .bold()
+                .lineLimit(2)
         } else if let career = goal.career {
             Text(career.title)
                 .font(.title)
                 .bold()
+                .lineLimit(2)
         } else if let financial = goal.financial {
             CurrencyText(amount: financial.income, font: .title)
                 .bold()

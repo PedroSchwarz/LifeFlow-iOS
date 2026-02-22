@@ -16,7 +16,7 @@ struct LifeGoalDetailsHeader: View {
     let onMapPressed: () -> Void
     
     private var height: CGFloat {
-        if goal.place != nil && goal.place?.image != nil {
+        if goal.place != nil {
             500
         } else {
             250
@@ -24,7 +24,7 @@ struct LifeGoalDetailsHeader: View {
     }
     
     private var threshold: CGFloat {
-        if goal.place != nil && goal.place?.image != nil {
+        if goal.place != nil {
             -350
         } else {
             -100
@@ -99,11 +99,12 @@ struct LifeGoalDetailsHeader: View {
                             VStack(alignment: .leading) {
                                 Text(place.name)
                                     .font(.title)
-                                    .lineLimit(2)
+                                    .lineLimit(4)
                                 
                                 Text(place.notes)
                                     .font(.title3)
                                     .foregroundStyle(.secondary)
+                                    .lineLimit(5)
                                 
                                 Text(place.dueDate, format: .dateTime.month(.abbreviated).year())
                                     .font(.headline)

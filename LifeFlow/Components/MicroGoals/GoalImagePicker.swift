@@ -27,8 +27,12 @@ struct GoalImagePicker: View {
             .buttonStyle(.glass)
             .onChange(of: selectedImage) { _, value in
                 Task {
-                    guard let image = try await value?.loadTransferable(type: Data.self) else { return }
-                    onImageSelected(image)
+                    guard let data = try await value?.loadTransferable(type: Data.self),
+                          let uiImage = UIImage(data: data),
+                          let compressed = uiImage.compressedData()
+                    else { return }
+                    
+                    onImageSelected(compressed)
                 }
             }
             

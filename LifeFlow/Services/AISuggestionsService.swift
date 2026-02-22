@@ -196,6 +196,7 @@ struct AISuggestionsService {
         \(targetDate.ISO8601Format())
         
         All suggestion dates MUST be within ±6 months of this date.
+        \(localeInstructions())
         """
         
         let response = try await session.respond(

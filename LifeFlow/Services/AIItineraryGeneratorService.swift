@@ -91,6 +91,7 @@ final class AIItineraryGeneratorService {
                 } else {
                     "DO NOT suggest shopping."
                 }
+                localeInstructions()
             }
             let stream = session.streamResponse(
                 to: prompt,

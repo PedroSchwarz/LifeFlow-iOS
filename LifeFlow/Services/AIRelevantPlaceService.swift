@@ -81,6 +81,7 @@ struct AIRelevantPlaceService {
         let prompt = """
         Name: "\(name)"
         Notes: "\(notes)"
+        \(localeInstructions())
         """
         
         let response = try await session.respond(

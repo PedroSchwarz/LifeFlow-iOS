@@ -144,6 +144,11 @@ struct SubscriptionView: View {
                             color: .pink
                         )
                         FeatureRow(
+                            icon: "map",
+                            text: String(localized: ".generateItinerary", defaultValue: "Create personalized, detailed itineraries for any destination. Plan smarter, customize freely, and share effortlessly."),
+                            color: .indigo
+                        )
+                        FeatureRow(
                             icon: "magnifyingglass",
                             text: String(localized: ".quickSearchLifeGoals", defaultValue: "Quick search goals to find exactly what you're looking for"),
                             color: .blue
@@ -153,7 +158,6 @@ struct SubscriptionView: View {
                     .glassEffect(.regular, in: .rect(cornerRadius: 8))
                     .clipShape(.rect(cornerRadius: 8))
                 }
-//                .clipShape(.rect(cornerRadius: 8))
                 
                 Spacer()
                 

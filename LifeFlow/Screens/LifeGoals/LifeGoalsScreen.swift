@@ -26,6 +26,8 @@ struct LifeGoalsScreen: View {
     @Environment(\.requestReview) var requestReview
     
     @AppStorage("appCycle") private var appCycle: Int = 0
+    @AppStorage("showTutorial") private var showTutorial: Bool = true
+    @AppStorage("showPremiumTutorial") private var showPremiumTutorial: Bool = true
     
     @Namespace private var animation
     
@@ -38,6 +40,12 @@ struct LifeGoalsScreen: View {
     @State private var searchQuery: String = ""
     
     @State private var showMicroGoalsSheet: Bool = false
+    
+    @State private var isScreenVisible: Bool = false
+    
+    private var canShowPremiumTutorial: Bool {
+        isScreenVisible && subscriptionService.isPremium && showTutorial == false
+    }
     
     // Random delays for each circle to make them unique
     private let skyDelay = Double.random(in: 0...0.5)
@@ -216,7 +224,7 @@ struct LifeGoalsScreen: View {
                     } label: {
                         Image(systemName: "rectangle.3.group")
                     }
-                
+                    
                     Button {
                         path.append(Routes.saveLifeGoal(nil))
                     } label: {
@@ -232,6 +240,17 @@ struct LifeGoalsScreen: View {
             .navigationSubtitle("Plan. Visualize. Achieve.")
             .sheet(isPresented: $showMicroGoalsSheet) {
                 MicroGoalsSheet { path.append($0) }
+            }
+            .fullScreenCover(isPresented: $showTutorial) {
+                TutorialScreen(showActions: true)
+                    .interactiveDismissDisabled(true)
+            }
+            .if(canShowPremiumTutorial) {
+                $0
+                    .fullScreenCover(isPresented: $showPremiumTutorial) {
+                        PremiumTutorialScreen(showActions: true)
+                            .interactiveDismissDisabled(true)
+                    }
             }
             .navigationDestination(for: Routes.self) { route in
                 switch route {
@@ -270,6 +289,8 @@ struct LifeGoalsScreen: View {
                 }
             }
             .onAppear {
+                isScreenVisible = true
+                
                 if appCycle > 10 { return }
                  
                 if appCycle == 10 {
@@ -277,6 +298,9 @@ struct LifeGoalsScreen: View {
                 }
                 
                 appCycle += 1
+            }
+            .onDisappear {
+                isScreenVisible = false
             }
         }
     }

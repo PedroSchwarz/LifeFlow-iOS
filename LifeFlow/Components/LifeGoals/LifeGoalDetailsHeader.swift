@@ -117,11 +117,7 @@ struct LifeGoalDetailsHeader: View {
                                 Button {
                                     onMapPressed()
                                 } label: {
-                                    AnimatedMeshGradient()
-                                        .frame(width: 18, height: 18)
-                                        .mask {
-                                            Image(systemName: "map")
-                                        }
+                                    Image(systemName: "map")
                                 }
                                 .buttonBorderShape(.circle)
                                 .buttonStyle(.glass)

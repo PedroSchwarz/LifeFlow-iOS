@@ -29,6 +29,18 @@ struct PlacesGoalsScreen: View {
         else { return Array(places.prefix(3)) }
     }
     
+    private var remainingGoals: [PlaceGoal] {
+        if places.count > 3 {
+            return Array(places[3...places.count - 1])
+        } else {
+            return []
+        }
+    }
+    
+    private var showLockedGoals: Bool {
+        subscriptionService.isPremium == false && remainingGoals.isEmpty == false
+    }
+    
     private var hasReachedLimit: Bool {
         if place != nil { return false }
         if subscriptionService.isPremium { return false }
@@ -56,7 +68,7 @@ struct PlacesGoalsScreen: View {
                     ForEach(sortedPlaces) { place in
                         HStack(alignment: .center, spacing: 20) {
                             GoalTimeline(centered: false, color: .places)
-                            PlaceItem(place: place)
+                            PlaceItem(place: place, isLocked: false)
                                 .matchedTransitionSource(id: place.lifeGoal?.id ?? UUID(), in: animation)
                         }
                         .swipeActions(edge: .leading) {
@@ -145,6 +157,26 @@ struct PlacesGoalsScreen: View {
                     .listRowBackground(Color.clear)
                     .id("bottom")
                     .disabled(hasReachedLimit)
+                    
+                    if showLockedGoals {
+                        Section {
+                            LazyVGrid(columns: .init(repeating: .init(.flexible(), spacing: 16, alignment: .top), count: 2), spacing: 16) {
+                                ForEach(remainingGoals) { place in
+                                    PlaceItem(place: place, isLocked: true)
+                                }
+                            }
+                            .padding(.bottom, 20)
+                        } header: {
+                            VStack(alignment: .leading, spacing: 20) {
+                                MicroDivider()
+                                
+                                Text("Extra Goals")
+                                    .font(.title)
+                            }
+                        }
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                    }
                 }
                 .listStyle(.plain)
                 .scrollIndicators(.hidden)

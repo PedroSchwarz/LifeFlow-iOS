@@ -42,7 +42,7 @@ struct LifeGoalDetailsScreen: View {
                             color: .career,
                             title: String(localized: ".yourCareerChapter", defaultValue: "Your career chapter"),
                             content: {
-                                CareerItem(career: career)
+                                CareerItem(career: career, isLocked: false)
                             }
                         )
                     }
@@ -53,7 +53,7 @@ struct LifeGoalDetailsScreen: View {
                             color: .financial,
                             title: String(localized: ".yourFinancialMilestone", defaultValue: "Your financial milestone"),
                             content: {
-                                FinancialItem(financial: financial)
+                                FinancialItem(financial: financial, isLocked: false)
                             }
                         )
                     }

@@ -9,19 +9,22 @@ import SwiftUI
 
 struct CareerItem: View {
     let career: CareerGoal
+    let isLocked: Bool
     
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            MicroGoalItemHeader(
-                dueDate: career.dueDate,
-                isLinked: career.isLinked,
-                aiGenerated: career.aiGenerated
-            )
+            if isLocked == false {
+                MicroGoalItemHeader(
+                    dueDate: career.dueDate,
+                    isLinked: career.isLinked,
+                    aiGenerated: career.aiGenerated
+                )
+            }
             
             Text(career.title)
                 .font(.title)
             
-            if career.notes.isEmpty == false {
+            if isLocked == false, career.notes.isEmpty == false {
                 Text(career.notes)
                     .foregroundStyle(.secondary)
             }
@@ -35,10 +38,20 @@ struct CareerItem: View {
                 
                 Spacer(minLength: 16)
                 
-                Text("**\(career.companySize.value)** Size")
-                    .font(.subheadline)
+                if isLocked == false {
+                    Text("**\(career.companySize.value)** Size")
+                        .font(.subheadline)
+                }
             }
             .padding(.vertical, 8)
+        }
+        .disabled(isLocked)
+        .opacity(isLocked ? 0.5 : 1)
+        .if(isLocked) {
+            $0.overlay(alignment: .topTrailing, content: {
+                Image(systemName: "lock")
+                    .foregroundStyle(.goods)
+            })
         }
     }
 }

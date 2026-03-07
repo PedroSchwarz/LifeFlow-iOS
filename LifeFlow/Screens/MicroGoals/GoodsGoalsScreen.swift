@@ -26,12 +26,12 @@ struct GoodsGoalsScreen: View {
     @State private var dueDate: Date = Date()
     @State private var imageData: Data? = nil
     
-    var sortedGoods: [GoodGoal] {
+    private var sortedGoods: [GoodGoal] {
         if subscriptionService.isPremium { return goods }
         else { return Array(goods.prefix(3)) }
     }
     
-    var hasReachedLimit: Bool {
+    private var hasReachedLimit: Bool {
         if good != nil { return false }
         if subscriptionService.isPremium { return false }
         else { return goods.count >= 3 }

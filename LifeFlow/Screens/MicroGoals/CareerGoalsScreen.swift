@@ -24,12 +24,24 @@ struct CareerGoalsScreen: View {
     @State private var companySize: CompanySize = .startup
     @State private var dueDate: Date = Date()
     
-    var sortedCareer: [CareerGoal] {
+    private var sortedCareer: [CareerGoal] {
         if subscriptionService.isPremium { return career }
         else { return Array(career.prefix(3)) }
     }
     
-    var hasReachedLimit: Bool {
+    private var remainingGoals: [CareerGoal] {
+        if career.count > 3 {
+            return Array(career[3...career.count - 1])
+        } else {
+            return []
+        }
+    }
+    
+    private var showLockedGoals: Bool {
+        subscriptionService.isPremium == false && remainingGoals.isEmpty == false
+    }
+    
+    private var hasReachedLimit: Bool {
         if path != nil { return false }
         if subscriptionService.isPremium { return false }
         else { return career.count >= 3 }
@@ -56,7 +68,7 @@ struct CareerGoalsScreen: View {
                     ForEach(sortedCareer) { path in
                         HStack(alignment: .center, spacing: 20) {
                             GoalTimeline(centered: false, color: .career)
-                            CareerItem(career: path)
+                            CareerItem(career: path, isLocked: false)
                                 .matchedTransitionSource(id: path.lifeGoal?.id ?? UUID(), in: animation)
                         }
                         .swipeActions(edge: .leading) {
@@ -155,6 +167,26 @@ struct CareerGoalsScreen: View {
                     .listRowBackground(Color.clear)
                     .id("bottom")
                     .disabled(hasReachedLimit)
+                    
+                    if showLockedGoals {
+                        Section {
+                            LazyVGrid(columns: .init(repeating: .init(.flexible(), spacing: 16, alignment: .top), count: 2), spacing: 16) {
+                                ForEach(remainingGoals) { path in
+                                    CareerItem(career: path, isLocked: true)
+                                }
+                            }
+                            .padding(.bottom, 20)
+                        } header: {
+                            VStack(alignment: .leading, spacing: 20) {
+                                MicroDivider()
+                                
+                                Text("Extra Goals")
+                                    .font(.title)
+                            }
+                        }
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                    }
                 }
                 .listStyle(.plain)
                 .scrollIndicators(.hidden)

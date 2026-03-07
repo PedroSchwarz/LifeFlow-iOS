@@ -26,12 +26,24 @@ struct FinancialGoalsScreen: View {
     @State private var investments: Decimal = 0
     @State private var dueDate: Date = Date()
     
-    var sortedFinancial: [FinancialGoal] {
+    private var sortedFinancial: [FinancialGoal] {
         if subscriptionService.isPremium { return financial }
         else { return Array(financial.prefix(3)) }
     }
     
-    var hasReachedLimit: Bool {
+    private var remainingGoals: [FinancialGoal] {
+        if financial.count > 3 {
+            return Array(financial[3...financial.count - 1])
+        } else {
+            return []
+        }
+    }
+    
+    private var showLockedGoals: Bool {
+        subscriptionService.isPremium == false && remainingGoals.isEmpty == false
+    }
+    
+    private var hasReachedLimit: Bool {
         if milestone != nil { return false }
         if subscriptionService.isPremium { return false }
         else { return financial.count >= 3 }
@@ -58,7 +70,7 @@ struct FinancialGoalsScreen: View {
                     ForEach(sortedFinancial) { milestone in
                         HStack(alignment: .center, spacing: 20) {
                             GoalTimeline(centered: false, color: .financial)
-                            FinancialItem(financial: milestone)
+                            FinancialItem(financial: milestone, isLocked: false)
                                 .matchedTransitionSource(id: milestone.lifeGoal?.id ?? UUID(), in: animation)
                         }
                         .swipeActions(edge: .leading) {
@@ -168,6 +180,26 @@ struct FinancialGoalsScreen: View {
                     .listRowBackground(Color.clear)
                     .id("bottom")
                     .disabled(hasReachedLimit)
+                    
+                    if showLockedGoals {
+                        Section {
+                            LazyVGrid(columns: .init(repeating: .init(.flexible(), spacing: 16, alignment: .top), count: 2), spacing: 16) {
+                                ForEach(remainingGoals) { milestone in
+                                    FinancialItem(financial: milestone, isLocked: true)
+                                }
+                            }
+                            .padding(.bottom, 20)
+                        } header: {
+                            VStack(alignment: .leading, spacing: 20) {
+                                MicroDivider()
+                                
+                                Text("Extra Goals")
+                                    .font(.title)
+                            }
+                        }
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                    }
                 }
                 .listStyle(.plain)
                 .scrollIndicators(.hidden)

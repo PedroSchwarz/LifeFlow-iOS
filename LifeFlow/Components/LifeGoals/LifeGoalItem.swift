@@ -14,6 +14,7 @@ struct LifeGoalItem: View {
     let onPressed: () -> Void
     let onEdit: () -> Void
     let onToggleComplete: () -> Void
+    let isLocked: Bool
     
     // Generate random delay once per item
     private let animationDelay = Double.random(in: 0.1...1.1)
@@ -24,26 +25,28 @@ struct LifeGoalItem: View {
             onPressed()
         } label: {
             HStack(spacing: 20) {
-                VStack {
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(.green.opacity(0.5))
-                        .frame(maxWidth: 2, maxHeight: goal.completed ? .infinity : 0)
-                        .animation(.spring(response: 0.6, dampingFraction: 0.7), value: goal.completed)
-                    
-                    Circle()
-                        .fill(goal.completed ? .green : .clear)
-                        .overlay(
-                            Circle()
-                                .stroke(.app, lineWidth: 2)
-                                .opacity(goal.completed ? 0 : 1)
-                        )
-                        .frame(width: 10, height: 10)
-                        .animation(.spring(response: 0.5, dampingFraction: 0.7), value: goal.completed)
-                    
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(.app.opacity(0.5))
-                        .frame(maxWidth: 2, maxHeight: goal.completed ? 0 : .infinity)
-                        .animation(.easeInOut(duration: 0.4), value: goal.completed)
+                if isLocked == false {
+                    VStack {
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(.green.opacity(0.5))
+                            .frame(maxWidth: 2, maxHeight: goal.completed ? .infinity : 0)
+                            .animation(.spring(response: 0.6, dampingFraction: 0.7), value: goal.completed)
+                        
+                        Circle()
+                            .fill(goal.completed ? .green : .clear)
+                            .overlay(
+                                Circle()
+                                    .stroke(.app, lineWidth: 2)
+                                    .opacity(goal.completed ? 0 : 1)
+                            )
+                            .frame(width: 10, height: 10)
+                            .animation(.spring(response: 0.5, dampingFraction: 0.7), value: goal.completed)
+                        
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(.app.opacity(0.5))
+                            .frame(maxWidth: 2, maxHeight: goal.completed ? 0 : .infinity)
+                            .animation(.easeInOut(duration: 0.4), value: goal.completed)
+                    }
                 }
                 
                 VStack(alignment: .leading) {
@@ -63,12 +66,19 @@ struct LifeGoalItem: View {
                     
                     // Primary content (title-sized)
                     primaryContent
+                        .if(isLocked) {
+                            $0.padding(.bottom)
+                        }
                     
                     // Secondary content (title2-sized)
-                    secondaryContent
+                    if isLocked == false {
+                        secondaryContent
+                    }
                     
                     // Tertiary content (title3-sized or with spacer)
-                    tertiaryContent
+                    if isLocked == false {
+                        tertiaryContent
+                    }
                 }
                 .padding()
                 .frame(maxWidth: .infinity, maxHeight: 300, alignment: .topLeading)
@@ -136,32 +146,41 @@ struct LifeGoalItem: View {
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .swipeActions(edge: .leading) {
-            Button {
-                onToggleComplete()
-            } label: {
-                Image(systemName: goal.completed ? "arrow.uturn.backward" : "checkmark")
-                    .contentTransition(.symbolEffect(.replace))
+        .if(isLocked == false) {
+            $0.swipeActions(edge: .leading) {
+                Button {
+                    onToggleComplete()
+                } label: {
+                    Image(systemName: goal.completed ? "arrow.uturn.backward" : "checkmark")
+                        .contentTransition(.symbolEffect(.replace))
+                }
+                .tint(subscriptionService.isPremium == false ? .gray : (goal.completed ? .orange : .green))
+                .disabled(subscriptionService.isPremium == false)
+                
+                Button {
+                    onEdit()
+                } label: {
+                    Image(systemName: "pencil")
+                }
+                .tint(.blue)
             }
-            .tint(subscriptionService.isPremium == false ? .gray : (goal.completed ? .orange : .green))
-            .disabled(subscriptionService.isPremium == false)
-            
-            Button {
-                onEdit()
-            } label: {
-                Image(systemName: "pencil")
-            }
-            .tint(.blue)
         }
-        .overlay(alignment: .topTrailing, content: {
-            Image(systemName: "checkmark.seal.fill")
-                .padding()
-                .foregroundStyle(.goods)
-                .scaleEffect(goal.completed ? 1 : 0)
-                .animation(.spring(response: 0.5, dampingFraction: 0.3).delay(0.7), value: goal.completed)
-        })
         .sensoryFeedback(.success, trigger: goal.completed, condition: { oldValue, newValue in
             oldValue == false && newValue
+        })
+        .disabled(isLocked)
+        .overlay(alignment: .topTrailing, content: {
+            if isLocked == false {
+                Image(systemName: "checkmark.seal.fill")
+                    .foregroundStyle(.goods)
+                    .scaleEffect(goal.completed ? 1 : 0)
+                    .animation(.spring(response: 0.5, dampingFraction: 0.3).delay(0.7), value: goal.completed)
+                    .padding()
+            } else {
+                Image(systemName: "lock")
+                    .foregroundStyle(.goods)
+                    .padding(8)
+            }
         })
         .colorScheme(.dark)
     }
@@ -181,6 +200,7 @@ struct LifeGoalItem: View {
         } else if let financial = goal.financial {
             CurrencyText(amount: financial.income, font: .title)
                 .bold()
+                .lineLimit(2)
         } else {
             goodsAndSkills(font: .title)
         }
@@ -239,5 +259,6 @@ struct LifeGoalItem: View {
             }
         }
         .font(font)
+        .lineLimit(1)
     }
 }

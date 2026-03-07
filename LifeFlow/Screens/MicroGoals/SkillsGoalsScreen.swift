@@ -24,12 +24,12 @@ struct SkillsGoalsScreen: View {
     @State private var dueDate: Date = Date()
     @State private var imageData: Data? = nil
     
-    var sortedSkills: [SkillGoal] {
+    private var sortedSkills: [SkillGoal] {
         if subscriptionService.isPremium { return skills }
         else { return Array(skills.prefix(3)) }
     }
     
-    var hasReachedLimit: Bool {
+    private var hasReachedLimit: Bool {
         if skill != nil { return false }
         if subscriptionService.isPremium { return false }
         else { return skills.count >= 3 }

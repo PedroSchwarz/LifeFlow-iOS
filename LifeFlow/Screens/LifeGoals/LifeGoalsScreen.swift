@@ -51,7 +51,7 @@ struct LifeGoalsScreen: View {
     private let skyDelay = Double.random(in: 0...0.5)
     private let sunsetDelay = Double.random(in: 0...0.5)
     
-    var sortedGoals: [LifeGoal] {
+    private var sortedGoals: [LifeGoal] {
         let sorted = goals.sorted { $0.startDate < $1.startDate }
         if subscriptionService.isPremium {
             return sorted
@@ -60,7 +60,20 @@ struct LifeGoalsScreen: View {
         }
     }
     
-    var filteredGoals: [LifeGoal] {
+    private var remainingGoals: [LifeGoal] {
+        let sorted = goals.sorted { $0.startDate < $1.startDate }
+        if sorted.count > 3 {
+            return Array(sorted[3...sorted.count - 1])
+        } else {
+            return []
+        }
+    }
+    
+    private var showLockedGoals: Bool {
+        subscriptionService.isPremium == false && remainingGoals.isEmpty == false
+    }
+    
+    private var filteredGoals: [LifeGoal] {
         if searchQuery.isEmpty { return sortedGoals }
         
         let lowercasedQuery = searchQuery.lowercased()
@@ -106,7 +119,7 @@ struct LifeGoalsScreen: View {
         }
     }
     
-    var hasReachedLimit: Bool {
+    private var hasReachedLimit: Bool {
         if subscriptionService.isPremium { return false }
         else { return sortedGoals.count >= 3 }
     }
@@ -183,12 +196,45 @@ struct LifeGoalsScreen: View {
                                     },
                                     onToggleComplete: {
                                         toggleCompleteGoal(goal)
-                                    }
+                                    },
+                                    isLocked: false
                                 )
                             }
                             .onDelete { deleteGoal($0) }
                             .listRowSeparator(.hidden)
                             .listRowBackground(Color.clear)
+                            
+                            if showLockedGoals {
+                                Section {
+                                    LazyVGrid(columns: .init(repeating: .init(.flexible(), spacing: 16, alignment: .top), count: 2), spacing: 16) {
+                                        ForEach(remainingGoals) { goal in
+                                            LifeGoalItem(
+                                                goal: goal,
+                                                onPressed: {
+                                                    path.append(Routes.lifeGoalDetails(goal))
+                                                },
+                                                onEdit: {
+                                                    path.append(Routes.saveLifeGoal(goal))
+                                                },
+                                                onToggleComplete: {
+                                                    toggleCompleteGoal(goal)
+                                                },
+                                                isLocked: true
+                                            )
+                                        }
+                                    }
+                                    .padding(.bottom, 20)
+                                } header: {
+                                    VStack(alignment: .leading, spacing: 20) {
+                                        MicroDivider()
+                                        
+                                        Text("Extra Goals")
+                                            .font(.title)
+                                    }
+                                }
+                                .listRowSeparator(.hidden)
+                                .listRowBackground(Color.clear)
+                            }
                         }
                         .listStyle(.plain)
                         .scrollIndicators(.hidden)

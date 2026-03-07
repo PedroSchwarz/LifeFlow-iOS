@@ -214,7 +214,7 @@ struct SaveLifeGoalScreen: View {
                     content: {
                         if let place = placeGoal {
                             VStack(alignment: .leading, spacing: 20) {
-                                PlaceItem(place: place)
+                                PlaceItem(place: place, isLocked: false)
                                 
                                 LifeGoalActions(
                                     onDelete: {
@@ -244,7 +244,7 @@ struct SaveLifeGoalScreen: View {
                                 self.isSelectingPlace = false
                             }
                         } label: {
-                            PlaceItem(place: place)
+                            PlaceItem(place: place, isLocked: false)
                                 .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
@@ -271,7 +271,7 @@ struct SaveLifeGoalScreen: View {
                     content: {
                         if let career = careerGoal {
                             VStack(alignment: .leading, spacing: 20) {
-                                CareerItem(career: career)
+                                CareerItem(career: career, isLocked: false)
                                 
                                 LifeGoalActions(
                                     onDelete: {
@@ -301,7 +301,7 @@ struct SaveLifeGoalScreen: View {
                                 self.isSelectingCareer = false
                             }
                         } label: {
-                            CareerItem(career: path)
+                            CareerItem(career: path, isLocked: false)
                                 .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
@@ -328,7 +328,7 @@ struct SaveLifeGoalScreen: View {
                     content: {
                         if let financial = financialGoal {
                             VStack(alignment: .leading, spacing: 20) {
-                                FinancialItem(financial: financial)
+                                FinancialItem(financial: financial, isLocked: false)
                                 
                                 LifeGoalActions(
                                     onDelete: {
@@ -358,7 +358,7 @@ struct SaveLifeGoalScreen: View {
                                 self.isSelectingFinancial = false
                             }
                         } label: {
-                            FinancialItem(financial: milestone)
+                            FinancialItem(financial: milestone, isLocked: false)
                                 .contentShape(.rect)
                         }
                         .buttonStyle(.plain)

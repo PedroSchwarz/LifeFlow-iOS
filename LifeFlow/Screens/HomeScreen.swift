@@ -9,13 +9,8 @@ import SwiftUI
 import StoreKit
 import SwiftData
 
-enum Tab: Hashable {
-    case lifeGoals
-    case microGoals
-    case settings
-}
-
 struct HomeScreen: View {
+    @Environment(AppViewModel.self) private var viewModel
     @Environment(\.requestReview) var requestReview
     
     @Query private var goals: [LifeGoal]
@@ -26,7 +21,6 @@ struct HomeScreen: View {
     
     @State private var subscriptionService = SubscriptionsService.shared
     
-    @State private var currentTab: Tab = .lifeGoals
     @State private var isScreenVisible: Bool = false
     
     private var hasReachedLimit: Bool {
@@ -39,29 +33,23 @@ struct HomeScreen: View {
     }
     
     var body: some View {
-        TabView(selection: $currentTab) {
-            LifeGoalsScreen()
-                .tabItem {
-                    Label("Life Goals", systemImage: "staroflife")
-                }
-                .tag(Tab.lifeGoals)
-                .tint(.primary)
+        @Bindable var viewModel = viewModel
+        
+        TabView(selection: $viewModel.selectedTab) {
+            Tab("Life Goals", systemImage: "staroflife", value: .lifeGoals) {
+                LifeGoalsScreen()
+            }
             
-            MicroGoalsScreen()
-                .tabItem {
-                    Label("Micro Goals", systemImage: "rectangle.3.group")
-                }
-                .tag(Tab.microGoals)
-                .tint(.primary)
+            Tab("Micro Goals", systemImage: "rectangle.3.group", value: .microGoals) {
+                MicroGoalsScreen()
+            }
             
-            SettingsScreen()
-                .tabItem {
-                    Label("Settings", systemImage: "gearshape")
-                }
-                .tag(Tab.settings)
-                .tint(.primary)
+            Tab(value: AppTab.settings, role: .search) {
+                SettingsScreen()
+            } label: {
+                Label("Settings", systemImage: "gearshape")
+            }
         }
-        .tint(.app)
         .tabBarMinimizeBehavior(.onScrollDown)
         .fullScreenCover(isPresented: $showTutorial) {
             TutorialScreen(showActions: true)

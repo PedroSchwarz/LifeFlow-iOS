@@ -12,11 +12,10 @@ import StoreKit
 enum LifeGoalsRoutes: Hashable {
     case saveLifeGoal(LifeGoal?)
     case lifeGoalDetails(LifeGoal)
-    case settings
-    case aiSuggestions
 }
 
 struct LifeGoalsScreen: View {
+    @Environment(AppViewModel.self) private var viewModel
     @Environment(\.modelContext) private var modelContext
     
     @Namespace private var animation
@@ -117,17 +116,28 @@ struct LifeGoalsScreen: View {
                     } else {
                         List {
                             if subscriptionService.isPremium == false {
-                                NavigationLink(value: LifeGoalsRoutes.settings) {
-                                    VStack(alignment: .leading) {
-                                        Text("**\(sortedGoals.count)** out of 3 availables Life Goals Created")
-                                            .font(.headline)
-                                            .fontWeight(.regular)
+                                Button {
+                                    viewModel.goToSettings()
+                                } label: {
+                                    HStack {
+                                        VStack(alignment: .leading) {
+                                            Text("**\(sortedGoals.count)** out of 3 availables Life Goals Created")
+                                                .font(.headline)
+                                                .fontWeight(.regular)
+                                            
+                                            Text("Subscribe for unlimited access to all your Life Goals")
+                                                .font(.subheadline)
+                                                .foregroundStyle(.secondary)
+                                        }
                                         
-                                        Text("Subscribe for unlimited access to all your Life Goals")
-                                            .font(.subheadline)
+                                        Spacer()
+                                        
+                                        Image(systemName: "chevron.right")
                                             .foregroundStyle(.secondary)
                                     }
+                                    .contentShape(.rect)
                                 }
+                                .buttonStyle(.plain)
                                 .listRowSeparator(.hidden)
                                 .listRowBackground(Color.clear)
                             }
@@ -189,24 +199,8 @@ struct LifeGoalsScreen: View {
                 }
             }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        path.append(LifeGoalsRoutes.settings)
-                    } label: {
-                        Image(systemName: "gearshape")
-                    }
-                }
-                
-                ToolbarItem { PrivacyButton() }
-                
-                ToolbarSpacer(.fixed)
-                
                 ToolbarItemGroup {
-                    if subscriptionService.isPremium {
-                        AIButton {
-                            path.append(LifeGoalsRoutes.aiSuggestions)
-                        }
-                    }
+                    PrivacyButton()
                     
                     Button {
                         path.append(LifeGoalsRoutes.saveLifeGoal(nil))
@@ -233,10 +227,6 @@ struct LifeGoalsScreen: View {
                         onEdit: { path.append(LifeGoalsRoutes.saveLifeGoal(goal)) }
                     )
                     .navigationTransition(.zoom(sourceID: goal.id, in: animation))
-                case .settings:
-                    SettingsScreen()
-                case .aiSuggestions:
-                    AISuggestionsScreen()
                 }
             }
         }

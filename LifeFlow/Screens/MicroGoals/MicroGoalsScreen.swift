@@ -15,11 +15,12 @@ enum MicroGoalsRoutes: Hashable {
     case skillsGoals
     case saveLifeGoal(LifeGoal?)
     case lifeGoalDetails(LifeGoal)
-    case settings
     case aiSuggestions
 }
 
 struct MicroGoalsScreen: View {
+    @Environment(AppViewModel.self) private var viewModel
+    
     @Namespace private var animation
     
     @State private var subscriptionService = SubscriptionsService.shared
@@ -32,10 +33,21 @@ struct MicroGoalsScreen: View {
             TabViewBackground {
                 List {
                     if subscriptionService.isPremium == false {
-                        NavigationLink(value: MicroGoalsRoutes.settings) {
-                            Text("Subscribe for access to more Micro Goals such as Goods and Skills.")
-                                .font(.subheadline)
+                        Button {
+                            viewModel.goToSettings()
+                        } label: {
+                            HStack {
+                                Text("Subscribe for access to more Micro Goals such as Goods and Skills.")
+                                    .font(.subheadline)
+                                
+                                Spacer()
+                                
+                                Image(systemName: "chevron.right")
+                                    .foregroundStyle(.secondary)
+                            }
+                            .contentShape(.rect)
                         }
+                        .buttonStyle(.plain)
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
                     }
@@ -109,14 +121,6 @@ struct MicroGoalsScreen: View {
                 }
                 .listStyle(.plain)
                 .toolbar {
-                    ToolbarItem(placement: .topBarLeading) {
-                        Button {
-                            path.append(MicroGoalsRoutes.settings)
-                        } label: {
-                            Image(systemName: "gearshape")
-                        }
-                    }
-                    
                     if subscriptionService.isPremium {
                         ToolbarItemGroup {
                             AIButton {
@@ -155,8 +159,6 @@ struct MicroGoalsScreen: View {
                             onEdit: { path.append(MicroGoalsRoutes.saveLifeGoal(goal)) }
                         )
                         .navigationTransition(.zoom(sourceID: goal.id, in: animation))
-                    case .settings:
-                        SettingsScreen()
                     case .aiSuggestions:
                         AISuggestionsScreen()
                     }

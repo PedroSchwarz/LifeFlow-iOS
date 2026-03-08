@@ -47,6 +47,7 @@ struct LifeFlowApp: App {
                     SplashScreen()
                 } else if viewModel.isAuthenticated {
                     HomeScreen()
+                        .environment(viewModel)
                 } else {
                     UnlockAppScreen {
                         Task {

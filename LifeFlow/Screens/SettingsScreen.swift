@@ -23,156 +23,159 @@ struct SettingsScreen: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section {
-                    Picker(selection: $currency) {
-                        ForEach(currencies, id: \.self) {
-                            Text($0)
-                                .tag($0)
-                        }
-                    } label: {
-                        Text("Displayed Currency")
-                    }
-                    .pickerStyle(.menu)
-                    .tint(.secondary)
-                } header: {
-                    Text("Customizations")
-                        .font(.title)
-                }
-                
-                Section {
-                    if subscriptionService.isLoading {
-                        HStack {
-                            ProgressView()
-                            Text("Loading...")
-                                .foregroundStyle(.secondary)
-                        }
-                    } else if subscriptionService.isPremium {
-                        // Active subscription view
-                        VStack(alignment: .leading, spacing: 12) {
-                            HStack {
-                                Text("LifeFlow Premium")
-                                    .font(.headline)
-                                Spacer()
-                                Image(systemName: "checkmark.circle.fill")
-                                    .foregroundStyle(.green)
+            TabViewBackground {
+                Form {
+                    Section {
+                        Picker(selection: $currency) {
+                            ForEach(currencies, id: \.self) {
+                                Text($0)
+                                    .tag($0)
                             }
-                            
-                            Text("You have full access to all premium features")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        .padding(.vertical, 8)
-                        
-                        Button("Manage Subscription") {
-                            if let url = URL(string: "https://apps.apple.com/account/subscriptions") {
-                                UIApplication.shared.open(url)
-                            }
-                        }
-                        .font(.footnote)
-                        
-                    } else {
-                        // Not subscribed view
-                        Button {
-                            showSubscriptionSheet = true
                         } label: {
+                            Text("Displayed Currency")
+                        }
+                        .pickerStyle(.menu)
+                        .tint(.secondary)
+                    } header: {
+                        Text("Customizations")
+                            .font(.title)
+                    }
+                    
+                    Section {
+                        if subscriptionService.isLoading {
                             HStack {
-                                VStack(alignment: .leading, spacing: 6) {
-                                    HStack {
-                                        Image(systemName: "crown.fill")
-                                            .foregroundStyle(.yellow)
-                                        Text("LifeFlow Premium - Annual")
-                                            .font(.headline)
-                                    }
-                                    
-                                    Text("Full access to all premium features for 1 year")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                    
-                                    if let product = subscriptionService.product {
-                                        Text(product.displayPrice + " per year")
-                                            .font(.subheadline)
-                                            .foregroundStyle(.primary)
-                                            .padding(.top, 4)
-                                    }
+                                ProgressView()
+                                Text("Loading...")
+                                    .foregroundStyle(.secondary)
+                            }
+                        } else if subscriptionService.isPremium {
+                            // Active subscription view
+                            VStack(alignment: .leading, spacing: 12) {
+                                HStack {
+                                    Text("LifeFlow Premium")
+                                        .font(.headline)
+                                    Spacer()
+                                    Image(systemName: "checkmark.circle.fill")
+                                        .foregroundStyle(.green)
                                 }
                                 
-                                Spacer()
-                                
-                                Image(systemName: "chevron.right")
-                                    .foregroundStyle(.secondary)
+                                Text("You have full access to all premium features")
                                     .font(.caption)
+                                    .foregroundStyle(.secondary)
                             }
-                        }
-                        .padding(.vertical, 8)
-                        .buttonStyle(.plain)
-                        
-                        Button("Restore Purchases") {
-                            Task {
-                                try? await subscriptionService.restorePurchases()
+                            .padding(.vertical, 8)
+                            
+                            Button("Manage Subscription") {
+                                if let url = URL(string: "https://apps.apple.com/account/subscriptions") {
+                                    UIApplication.shared.open(url)
+                                }
                             }
+                            .font(.footnote)
+                            
+                        } else {
+                            // Not subscribed view
+                            Button {
+                                showSubscriptionSheet = true
+                            } label: {
+                                HStack {
+                                    VStack(alignment: .leading, spacing: 6) {
+                                        HStack {
+                                            Image(systemName: "crown.fill")
+                                                .foregroundStyle(.yellow)
+                                            Text("LifeFlow Premium - Annual")
+                                                .font(.headline)
+                                        }
+                                        
+                                        Text("Full access to all premium features for 1 year")
+                                            .font(.caption)
+                                            .foregroundStyle(.secondary)
+                                        
+                                        if let product = subscriptionService.product {
+                                            Text(product.displayPrice + " per year")
+                                                .font(.subheadline)
+                                                .foregroundStyle(.primary)
+                                                .padding(.top, 4)
+                                        }
+                                    }
+                                    
+                                    Spacer()
+                                    
+                                    Image(systemName: "chevron.right")
+                                        .foregroundStyle(.secondary)
+                                        .font(.caption)
+                                }
+                            }
+                            .padding(.vertical, 8)
+                            .buttonStyle(.plain)
+                            
+                            Button("Restore Purchases") {
+                                Task {
+                                    try? await subscriptionService.restorePurchases()
+                                }
+                            }
+                            .font(.footnote)
                         }
-                        .font(.footnote)
+                    } header: {
+                        Text("Subscriptions")
+                            .font(.title)
                     }
-                } header: {
-                    Text("Subscriptions")
-                        .font(.title)
-                }
-                
-                Section {
-                    Button {
-                        if let url = URL(string: "https://apps.apple.com") {
-                            openURL(url)
-                        }
-                    } label: {
-                        Text("Rate us on the App Store")
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
-                } header: {
-                    Text("Support the App")
-                        .font(.title)
-                }
-                
-                Section {
-                    Button {
-                        showTutorial = true
-                    } label: {
-                        Text("App Tutorial")
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
                     
-                    if subscriptionService.isPremium {
+                    Section {
                         Button {
-                            showPremiumTutorial = true
+                            if let url = URL(string: "https://apps.apple.com") {
+                                openURL(url)
+                            }
                         } label: {
-                            Text("Premium Tutorial")
+                            Text("Rate us on the App Store")
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
+                    } header: {
+                        Text("Support the App")
+                            .font(.title)
                     }
-                } header: {
-                    Text("Tutorials")
-                        .font(.title)
-                }
-                
-                VStack {
-                    Text("Crafted by Schwarz Software Solutions")
-                        .font(.caption)
-                        .padding(.top)
                     
-                    Text("App Version \(appVersion ?? "1.0.0")")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                    Section {
+                        Button {
+                            showTutorial = true
+                        } label: {
+                            Text("App Tutorial")
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        
+                        if subscriptionService.isPremium {
+                            Button {
+                                showPremiumTutorial = true
+                            } label: {
+                                Text("Premium Tutorial")
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .contentShape(.rect)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    } header: {
+                        Text("Tutorials")
+                            .font(.title)
+                    }
+                    
+                    VStack {
+                        Text("Crafted by Schwarz Software Solutions")
+                            .font(.caption)
+                            .padding(.top)
+                        
+                        Text("App Version \(appVersion ?? "1.0.0")")
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
                 }
-                .frame(maxWidth: .infinity)
-                .listRowBackground(Color.clear)
+                .scrollIndicators(.hidden)
+                .scrollContentBackground(.hidden)
             }
-            .scrollIndicators(.hidden)
             .navigationTitle("Settings")
         }
         .sheet(isPresented: $showSubscriptionSheet) {

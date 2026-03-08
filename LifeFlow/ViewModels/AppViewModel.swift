@@ -7,10 +7,17 @@
 
 import Foundation
 
+enum AppTab: Hashable {
+    case lifeGoals
+    case microGoals
+    case settings
+}
+
 @Observable
 final class AppViewModel {
     private(set) var isLoading: Bool = false
     private(set) var isAuthenticated: Bool = false
+    var selectedTab: AppTab = .lifeGoals
     
     let localAuthService: LocalAuthService
     
@@ -31,5 +38,9 @@ final class AppViewModel {
         }
         
         isLoading = false
+    }
+    
+    func goToSettings() {
+        selectedTab = .settings
     }
 }

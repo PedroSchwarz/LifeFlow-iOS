@@ -1,0 +1,173 @@
+//
+//  MicroGoalsScreen.swift
+//  LifeFlow
+//
+//  Created by Pedro Schwarz Rodrigues on 08/03/26.
+//
+
+import SwiftUI
+
+enum MicroGoalsRoutes: Hashable {
+    case placesGoals
+    case careerGoals
+    case financialGoals
+    case goodsGoals
+    case skillsGoals
+    case saveLifeGoal(LifeGoal?)
+    case lifeGoalDetails(LifeGoal)
+    case settings
+    case aiSuggestions
+}
+
+struct MicroGoalsScreen: View {
+    @Namespace private var animation
+    
+    @State private var subscriptionService = SubscriptionsService.shared
+    @State private var path = NavigationPath()
+    
+    private var isNotPremium: Bool { subscriptionService.isPremium == false }
+    
+    var body: some View {
+        NavigationStack(path: $path) {
+            TabViewBackground {
+                List {
+                    if subscriptionService.isPremium == false {
+                        NavigationLink(value: MicroGoalsRoutes.settings) {
+                            Text("Subscribe for access to more Micro Goals such as Goods and Skills.")
+                                .font(.subheadline)
+                        }
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                    }
+                    
+                    LazyVGrid(columns: .init(repeating: .init(.flexible(), spacing: 8, alignment: .top), count: 2)) {
+                        MicroGoalBox(
+                            title: String(localized: ".places", defaultValue: "Places"),
+                            subtitle: String(localized: ".whereYouWantToGoOrLive", defaultValue: "Where you want to go or live."),
+                            color: .places,
+                            onNavigate: {
+                                path.append(MicroGoalsRoutes.placesGoals)
+                            }
+                        )
+                        
+                        MicroGoalBox(
+                            title: String(localized: ".career", defaultValue: "Career"),
+                            subtitle: String(localized: ".rolesCompaniesAndMilestones", defaultValue: "Roles, companies, and milestones."),
+                            color: .career,
+                            onNavigate: {
+                                path.append(MicroGoalsRoutes.careerGoals)
+                            }
+                        )
+                        
+                        MicroGoalBox(
+                            title: String(localized: ".finances", defaultValue: "Finances"),
+                            subtitle: String(localized: ".incomeSavingsAndInvestments", defaultValue: "Income, savings, and investments."),
+                            color: .financial,
+                            onNavigate: {
+                                path.append(MicroGoalsRoutes.financialGoals)
+                            }
+                        )
+                        
+                        MicroGoalBox(
+                            title: String(localized: ".goods", defaultValue: "Goods"),
+                            subtitle: String(localized: ".meaningfulItemsYouWant", defaultValue: "Meaningful items you want."),
+                            color: .goods,
+                            onNavigate: {
+                                path.append(MicroGoalsRoutes.goodsGoals)
+                            }
+                        )
+                        .if(isNotPremium) {
+                            $0
+                                .disabled(true)
+                                .overlay(alignment: .topTrailing) {
+                                    Image(systemName: "lock")
+                                        .foregroundStyle(.goods)
+                                        .padding(8)
+                                }
+                        }
+                        
+                        MicroGoalBox(
+                            title: String(localized: "Skills", defaultValue: "Skills"),
+                            subtitle: String(localized: ".whatYouWantToLearnOrImprove", defaultValue: "What you want to learn or improve."),
+                            color: .skills,
+                            onNavigate: {
+                                path.append(MicroGoalsRoutes.skillsGoals)
+                            }
+                        )
+                        .if(isNotPremium) {
+                            $0
+                                .disabled(true)
+                                .overlay(alignment: .topTrailing) {
+                                    Image(systemName: "lock")
+                                        .foregroundStyle(.goods)
+                                        .padding(8)
+                                }
+                        }
+                    }
+                    .listRowSeparator(.hidden)
+                    .listRowBackground(Color.clear)
+                }
+                .listStyle(.plain)
+                .toolbar {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button {
+                            path.append(MicroGoalsRoutes.settings)
+                        } label: {
+                            Image(systemName: "gearshape")
+                        }
+                    }
+                    
+                    if subscriptionService.isPremium {
+                        ToolbarItemGroup {
+                            AIButton {
+                                path.append(MicroGoalsRoutes.aiSuggestions)
+                            }
+                        }
+                    }
+                }
+                .navigationDestination(for: MicroGoalsRoutes.self) { route in
+                    switch route {
+                    case .placesGoals:
+                        PlacesGoalsScreen(animation: animation) {
+                            path.append(MicroGoalsRoutes.lifeGoalDetails($0))
+                        }
+                    case .careerGoals:
+                        CareerGoalsScreen(animation: animation) {
+                            path.append(MicroGoalsRoutes.lifeGoalDetails($0))
+                        }
+                    case .financialGoals:
+                        FinancialGoalsScreen(animation: animation) {
+                            path.append(MicroGoalsRoutes.lifeGoalDetails($0))
+                        }
+                    case .goodsGoals:
+                        GoodsGoalsScreen {
+                            path.append(MicroGoalsRoutes.lifeGoalDetails($0))
+                        }
+                    case .skillsGoals:
+                        SkillsGoalsScreen {
+                            path.append(MicroGoalsRoutes.lifeGoalDetails($0))
+                        }
+                    case .saveLifeGoal(let goal):
+                        SaveLifeGoalScreen(goal: goal)
+                    case .lifeGoalDetails(let goal):
+                        LifeGoalDetailsScreen(
+                            goal: goal,
+                            onEdit: { path.append(MicroGoalsRoutes.saveLifeGoal(goal)) }
+                        )
+                        .navigationTransition(.zoom(sourceID: goal.id, in: animation))
+                    case .settings:
+                        SettingsScreen()
+                    case .aiSuggestions:
+                        AISuggestionsScreen()
+                    }
+                }
+            }
+            .navigationTitle("Micro Goals")
+            .navigationSubtitle("Organize your micro goals and link them together over time.")
+        }
+    }
+}
+
+#Preview {
+    MicroGoalsScreen()
+}

@@ -16,7 +16,7 @@ struct MicroGoalPaywallLink: View {
     var body: some View {
         Group {
             if subscriptionService.isPremium == false {
-                NavigationLink(value: Routes.settings) {
+                NavigationLink(value: MicroGoalsRoutes.settings) {
                     VStack(alignment: .leading) {
                         Text("**\(currentCount)** out of 3 availables \(goalName) Goals created")
                             .font(.headline)

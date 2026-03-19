@@ -159,21 +159,39 @@ struct SubscriptionSheet: View {
                     .clipShape(.rect(cornerRadius: 8))
                 }
                 
+                VStack(spacing: 4) {
+                    Text("By subscribing, you agree to our")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    
+                    HStack(spacing: 4) {
+                        Link("Terms of Use", destination: URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!)
+                        
+                        Text("and")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        
+                        Link("Privacy Policy", destination: URL(string: "https://sites.google.com/view/lifeflow-goals-privacy-policy/home")!)
+                    }
+                    .font(.subheadline)
+                }
+                
                 Spacer()
                 
                 // Pricing
-                VStack(spacing: 8) {
+                VStack(spacing: .zero) {
                     Text(product.displayPrice)
                         .font(.system(size: 48, weight: .bold))
                     
-                    Text("per year")
-                        .font(.subheadline)
+                    Text("1-year subscription")
+                        .font(.callout)
                         .foregroundStyle(.secondary)
                     
                     if let monthlyPrice = calculateMonthlyPrice(from: product.price, with: product.priceFormatStyle.locale) {
                         Text("Only \(monthlyPrice)/month")
                             .font(.caption)
                             .foregroundStyle(.green)
+                            .padding(.top, 16)
                     }
                 }
                 

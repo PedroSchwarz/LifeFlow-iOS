@@ -42,6 +42,20 @@ struct SplashScreen: View {
                         endPoint: endPoint
                     )
                 }
+            
+            Text("Life Goals Builder")
+                .font(.headline.weight(.regular))
+                .mask {
+                    LinearGradient(
+                        gradient: .init(
+                            colors: colors
+                        ),
+                        startPoint: startPoint,
+                        endPoint: endPoint
+                    )
+                }
+                .padding(.bottom)
+            
             Text("Personal Life Goals Tracker")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)

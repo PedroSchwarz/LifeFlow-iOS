@@ -114,7 +114,7 @@ struct LifeGoalDetailsHeader: View {
                             
                             Spacer()
                             
-                            if subscriptionService.isPremium && goal.place != nil {
+                            if goal.place != nil {
                                 Button {
                                     onMapPressed()
                                 } label: {
@@ -123,6 +123,7 @@ struct LifeGoalDetailsHeader: View {
                                 .buttonBorderShape(.circle)
                                 .buttonStyle(.glass)
                                 .controlSize(.large)
+                                .disabled(subscriptionService.isPremium == false)
                             }
                         }
                     }

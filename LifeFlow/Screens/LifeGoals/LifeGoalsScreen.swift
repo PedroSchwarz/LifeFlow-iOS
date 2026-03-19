@@ -111,8 +111,6 @@ struct LifeGoalsScreen: View {
                             systemImage: "staroflife",
                             description: Text("Create micro goals for your life, then link them together as Life Goals.")
                         )
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
                     } else {
                         List {
                             if subscriptionService.isPremium == false {
@@ -130,7 +128,7 @@ struct LifeGoalsScreen: View {
                                                 .foregroundStyle(.secondary)
                                         }
                                         
-                                        Spacer()
+                                        Spacer(minLength: 20)
                                         
                                         Image(systemName: "chevron.right")
                                             .foregroundStyle(.secondary)
@@ -215,7 +213,7 @@ struct LifeGoalsScreen: View {
                     .searchable(text: $searchQuery, prompt: "Search by key...")
                     .searchToolbarBehavior(.minimize)
             }
-            .navigationTitle("LifeFlow")
+            .navigationTitle("Life Goals")
             .navigationSubtitle("Plan. Visualize. Achieve.")
             .navigationDestination(for: LifeGoalsRoutes.self) { route in
                 switch route {
@@ -232,6 +230,9 @@ struct LifeGoalsScreen: View {
         }
     }
     
+    
+    // MARK: - Toogle Complete Goal
+    
     private func toggleCompleteGoal(_ goal: LifeGoal) {
         do {
             goal.completed.toggle()
@@ -240,6 +241,8 @@ struct LifeGoalsScreen: View {
             print("Error while toggling completion of life goal: \(error)")
         }
     }
+    
+    // MARK: - Delete Goal
     
     private func deleteGoal(_ set: IndexSet) {
         for offset in set {

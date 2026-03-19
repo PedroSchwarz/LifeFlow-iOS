@@ -21,15 +21,13 @@ struct HomeScreen: View {
     
     @State private var subscriptionService = SubscriptionsService.shared
     
-    @State private var isScreenVisible: Bool = false
-    
     private var hasReachedLimit: Bool {
         if subscriptionService.isPremium { return false }
         else { return goals.count >= 3 }
     }
     
     private var canShowPremiumTutorial: Bool {
-        isScreenVisible && subscriptionService.isPremium && showTutorial == false
+        subscriptionService.isPremium && showTutorial == false
     }
     
     var body: some View {
@@ -62,13 +60,7 @@ struct HomeScreen: View {
                         .interactiveDismissDisabled(true)
                 }
         }
-        .onAppear {
-            isScreenVisible = true
-            updateAppCycleAndRequestReview()
-        }
-        .onDisappear {
-            isScreenVisible = false
-        }
+        .onAppear { updateAppCycleAndRequestReview() }
     }
     
     private func updateAppCycleAndRequestReview() {

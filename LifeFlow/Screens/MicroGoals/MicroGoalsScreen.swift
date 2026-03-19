@@ -40,7 +40,7 @@ struct MicroGoalsScreen: View {
                                 Text("Subscribe for access to more Micro Goals such as Goods and Skills.")
                                     .font(.subheadline)
                                 
-                                Spacer()
+                                Spacer(minLength: 20)
                                 
                                 Image(systemName: "chevron.right")
                                     .foregroundStyle(.secondary)
@@ -121,12 +121,11 @@ struct MicroGoalsScreen: View {
                 }
                 .listStyle(.plain)
                 .toolbar {
-                    if subscriptionService.isPremium {
-                        ToolbarItemGroup {
-                            AIButton {
-                                path.append(MicroGoalsRoutes.aiSuggestions)
-                            }
+                    ToolbarItem {
+                        AIButton {
+                            path.append(MicroGoalsRoutes.aiSuggestions)
                         }
+                        .disabled(subscriptionService.isPremium == false)
                     }
                 }
                 .navigationDestination(for: MicroGoalsRoutes.self) { route in

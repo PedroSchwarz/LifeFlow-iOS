@@ -32,7 +32,7 @@ struct MicroGoalPaywallLink: View {
                                 .foregroundStyle(.secondary)
                         }
                         
-                        Spacer()
+                        Spacer(minLength: 20)
                         
                         Image(systemName: "chevron.right")
                             .foregroundStyle(.secondary)

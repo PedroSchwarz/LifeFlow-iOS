@@ -10,7 +10,7 @@ import SwiftUI
 struct MicroGoalsSheet: View {
     @Environment(\.dismiss) private var dismiss
     
-    @State private var subscriptionService = SubscriptionsService.shared
+    @Bindable private var subscriptionService = SubscriptionsService.shared
     
     var isNotPremium: Bool { subscriptionService.isPremium == false }
     

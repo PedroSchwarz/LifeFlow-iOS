@@ -14,7 +14,7 @@ struct SettingsScreen: View {
     
     let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
     
-    @State private var subscriptionService = SubscriptionsService.shared
+    @Bindable private var subscriptionService = SubscriptionsService.shared
     @State private var showTutorial: Bool = false
     @State private var showPremiumTutorial: Bool = false
     @State private var showSubscriptionSheet:Bool = false

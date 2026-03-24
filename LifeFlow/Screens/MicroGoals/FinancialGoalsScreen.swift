@@ -17,7 +17,7 @@ struct FinancialGoalsScreen: View {
     
     @Query(sort: \FinancialGoal.dueDate, order: .forward) var financial: [FinancialGoal]
     
-    @State private var subscriptionService = SubscriptionsService.shared
+    @Bindable private var subscriptionService = SubscriptionsService.shared
     
     @State private var milestone: FinancialGoal? = nil
     @State private var notes: String = ""

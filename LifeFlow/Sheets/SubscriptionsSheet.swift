@@ -9,7 +9,7 @@ import StoreKit
 
 struct SubscriptionSheet: View {
     @Environment(\.dismiss) private var dismiss
-    @State private var subscriptionService = SubscriptionsService.shared
+    @Bindable private var subscriptionService = SubscriptionsService.shared
     @State private var isPurchasing = false
     @State private var errorMessage: String?
     @State private var showError = false
@@ -20,7 +20,19 @@ struct SubscriptionSheet: View {
                 if let product = subscriptionService.product {
                     subscriptionContent(for: product)
                 } else {
-                    ProgressView("Loading...")
+                    VStack(spacing: 12) {
+                        ProgressView("Loading...")
+                        
+                        Text("Unable to load subscription. Please try again.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        
+                        Button("Retry") {
+                            Task {
+                                await subscriptionService.loadProduct()
+                            }
+                        }
+                    }
                 }
             }
             .navigationTitle("Premium Subscription")
@@ -34,6 +46,11 @@ struct SubscriptionSheet: View {
                 Button("OK", role: .cancel) { }
             } message: {
                 Text(errorMessage ?? "Something went wrong. Please try again later.")
+            }
+        }
+        .task {
+            if subscriptionService.product == nil {
+               await subscriptionService.loadProduct()
             }
         }
     }
@@ -249,11 +266,11 @@ struct SubscriptionSheet: View {
             case .success(let verification):
                 switch verification {
                 case .verified(let transaction):
-                    // Grant access to premium features
                     await transaction.finish()
                     
-                    // Update service status
-                    await subscriptionService.checkSubscriptionStatus()
+                    Task {
+                        await subscriptionService.checkSubscriptionStatus()
+                    }
                     
                     dismiss()
                     

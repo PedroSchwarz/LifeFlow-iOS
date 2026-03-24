@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct MicroGoalPaywallLink: View {
-    @State private var subscriptionService = SubscriptionsService.shared
+    @Bindable private var subscriptionService = SubscriptionsService.shared
     
     let currentCount: Int
     let goalName: String

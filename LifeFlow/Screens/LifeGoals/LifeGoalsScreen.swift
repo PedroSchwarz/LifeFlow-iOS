@@ -33,7 +33,7 @@ struct LifeGoalsScreen: View {
     
     @Query private var goals: [LifeGoal]
     
-    @State private var subscriptionService = SubscriptionsService.shared
+    @Bindable private var subscriptionService = SubscriptionsService.shared
     
     @State private var path: NavigationPath = NavigationPath()
     

@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct MicroGoalItemHeader: View {
-    @State private var subscriptionService = SubscriptionsService.shared
+    @Bindable private var subscriptionService = SubscriptionsService.shared
     
     let dueDate: Date
     let isLinked: Bool

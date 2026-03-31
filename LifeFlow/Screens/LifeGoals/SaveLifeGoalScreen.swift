@@ -14,7 +14,7 @@ struct SaveLifeGoalScreen: View {
     
     @AppStorage("financialCurrency") private var currency: String = "USD"
     
-    @State private var subscriptionService = SubscriptionsService.shared
+    @Bindable private var subscriptionService = SubscriptionsService.shared
     
     @Query(
         filter: #Predicate<PlaceGoal> { $0.lifeGoal == nil },

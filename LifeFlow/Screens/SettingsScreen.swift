@@ -14,7 +14,7 @@ struct SettingsScreen: View {
     
     let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
     
-    @State private var subscriptionService = SubscriptionsService.shared
+    @Bindable private var subscriptionService = SubscriptionsService.shared
     @State private var showTutorial: Bool = false
     @State private var showPremiumTutorial: Bool = false
     @State private var showSubscriptionSheet:Bool = false
@@ -73,40 +73,33 @@ struct SettingsScreen: View {
                             .font(.footnote)
                             
                         } else {
-                            // Not subscribed view
-                            Button {
-                                showSubscriptionSheet = true
-                            } label: {
+                           // Not subscribed view
+                            VStack(alignment: .leading, spacing: 6) {
                                 HStack {
-                                    VStack(alignment: .leading, spacing: 6) {
-                                        HStack {
-                                            Image(systemName: "crown.fill")
-                                                .foregroundStyle(.yellow)
-                                            Text("LifeFlow Premium - Annual")
-                                                .font(.headline)
-                                        }
-                                        
-                                        Text("Full access to all premium features for 1 year")
-                                            .font(.caption)
-                                            .foregroundStyle(.secondary)
-                                        
-                                        if let product = subscriptionService.product {
-                                            Text(product.displayPrice + " per year")
-                                                .font(.subheadline)
-                                                .foregroundStyle(.primary)
-                                                .padding(.top, 4)
-                                        }
-                                    }
-                                    
-                                    Spacer()
-                                    
-                                    Image(systemName: "chevron.right")
-                                        .foregroundStyle(.secondary)
-                                        .font(.caption)
+                                    Image(systemName: "crown.fill")
+                                        .foregroundStyle(.yellow)
+                                    Text("LifeFlow Premium - Annual")
+                                        .font(.headline)
                                 }
+                                
+                                Text("Full access to all premium features for 1 year")
+                                    .font(.caption)
+                                    .foregroundStyle(.secondary)
+                                
+                                if let product = subscriptionService.product {
+                                    Text(product.displayPrice + " per year")
+                                        .font(.subheadline)
+                                        .foregroundStyle(.primary)
+                                        .padding(.top, 4)
+                                }
+                                
+                                Button("Tap to check benefits") {
+                                    showSubscriptionSheet = true
+                                }
+                                .padding(.top, 8)
+                                .font(.callout)
                             }
                             .padding(.vertical, 8)
-                            .buttonStyle(.plain)
                             
                             Button("Restore Purchases") {
                                 Task {

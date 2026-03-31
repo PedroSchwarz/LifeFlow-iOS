@@ -15,7 +15,7 @@ struct CareerGoalsScreen: View {
     
     @Query(sort: \CareerGoal.dueDate, order: .forward) var career: [CareerGoal]
     
-    @State private var subscriptionService = SubscriptionsService.shared
+    @Bindable private var subscriptionService = SubscriptionsService.shared
     
     @State private var path: CareerGoal? = nil
     @State private var title: String = ""

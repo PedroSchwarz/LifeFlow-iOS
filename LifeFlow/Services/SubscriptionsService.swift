@@ -46,9 +46,6 @@ public final class SubscriptionsService {
     
     /// Loads the product information from the App Store
     public func loadProduct() async {
-        // Only load product if not premium
-        guard !isPremium else { return }
-        
         do {
             let products = try await Product.products(for: [premiumAnnualProductID])
             product = products.first

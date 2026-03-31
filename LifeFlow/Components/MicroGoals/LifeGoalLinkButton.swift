@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct LifeGoalLinkButton: View {
-    @State private var subscriptionService = SubscriptionsService.shared
+    @Bindable private var subscriptionService = SubscriptionsService.shared
     
     let onPressed: () -> Void
     

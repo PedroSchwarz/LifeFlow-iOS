@@ -16,7 +16,7 @@ struct PlacesGoalsScreen: View {
     
     @Query(sort: \PlaceGoal.dueDate, order: .forward) var places: [PlaceGoal]
     
-    @State private var subscriptionService = SubscriptionsService.shared
+    @Bindable private var subscriptionService = SubscriptionsService.shared
     
     @State private var place: PlaceGoal? = nil
     @State private var name: String = ""

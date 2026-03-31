@@ -17,7 +17,7 @@ struct GoodsGoalsScreen: View {
     
     @Query(sort: \GoodGoal.dueDate, order: .forward) var goods: [GoodGoal]
     
-    @State private var subscriptionService = SubscriptionsService.shared
+    @Bindable private var subscriptionService = SubscriptionsService.shared
     
     @State private var good: GoodGoal? = nil
     @State private var name: String = ""

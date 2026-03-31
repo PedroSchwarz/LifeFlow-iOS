@@ -24,7 +24,7 @@
     "_developerTeamID" : "H6DH8Y24TS",
     "_disableDialogs" : false,
     "_failTransactionsEnabled" : false,
-    "_lastSynchronizedDate" : 792699723.513322,
+    "_lastSynchronizedDate" : 796676311.72097194,
     "_locale" : "en_US",
     "_renewalBillingIssuesEnabled" : false,
     "_storefront" : "USA",
@@ -48,21 +48,36 @@
           "codeOffers" : [
 
           ],
-          "displayPrice" : "9.99",
+          "displayPrice" : "19.99",
           "familyShareable" : false,
           "groupNumber" : 1,
           "internalID" : "6759165603",
           "introductoryOffer" : null,
           "localizations" : [
             {
-              "description" : "Full access to premium for 1 year",
+              "description" : "Unlock all premium features",
               "displayName" : "LifeFlow Premium - Annual",
               "locale" : "en_US"
             },
             {
-              "description" : "Acesso completo ao premium por 1 ano.",
+              "description" : "Débloquez toutes les fonctionnalités premium",
+              "displayName" : "LifeFlow Premium - Annuel",
+              "locale" : "fr"
+            },
+            {
+              "description" : "Desbloqueie todos os recursos premium",
               "displayName" : "LifeFlow Premium - Anual",
               "locale" : "pt_BR"
+            },
+            {
+              "description" : "Schalte alle Premium-Funktionen frei",
+              "displayName" : "LifeFlow Premium – Jährlich",
+              "locale" : "de"
+            },
+            {
+              "description" : "Desbloquea todas las funciones premium",
+              "displayName" : "LifeFlow Premium - Anual",
+              "locale" : "es_ES"
             }
           ],
           "productID" : "br.com.pedroschwarz.LifeFlow.subscription.premium.annual",

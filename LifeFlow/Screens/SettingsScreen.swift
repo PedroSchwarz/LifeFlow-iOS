@@ -115,7 +115,7 @@ struct SettingsScreen: View {
                     
                     Section {
                         Button {
-                            if let url = URL(string: "https://apps.apple.com") {
+                            if let url = URL(string: "https://apps.apple.com/br/app/lifeflow-life-goals-builder/id6757645708?l=en-GB") {
                                 openURL(url)
                             }
                         } label: {

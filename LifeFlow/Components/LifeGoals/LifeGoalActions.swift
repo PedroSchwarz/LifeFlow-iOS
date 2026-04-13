@@ -19,7 +19,8 @@ struct LifeGoalActions: View {
                 onDelete()
             } label: {
                 Image(systemName: "trash")
-                    .font(.headline)
+                    .padding(8)
+                    .contentShape(.circle)
             }
             .buttonBorderShape(.circle)
             .buttonStyle(.glass)
@@ -30,7 +31,8 @@ struct LifeGoalActions: View {
                     onToggleSelection?()
                 } label: {
                     Image(systemName: "plus")
-                        .font(.title2)
+                        .padding(8)
+                        .contentShape(.circle)
                         .rotationEffect(.degrees(isSelecing ? -135 : 0))
                         .animation(.linear, value: isSelecing)
                 }

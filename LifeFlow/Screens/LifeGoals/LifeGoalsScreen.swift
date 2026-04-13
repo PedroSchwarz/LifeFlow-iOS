@@ -9,25 +9,14 @@ import SwiftUI
 import SwiftData
 import StoreKit
 
-enum Routes: Hashable {
-    case placesGoals
-    case careerGoals
-    case financialGoals
-    case goodsGoals
-    case skillsGoals
+enum LifeGoalsRoutes: Hashable {
     case saveLifeGoal(LifeGoal?)
     case lifeGoalDetails(LifeGoal)
-    case settings
-    case aiSuggestions
 }
 
 struct LifeGoalsScreen: View {
+    @Environment(AppViewModel.self) private var viewModel
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.requestReview) var requestReview
-    
-    @AppStorage("appCycle") private var appCycle: Int = 0
-    @AppStorage("showTutorial") private var showTutorial: Bool = true
-    @AppStorage("showPremiumTutorial") private var showPremiumTutorial: Bool = true
     
     @Namespace private var animation
     
@@ -38,18 +27,6 @@ struct LifeGoalsScreen: View {
     @State private var path: NavigationPath = NavigationPath()
     
     @State private var searchQuery: String = ""
-    
-    @State private var showMicroGoalsSheet: Bool = false
-    
-    @State private var isScreenVisible: Bool = false
-    
-    private var canShowPremiumTutorial: Bool {
-        isScreenVisible && subscriptionService.isPremium && showTutorial == false
-    }
-    
-    // Random delays for each circle to make them unique
-    private let skyDelay = Double.random(in: 0...0.5)
-    private let sunsetDelay = Double.random(in: 0...0.5)
     
     private var sortedGoals: [LifeGoal] {
         let sorted = goals.sorted { $0.startDate < $1.startDate }
@@ -126,39 +103,7 @@ struct LifeGoalsScreen: View {
     
     var body: some View {
         NavigationStack(path: $path) {
-            ZStack(alignment: .topLeading) {
-                Circle()
-                    .fill(.sky.opacity(0.5))
-                    .frame(width: 400, height: 400)
-                    .blur(radius: 50)
-                    .phaseAnimator([false, true]) { content, phase in
-                        content
-                            .scaleEffect(phase ? 1.08 : 1.0)
-                            .offset(
-                                x: phase ? -90 : -100,
-                                y: phase ? -90 : -100
-                            )
-                    } animation: { phase in
-                            .easeInOut(duration: 4.0).delay(skyDelay)
-                    }
-                    .ignoresSafeArea(edges: [.top])
-                
-                Circle()
-                    .fill(.sunset.opacity(0.5))
-                    .frame(width: 250, height: 250)
-                    .blur(radius: 50)
-                    .phaseAnimator([false, true]) { content, phase in
-                        content
-                            .scaleEffect(phase ? 1.12 : 0.98)
-                            .offset(
-                                x: phase ? -95 : -105,
-                                y: phase ? -95 : -105
-                            )
-                    } animation: { phase in
-                            .easeInOut(duration: 3.5).delay(sunsetDelay)
-                    }
-                    .ignoresSafeArea(edges: [.top])
-                
+            TabViewBackground {
                 Group {
                     if goals.isEmpty {
                         ContentUnavailableView(
@@ -166,21 +111,31 @@ struct LifeGoalsScreen: View {
                             systemImage: "staroflife",
                             description: Text("Create micro goals for your life, then link them together as Life Goals.")
                         )
-                        .listRowSeparator(.hidden)
                     } else {
                         List {
                             if subscriptionService.isPremium == false {
-                                NavigationLink(value: Routes.settings) {
-                                    VStack(alignment: .leading) {
-                                        Text("**\(sortedGoals.count)** out of 3 availables Life Goals Created")
-                                            .font(.headline)
-                                            .fontWeight(.regular)
+                                Button {
+                                    viewModel.goToSettings()
+                                } label: {
+                                    HStack {
+                                        VStack(alignment: .leading) {
+                                            Text("**\(sortedGoals.count)** out of 3 availables Life Goals Created")
+                                                .font(.headline)
+                                                .fontWeight(.regular)
+                                            
+                                            Text("Subscribe for unlimited access to all your Life Goals")
+                                                .font(.subheadline)
+                                                .foregroundStyle(.secondary)
+                                        }
                                         
-                                        Text("Subscribe for unlimited access to all your Life Goals")
-                                            .font(.subheadline)
+                                        Spacer(minLength: 20)
+                                        
+                                        Image(systemName: "chevron.right")
                                             .foregroundStyle(.secondary)
                                     }
+                                    .contentShape(.rect)
                                 }
+                                .buttonStyle(.plain)
                                 .listRowSeparator(.hidden)
                                 .listRowBackground(Color.clear)
                             }
@@ -189,10 +144,10 @@ struct LifeGoalsScreen: View {
                                 LifeGoalItem(
                                     goal: goal,
                                     onPressed: {
-                                        path.append(Routes.lifeGoalDetails(goal))
+                                        path.append(LifeGoalsRoutes.lifeGoalDetails(goal))
                                     },
                                     onEdit: {
-                                        path.append(Routes.saveLifeGoal(goal))
+                                        path.append(LifeGoalsRoutes.saveLifeGoal(goal))
                                     },
                                     onToggleComplete: {
                                         toggleCompleteGoal(goal)
@@ -211,10 +166,10 @@ struct LifeGoalsScreen: View {
                                             LifeGoalItem(
                                                 goal: goal,
                                                 onPressed: {
-                                                    path.append(Routes.lifeGoalDetails(goal))
+                                                    path.append(LifeGoalsRoutes.lifeGoalDetails(goal))
                                                 },
                                                 onEdit: {
-                                                    path.append(Routes.saveLifeGoal(goal))
+                                                    path.append(LifeGoalsRoutes.saveLifeGoal(goal))
                                                 },
                                                 onToggleComplete: {
                                                     toggleCompleteGoal(goal)
@@ -242,37 +197,11 @@ struct LifeGoalsScreen: View {
                 }
             }
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        path.append(Routes.settings)
-                    } label: {
-                        Image(systemName: "gearshape")
-                    }
-                }
-                
-                ToolbarItem { PrivacyButton() }
-                
-                ToolbarSpacer(.fixed)
-                
-                if subscriptionService.isPremium {
-                    ToolbarItem {
-                        AIButton {
-                            path.append(Routes.aiSuggestions)
-                        }
-                    }
-                    
-                    ToolbarSpacer(.fixed)
-                }
-                
                 ToolbarItemGroup {
-                    Button {
-                        showMicroGoalsSheet = true
-                    } label: {
-                        Image(systemName: "rectangle.3.group")
-                    }
+                    PrivacyButton()
                     
                     Button {
-                        path.append(Routes.saveLifeGoal(nil))
+                        path.append(LifeGoalsRoutes.saveLifeGoal(nil))
                     } label: {
                         Image(systemName: "plus")
                     }
@@ -280,76 +209,29 @@ struct LifeGoalsScreen: View {
                 }
             }
             .if(subscriptionService.isPremium) {
-                $0.searchable(text: $searchQuery, prompt: "Search by key...")
-            }
-            .navigationTitle("LifeFlow")
-            .navigationSubtitle("Plan. Visualize. Achieve.")
-            .sheet(isPresented: $showMicroGoalsSheet) {
-                MicroGoalsSheet { path.append($0) }
-            }
-            .fullScreenCover(isPresented: $showTutorial) {
-                TutorialScreen(showActions: true)
-                    .interactiveDismissDisabled(true)
-            }
-            .if(canShowPremiumTutorial) {
                 $0
-                    .fullScreenCover(isPresented: $showPremiumTutorial) {
-                        PremiumTutorialScreen(showActions: true)
-                            .interactiveDismissDisabled(true)
-                    }
+                    .searchable(text: $searchQuery, prompt: "Search by key...")
+                    .searchToolbarBehavior(.minimize)
             }
-            .navigationDestination(for: Routes.self) { route in
+            .navigationTitle("Life Goals")
+            .navigationSubtitle("Plan. Visualize. Achieve.")
+            .navigationDestination(for: LifeGoalsRoutes.self) { route in
                 switch route {
-                case .placesGoals:
-                    PlacesGoalsScreen(animation: animation) {
-                        path.append(Routes.lifeGoalDetails($0))
-                    }
-                case .careerGoals:
-                    CareerGoalsScreen(animation: animation) {
-                        path.append(Routes.lifeGoalDetails($0))
-                    }
-                case .financialGoals:
-                    FinancialGoalsScreen(animation: animation) {
-                        path.append(Routes.lifeGoalDetails($0))
-                    }
-                case .goodsGoals:
-                    GoodsGoalsScreen {
-                        path.append(Routes.lifeGoalDetails($0))
-                    }
-                case .skillsGoals:
-                    SkillsGoalsScreen {
-                        path.append(Routes.lifeGoalDetails($0))
-                    }
                 case .saveLifeGoal(let goal):
                     SaveLifeGoalScreen(goal: goal)
                 case .lifeGoalDetails(let goal):
                     LifeGoalDetailsScreen(
                         goal: goal,
-                        onEdit: { path.append(Routes.saveLifeGoal(goal)) }
+                        onEdit: { path.append(LifeGoalsRoutes.saveLifeGoal(goal)) }
                     )
                     .navigationTransition(.zoom(sourceID: goal.id, in: animation))
-                case .settings:
-                    SettingsScreen()
-                case .aiSuggestions:
-                    AISuggestionsScreen()
                 }
-            }
-            .onAppear {
-                isScreenVisible = true
-                
-                if appCycle > 10 { return }
-                 
-                if appCycle == 10 {
-                    requestReview()
-                }
-                
-                appCycle += 1
-            }
-            .onDisappear {
-                isScreenVisible = false
             }
         }
     }
+    
+    
+    // MARK: - Toogle Complete Goal
     
     private func toggleCompleteGoal(_ goal: LifeGoal) {
         do {
@@ -359,6 +241,8 @@ struct LifeGoalsScreen: View {
             print("Error while toggling completion of life goal: \(error)")
         }
     }
+    
+    // MARK: - Delete Goal
     
     private func deleteGoal(_ set: IndexSet) {
         for offset in set {

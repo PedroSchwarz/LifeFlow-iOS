@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct MicroGoalPaywallLink: View {
+    @Environment(AppViewModel.self) private var viewModel
+    
     @Bindable private var subscriptionService = SubscriptionsService.shared
     
     let currentCount: Int
@@ -16,17 +18,28 @@ struct MicroGoalPaywallLink: View {
     var body: some View {
         Group {
             if subscriptionService.isPremium == false {
-                NavigationLink(value: Routes.settings) {
-                    VStack(alignment: .leading) {
-                        Text("**\(currentCount)** out of 3 availables \(goalName) Goals created")
-                            .font(.headline)
-                            .fontWeight(.regular)
+                Button {
+                    viewModel.goToSettings()
+                } label: {
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Text("**\(currentCount)** out of 3 availables \(goalName) Goals created")
+                                .font(.headline)
+                                .fontWeight(.regular)
+                            
+                            Text("Subscribe for unlimited access to all your goals")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                        }
                         
-                        Text("Subscribe for unlimited access to all your goals")
-                            .font(.subheadline)
+                        Spacer(minLength: 20)
+                        
+                        Image(systemName: "chevron.right")
                             .foregroundStyle(.secondary)
                     }
+                    .contentShape(.rect)
                 }
+                .buttonStyle(.plain)
             } else {
                 EmptyView()
             }

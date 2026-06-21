@@ -18,6 +18,7 @@ struct HomeScreen: View {
     @AppStorage("appCycle") private var appCycle: Int = 0
     @AppStorage("showTutorial") private var showTutorial: Bool = true
     @AppStorage("showPremiumTutorial") private var showPremiumTutorial: Bool = true
+    @AppStorage("showClearFlowPromo") private var showClearFlowPromo: Bool = true
     
     @State private var subscriptionService = SubscriptionsService.shared
     
@@ -28,6 +29,10 @@ struct HomeScreen: View {
     
     private var canShowPremiumTutorial: Bool {
         subscriptionService.isPremium && showTutorial == false
+    }
+    
+    private var canShowClearFlowPromo: Bool {
+        showTutorial == false && showPremiumTutorial == false
     }
     
     var body: some View {
@@ -57,6 +62,13 @@ struct HomeScreen: View {
             $0
                 .fullScreenCover(isPresented: $showPremiumTutorial) {
                     PremiumTutorialScreen(showActions: true)
+                        .interactiveDismissDisabled(true)
+                }
+        }
+        .if(canShowClearFlowPromo) {
+            $0
+                .fullScreenCover(isPresented: $showClearFlowPromo) {
+                    ClearFlowPromoScreen(showActions: true)
                         .interactiveDismissDisabled(true)
                 }
         }

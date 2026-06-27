@@ -13,6 +13,7 @@ struct LifeGoalMindMapScreen: View {
     @State private var expanded: Set<MindMapCategory> = []
     @State private var committedScale: CGFloat = 1
     @State private var detail: MindMapDetail?
+    @State private var shareItem: MindMapShareItem?
     @GestureState private var gestureScale: CGFloat = 1
 
     private let centerAnchorID = "mind-map-center"
@@ -70,30 +71,13 @@ struct LifeGoalMindMapScreen: View {
         ScrollViewReader { proxy in
             ScrollView([.horizontal, .vertical]) {
                 GlassEffectContainer(spacing: 16) {
-                    ZStack {
-                        Canvas { context, size in
-                            drawEdges(in: context, size: size)
+                    canvasContent
+                        .onTapGesture(count: 2) {
+                            withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) {
+                                committedScale = 1
+                                proxy.scrollTo(centerAnchorID, anchor: .center)
+                            }
                         }
-
-                        Color.clear
-                            .frame(width: 1, height: 1)
-                            .position(x: canvasSize / 2, y: canvasSize / 2)
-                            .id(centerAnchorID)
-
-                        rootNode
-                            .position(x: canvasSize / 2, y: canvasSize / 2)
-
-                        ForEach(branches) { branch in
-                            branchView(for: branch)
-                        }
-                    }
-                    .frame(width: canvasSize, height: canvasSize)
-                    .onTapGesture(count: 2) {
-                        withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) {
-                            committedScale = 1
-                            proxy.scrollTo(centerAnchorID, anchor: .center)
-                        }
-                    }
                 }
                 .scaleEffect(effectiveScale, anchor: .center)
             }
@@ -109,15 +93,91 @@ struct LifeGoalMindMapScreen: View {
                         committedScale = min(max(next, minScale), maxScale)
                     }
             )
+            .safeAreaInset(edge: .top) {
+                LifeGoalDatesHeader(startDate: goal.startDate, endDate: goal.endDate)
+                    .padding(.vertical, 10)
+                    .padding(.horizontal, 16)
+                    .background(.thinMaterial, in: .capsule)
+                    .padding(.horizontal)
+            }
+            .toolbar {
+                ToolbarItem {
+                    Button {
+                        if let image = renderSnapshot() {
+                            shareItem = MindMapShareItem(image: image)
+                        }
+                    } label: {
+                        Image(systemName: "square.and.arrow.up")
+                    }
+                }
+            }
             .sheet(item: $detail) { detail in
                 MindMapNodeSheet(detail: detail)
+            }
+            .sheet(item: $shareItem) { item in
+                MindMapShareSheet(image: item.image)
             }
             .navigationTitle("Mind Map")
         }
     }
+
+    @ViewBuilder
+    private var canvasContent: some View {
+        ZStack {
+            Canvas { context, size in
+                drawDots(in: context, size: size)
+            }
+
+            Canvas { context, size in
+                drawEdges(in: context, size: size)
+            }
+
+            Color.clear
+                .frame(width: 1, height: 1)
+                .position(x: canvasSize / 2, y: canvasSize / 2)
+                .id(centerAnchorID)
+
+            rootNode
+                .position(x: canvasSize / 2, y: canvasSize / 2)
+
+            ForEach(branches) { branch in
+                branchView(for: branch)
+            }
+        }
+        .frame(width: canvasSize, height: canvasSize)
+    }
+
+    @MainActor
+    private func renderSnapshot() -> UIImage? {
+        let view = GlassEffectContainer(spacing: 16) {
+            canvasContent
+        }
+        .background(Color(.systemBackground))
+
+        let renderer = ImageRenderer(content: view)
+        renderer.scale = 2.0
+        return renderer.uiImage
+    }
     
     // MARK: - Drawing
-    
+
+    private func drawDots(in context: GraphicsContext, size: CGSize) {
+        let spacing: CGFloat = 40
+        let radius: CGFloat = 1.5
+        let dotColor = GraphicsContext.Shading.color(.secondary.opacity(0.18))
+
+        var y: CGFloat = spacing
+        while y < size.height {
+            var x: CGFloat = spacing
+            while x < size.width {
+                let rect = CGRect(x: x - radius, y: y - radius, width: radius * 2, height: radius * 2)
+                context.fill(Path(ellipseIn: rect), with: dotColor)
+                x += spacing
+            }
+            y += spacing
+        }
+    }
+
     private func drawEdges(in context: GraphicsContext, size: CGSize) {
         let center = CGPoint(x: size.width / 2, y: size.height / 2)
 
@@ -511,6 +571,23 @@ private struct MindMapNodeSheet: View {
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
     }
+}
+
+// MARK: - Share
+
+private struct MindMapShareItem: Identifiable {
+    let id = UUID()
+    let image: UIImage
+}
+
+private struct MindMapShareSheet: UIViewControllerRepresentable {
+    let image: UIImage
+
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [image], applicationActivities: nil)
+    }
+
+    func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
 // MARK: - Connector Shape

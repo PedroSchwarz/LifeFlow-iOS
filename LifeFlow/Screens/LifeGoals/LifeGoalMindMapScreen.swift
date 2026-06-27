@@ -9,15 +9,23 @@ import SwiftUI
 
 struct LifeGoalMindMapScreen: View {
     let goal: LifeGoal
-    
+
     @State private var expanded: Set<MindMapCategory> = []
-    
+    @State private var committedScale: CGFloat = 1
+    @GestureState private var gestureScale: CGFloat = 1
+
     private let canvasSize: CGFloat = 1600
     private let rootDiameter: CGFloat = 160
     private let branchDiameter: CGFloat = 120
     private let leafDiameter: CGFloat = 90
     private let branchDistance: CGFloat = 280
     private let leafDistance: CGFloat = 150
+    private let minScale: CGFloat = 0.5
+    private let maxScale: CGFloat = 2.5
+
+    private var effectiveScale: CGFloat {
+        min(max(committedScale * gestureScale, minScale), maxScale)
+    }
     
     private var sortedGoods: [GoodGoal] {
         goal.notNullGoods.sorted { $0.dueDate < $1.dueDate }
@@ -72,9 +80,20 @@ struct LifeGoalMindMapScreen: View {
                 }
                 .frame(width: canvasSize, height: canvasSize)
             }
+            .scaleEffect(effectiveScale, anchor: .center)
         }
         .defaultScrollAnchor(.center)
         .scrollIndicators(.hidden)
+        .simultaneousGesture(
+            MagnifyGesture()
+                .updating($gestureScale) { value, state, _ in
+                    state = value.magnification
+                }
+                .onEnded { value in
+                    let next = committedScale * value.magnification
+                    committedScale = min(max(next, minScale), maxScale)
+                }
+        )
         .navigationTitle("Mind Map")
     }
     

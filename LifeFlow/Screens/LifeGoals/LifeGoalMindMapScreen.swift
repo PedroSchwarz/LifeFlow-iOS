@@ -57,19 +57,21 @@ struct LifeGoalMindMapScreen: View {
     
     var body: some View {
         ScrollView([.horizontal, .vertical]) {
-            ZStack {
-                Canvas { context, size in
-                    drawEdges(in: context, size: size)
+            GlassEffectContainer(spacing: 16) {
+                ZStack {
+                    Canvas { context, size in
+                        drawEdges(in: context, size: size)
+                    }
+
+                    rootNode
+                        .position(x: canvasSize / 2, y: canvasSize / 2)
+
+                    ForEach(branches) { branch in
+                        branchView(for: branch)
+                    }
                 }
-                
-                rootNode
-                    .position(x: canvasSize / 2, y: canvasSize / 2)
-                
-                ForEach(branches) { branch in
-                    branchView(for: branch)
-                }
+                .frame(width: canvasSize, height: canvasSize)
             }
-            .frame(width: canvasSize, height: canvasSize)
         }
         .defaultScrollAnchor(.center)
         .scrollIndicators(.hidden)
@@ -419,10 +421,10 @@ struct MindMapNodeView: View {
                         .background { isExpanded ? color.opacity(0.5) : Color.clear }
                         .clipShape(.circle)
                         .overlay { Circle().stroke(color, lineWidth: 2) }
-                        .offset(x: diameter / 2 - 8, y: -diameter / 2 + 8)
+                        .offset(x: diameter / 2 - 16, y: -diameter / 2 + 16)
                 }
             }
-            .shadow(color: color.opacity(0.35), radius: 8, y: 4)
+            .shadow(color: color.opacity(0.15), radius: 6, y: 3)
             
             VStack(spacing: 2) {
                 Text(title)
@@ -444,32 +446,24 @@ struct MindMapNodeView: View {
     
     @ViewBuilder
     private var circleBody: some View {
+        let scale = diameter * 0.8
+        
         if let image, let uiImage = UIImage(data: image) {
             Image(uiImage: uiImage)
                 .resizable()
                 .scaledToFill()
-                .frame(width: diameter, height: diameter)
+                .frame(width: scale, height: scale)
                 .clipShape(Circle())
                 .overlay {
                     Circle()
                         .stroke(color, lineWidth: 3)
                 }
         } else {
-            Circle()
-                .fill(
-                    RadialGradient(
-                        colors: [Color(.systemBackground), Color(.systemBackground), color.opacity(0.9)],
-                        center: .center,
-                        startRadius: 0,
-                        endRadius: diameter / 2
-                    )
-                )
-                .frame(width: diameter, height: diameter)
-                .overlay {
-                    Image(systemName: icon)
-                        .font(.system(size: diameter * 0.2, weight: .medium))
-                        .foregroundStyle(color)
-                }
+            Image(systemName: icon)
+                .font(.system(size: diameter * 0.2, weight: .medium))
+                .foregroundStyle(color)
+                .frame(width: scale, height: scale)
+                .glassEffect(.regular, in: .circle)
         }
     }
 }

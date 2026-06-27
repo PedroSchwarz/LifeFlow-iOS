@@ -12,7 +12,10 @@ struct LifeGoalMindMapScreen: View {
 
     @State private var expanded: Set<MindMapCategory> = []
     @State private var committedScale: CGFloat = 1
+    @State private var detail: MindMapDetail?
     @GestureState private var gestureScale: CGFloat = 1
+
+    private let centerAnchorID = "mind-map-center"
 
     private let canvasSize: CGFloat = 1600
     private let rootDiameter: CGFloat = 160
@@ -64,37 +67,53 @@ struct LifeGoalMindMapScreen: View {
     }
     
     var body: some View {
-        ScrollView([.horizontal, .vertical]) {
-            GlassEffectContainer(spacing: 16) {
-                ZStack {
-                    Canvas { context, size in
-                        drawEdges(in: context, size: size)
+        ScrollViewReader { proxy in
+            ScrollView([.horizontal, .vertical]) {
+                GlassEffectContainer(spacing: 16) {
+                    ZStack {
+                        Canvas { context, size in
+                            drawEdges(in: context, size: size)
+                        }
+
+                        Color.clear
+                            .frame(width: 1, height: 1)
+                            .position(x: canvasSize / 2, y: canvasSize / 2)
+                            .id(centerAnchorID)
+
+                        rootNode
+                            .position(x: canvasSize / 2, y: canvasSize / 2)
+
+                        ForEach(branches) { branch in
+                            branchView(for: branch)
+                        }
                     }
-
-                    rootNode
-                        .position(x: canvasSize / 2, y: canvasSize / 2)
-
-                    ForEach(branches) { branch in
-                        branchView(for: branch)
+                    .frame(width: canvasSize, height: canvasSize)
+                    .onTapGesture(count: 2) {
+                        withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) {
+                            committedScale = 1
+                            proxy.scrollTo(centerAnchorID, anchor: .center)
+                        }
                     }
                 }
-                .frame(width: canvasSize, height: canvasSize)
+                .scaleEffect(effectiveScale, anchor: .center)
             }
-            .scaleEffect(effectiveScale, anchor: .center)
+            .defaultScrollAnchor(.center)
+            .scrollIndicators(.hidden)
+            .simultaneousGesture(
+                MagnifyGesture()
+                    .updating($gestureScale) { value, state, _ in
+                        state = value.magnification
+                    }
+                    .onEnded { value in
+                        let next = committedScale * value.magnification
+                        committedScale = min(max(next, minScale), maxScale)
+                    }
+            )
+            .sheet(item: $detail) { detail in
+                MindMapNodeSheet(detail: detail)
+            }
+            .navigationTitle("Mind Map")
         }
-        .defaultScrollAnchor(.center)
-        .scrollIndicators(.hidden)
-        .simultaneousGesture(
-            MagnifyGesture()
-                .updating($gestureScale) { value, state, _ in
-                    state = value.magnification
-                }
-                .onEnded { value in
-                    let next = committedScale * value.magnification
-                    committedScale = min(max(next, minScale), maxScale)
-                }
-        )
-        .navigationTitle("Mind Map")
     }
     
     // MARK: - Drawing
@@ -131,6 +150,10 @@ struct LifeGoalMindMapScreen: View {
             titleFont: .headline,
             isExpanded: false
         )
+        .contentShape(.circle)
+        .onTapGesture {
+            if let rootDetail { detail = rootDetail }
+        }
     }
     
     private var rootTitle: String {
@@ -162,6 +185,16 @@ struct LifeGoalMindMapScreen: View {
         case .career, .financial: return nil
         }
     }
+
+    private var rootDetail: MindMapDetail? {
+        switch rootCategory {
+        case .place: return goal.place.map { .place($0) }
+        case .career: return goal.career.map { .career($0) }
+        case .financial: return goal.financial.map { .financial($0) }
+        case .goods: return sortedGoods.first.map { .good($0) }
+        case .skills: return sortedSkills.first.map { .skill($0) }
+        }
+    }
     
     // MARK: - Branch Nodes
     
@@ -184,13 +217,16 @@ struct LifeGoalMindMapScreen: View {
             )
             .contentShape(.circle)
             .onTapGesture {
-                guard branch.isCluster else { return }
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
-                    if expanded.contains(branch.category) {
-                        expanded.remove(branch.category)
-                    } else {
-                        expanded.insert(branch.category)
+                if branch.isCluster {
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                        if expanded.contains(branch.category) {
+                            expanded.remove(branch.category)
+                        } else {
+                            expanded.insert(branch.category)
+                        }
                     }
+                } else if let branchDetail = branch.detail {
+                    detail = branchDetail
                 }
             }
             .sensoryFeedback(.impact(weight: .light), trigger: expanded.contains(branch.category))
@@ -226,6 +262,10 @@ struct LifeGoalMindMapScreen: View {
                             titleFont: .caption,
                             isExpanded: false
                         )
+                        .contentShape(.circle)
+                        .onTapGesture {
+                            detail = item.detail
+                        }
                         .transition(.scale.combined(with: .opacity))
                         .position(x: leafPos.x, y: leafPos.y)
                     }
@@ -295,6 +335,26 @@ enum MindMapCategory: Hashable {
     }
 }
 
+// MARK: - Detail Routing
+
+enum MindMapDetail: Identifiable {
+    case place(PlaceGoal)
+    case career(CareerGoal)
+    case financial(FinancialGoal)
+    case good(GoodGoal)
+    case skill(SkillGoal)
+
+    var id: String {
+        switch self {
+        case .place(let p): return "place-\(p.id.uuidString)"
+        case .career(let c): return "career-\(c.id.uuidString)"
+        case .financial(let f): return "financial-\(f.id.uuidString)"
+        case .good(let g): return "good-\(g.id.uuidString)"
+        case .skill(let s): return "skill-\(s.id.uuidString)"
+        }
+    }
+}
+
 // MARK: - Branch Model
 
 struct MindMapItem: Identifiable {
@@ -302,6 +362,7 @@ struct MindMapItem: Identifiable {
     let title: String
     let subtitle: String?
     let imageData: Data?
+    let detail: MindMapDetail
 }
 
 struct MindMapBranch: Identifiable {
@@ -310,7 +371,8 @@ struct MindMapBranch: Identifiable {
     let subtitle: String?
     let imageData: Data?
     let items: [MindMapItem]
-    
+    let detail: MindMapDetail?
+
     var id: MindMapCategory { category }
     var isCluster: Bool { !items.isEmpty }
 }
@@ -322,10 +384,11 @@ private extension MindMapBranch {
             title: place.name,
             subtitle: place.dueDate.formatted(.dateTime.month(.abbreviated).year()),
             imageData: place.image,
-            items: []
+            items: [],
+            detail: .place(place)
         )
     }
-    
+
     static func branch(for career: CareerGoal) -> MindMapBranch {
         let subtitleParts = [career.title, career.companyName].filter { !$0.isEmpty }
         return MindMapBranch(
@@ -333,20 +396,22 @@ private extension MindMapBranch {
             title: subtitleParts.first ?? String(localized: ".career", defaultValue: "Career"),
             subtitle: career.dueDate.formatted(.dateTime.month(.abbreviated).year()),
             imageData: nil,
-            items: []
+            items: [],
+            detail: .career(career)
         )
     }
-    
+
     static func branch(for financial: FinancialGoal) -> MindMapBranch {
         MindMapBranch(
             category: .financial,
             title: String(localized: ".financialMilestone", defaultValue: "Financial Milestone"),
             subtitle: financial.dueDate.formatted(.dateTime.month(.abbreviated).year()),
             imageData: nil,
-            items: []
+            items: [],
+            detail: .financial(financial)
         )
     }
-    
+
     static func branch(forGoods goods: [GoodGoal]) -> MindMapBranch {
         if goods.count == 1, let only = goods.first {
             return MindMapBranch(
@@ -354,7 +419,8 @@ private extension MindMapBranch {
                 title: only.name,
                 subtitle: only.dueDate.formatted(.dateTime.month(.abbreviated).year()),
                 imageData: only.image,
-                items: []
+                items: [],
+                detail: .good(only)
             )
         }
         return MindMapBranch(
@@ -367,12 +433,14 @@ private extension MindMapBranch {
                     id: good.id.uuidString,
                     title: good.name,
                     subtitle: good.dueDate.formatted(.dateTime.month(.abbreviated).year()),
-                    imageData: good.image
+                    imageData: good.image,
+                    detail: .good(good)
                 )
-            }
+            },
+            detail: nil
         )
     }
-    
+
     static func branch(forSkills skills: [SkillGoal]) -> MindMapBranch {
         if skills.count == 1, let only = skills.first {
             return MindMapBranch(
@@ -380,7 +448,8 @@ private extension MindMapBranch {
                 title: only.name,
                 subtitle: only.dueDate.formatted(.dateTime.month(.abbreviated).year()),
                 imageData: only.image,
-                items: []
+                items: [],
+                detail: .skill(only)
             )
         }
         return MindMapBranch(
@@ -393,10 +462,54 @@ private extension MindMapBranch {
                     id: skill.id.uuidString,
                     title: skill.name,
                     subtitle: skill.dueDate.formatted(.dateTime.month(.abbreviated).year()),
-                    imageData: skill.image
+                    imageData: skill.image,
+                    detail: .skill(skill)
                 )
-            }
+            },
+            detail: nil
         )
+    }
+}
+
+// MARK: - Detail Sheet
+
+private struct MindMapNodeSheet: View {
+    let detail: MindMapDetail
+
+    var body: some View {
+        switch detail {
+        case .place(let place):
+            PlaceMapSheet(place: place)
+        case .career(let career):
+            wrap(color: .career) {
+                CareerItem(career: career, isLocked: false)
+            }
+        case .financial(let financial):
+            wrap(color: .financial) {
+                FinancialItem(financial: financial, isLocked: false)
+            }
+        case .good(let good):
+            wrap(color: .goods) {
+                GoodItem(good: good, collapsed: false)
+            }
+        case .skill(let skill):
+            wrap(color: .skills) {
+                SkillItem(skill: skill, collapsed: false)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func wrap<Content: View>(color: Color, @ViewBuilder content: () -> Content) -> some View {
+        NavigationStack {
+            ScrollView {
+                content()
+                    .padding()
+            }
+            .scrollIndicators(.hidden)
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
     }
 }
 

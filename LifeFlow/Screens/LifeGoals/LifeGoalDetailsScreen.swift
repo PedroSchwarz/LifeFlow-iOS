@@ -11,7 +11,8 @@ struct LifeGoalDetailsScreen: View {
     @AppStorage("financialCurrency") private var currency: String = "USD"
     
     @State private var showPlaceMap: Bool = false
-    
+    @State private var showMindMap: Bool = false
+
     let goal: LifeGoal
     let onEdit: () -> Void
     
@@ -107,11 +108,22 @@ struct LifeGoalDetailsScreen: View {
                     Image(systemName: "pencil")
                 }
             }
+
+            ToolbarItem {
+                Button {
+                    showMindMap = true
+                } label: {
+                    Image(systemName: "point.3.connected.trianglepath.dotted")
+                }
+            }
         }
         .sheet(isPresented: $showPlaceMap) {
             if let place = goal.place {
                 PlaceMapSheet(place: place)
             }
+        }
+        .navigationDestination(isPresented: $showMindMap) {
+            LifeGoalMindMapScreen(goal: goal)
         }
     }
 }

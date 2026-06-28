@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct LifeGoalMindMapScreen: View {
     let goal: LifeGoal
@@ -112,7 +113,7 @@ struct LifeGoalMindMapScreen: View {
                 }
             }
             .sheet(item: $detail) { detail in
-                MindMapNodeSheet(detail: detail)
+                MindMapNodeSheet(parent: goal, current: detail)
             }
             .sheet(item: $shareItem) { item in
                 MindMapShareSheet(image: item.image)
@@ -534,42 +535,262 @@ private extension MindMapBranch {
 // MARK: - Detail Sheet
 
 private struct MindMapNodeSheet: View {
-    let detail: MindMapDetail
+    let parent: LifeGoal
+    @State private var current: MindMapDetail
+    @State private var showPlaceMap: Bool = false
+
+    init(parent: LifeGoal, current: MindMapDetail) {
+        self.parent = parent
+        _current = State(initialValue: current)
+    }
+
+    @Environment(\.modelContext) private var modelContext
+    @Bindable private var subscriptionService = SubscriptionsService.shared
+
+    @Query(filter: #Predicate<PlaceGoal> { $0.lifeGoal == nil }, sort: \PlaceGoal.dueDate)
+    private var placeCandidates: [PlaceGoal]
+
+    @Query(filter: #Predicate<CareerGoal> { $0.lifeGoal == nil }, sort: \CareerGoal.dueDate)
+    private var careerCandidates: [CareerGoal]
+
+    @Query(filter: #Predicate<FinancialGoal> { $0.lifeGoal == nil }, sort: \FinancialGoal.dueDate)
+    private var financialCandidates: [FinancialGoal]
+
+    @Query(filter: #Predicate<GoodGoal> { $0.lifeGoal == nil }, sort: \GoodGoal.dueDate)
+    private var goodCandidates: [GoodGoal]
+
+    @Query(filter: #Predicate<SkillGoal> { $0.lifeGoal == nil }, sort: \SkillGoal.dueDate)
+    private var skillCandidates: [SkillGoal]
+
+    private var isPremium: Bool { subscriptionService.isPremium }
 
     var body: some View {
-        switch detail {
-        case .place(let place):
-            PlaceMapSheet(place: place)
-        case .career(let career):
-            wrap(color: .career) {
-                CareerItem(career: career, isLocked: false)
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    currentItemView
+
+                    candidatesSection
+                }
+                .padding()
             }
-        case .financial(let financial):
-            wrap(color: .financial) {
-                FinancialItem(financial: financial, isLocked: false)
-            }
-        case .good(let good):
-            wrap(color: .goods) {
-                GoodItem(good: good, collapsed: false)
-            }
-        case .skill(let skill):
-            wrap(color: .skills) {
-                SkillItem(skill: skill, collapsed: false)
+            .scrollIndicators(.hidden)
+            .navigationTitle(currentTitle)
+            .navigationBarTitleDisplayMode(.inline)
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+        .sheet(isPresented: $showPlaceMap) {
+            if case .place(let place) = current {
+                PlaceMapSheet(place: place)
             }
         }
     }
 
+    // MARK: - Current Item
+
     @ViewBuilder
-    private func wrap<Content: View>(color: Color, @ViewBuilder content: () -> Content) -> some View {
-        NavigationStack {
-            ScrollView {
-                content()
-                    .padding()
+    private var currentItemView: some View {
+        switch current {
+        case .place(let place):
+            VStack(alignment: .leading, spacing: 12) {
+                PlaceItem(place: place, isLocked: false)
+
+                Button {
+                    showPlaceMap = true
+                } label: {
+                    Label("View on Map", systemImage: "map")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.glass)
+                .controlSize(.large)
             }
-            .scrollIndicators(.hidden)
+        case .career(let career):
+            CareerItem(career: career, isLocked: false)
+        case .financial(let financial):
+            FinancialItem(financial: financial, isLocked: false)
+        case .good(let good):
+            GoodItem(good: good, collapsed: false)
+        case .skill(let skill):
+            SkillItem(skill: skill, collapsed: false)
         }
-        .presentationDetents([.medium, .large])
-        .presentationDragIndicator(.visible)
+    }
+
+    private var currentTitle: String {
+        switch current {
+        case .place(let p): return p.name.isEmpty ? String(localized: ".place", defaultValue: "Place") : p.name
+        case .career(let c): return c.title.isEmpty ? String(localized: ".career", defaultValue: "Career") : c.title
+        case .financial: return String(localized: ".financialMilestone", defaultValue: "Financial Milestone")
+        case .good(let g): return g.name.isEmpty ? String(localized: ".goods", defaultValue: "Goods") : g.name
+        case .skill(let s): return s.name.isEmpty ? String(localized: ".lifegoal.skills", defaultValue: "Skills") : s.name
+        }
+    }
+
+    private var currentCategoryColor: Color {
+        switch current {
+        case .place: return .places
+        case .career: return .career
+        case .financial: return .financial
+        case .good: return .goods
+        case .skill: return .skills
+        }
+    }
+
+    // MARK: - Candidates
+
+    @ViewBuilder
+    private var candidatesSection: some View {
+        if hasCandidates {
+            VStack(alignment: .leading, spacing: 12) {
+                MicroDivider()
+
+                Text("Replace with another")
+                    .font(.headline)
+                    .foregroundStyle(currentCategoryColor)
+
+                candidatesList
+            }
+        }
+    }
+
+    private var hasCandidates: Bool {
+        switch current {
+        case .place: return !limited(placeCandidates).isEmpty
+        case .career: return !limited(careerCandidates).isEmpty
+        case .financial: return !limited(financialCandidates).isEmpty
+        case .good: return !limited(goodCandidates).isEmpty
+        case .skill: return !limited(skillCandidates).isEmpty
+        }
+    }
+
+    @ViewBuilder
+    private var candidatesList: some View {
+        switch current {
+        case .place:
+            ForEach(limited(placeCandidates)) { candidate in
+                replaceButton {
+                    swapPlace(to: candidate)
+                } label: {
+                    PlaceItem(place: candidate, isLocked: false)
+                }
+            }
+        case .career:
+            ForEach(limited(careerCandidates)) { candidate in
+                replaceButton {
+                    swapCareer(to: candidate)
+                } label: {
+                    CareerItem(career: candidate, isLocked: false)
+                }
+            }
+        case .financial:
+            ForEach(limited(financialCandidates)) { candidate in
+                replaceButton {
+                    swapFinancial(to: candidate)
+                } label: {
+                    FinancialItem(financial: candidate, isLocked: false)
+                }
+            }
+        case .good(let currentGood):
+            ForEach(limited(goodCandidates)) { candidate in
+                replaceButton {
+                    swapGood(currentGood, to: candidate)
+                } label: {
+                    GoodItem(good: candidate, collapsed: true)
+                }
+            }
+        case .skill(let currentSkill):
+            ForEach(limited(skillCandidates)) { candidate in
+                replaceButton {
+                    swapSkill(currentSkill, to: candidate)
+                } label: {
+                    SkillItem(skill: candidate, collapsed: true)
+                }
+            }
+        }
+    }
+
+    private func limited<T>(_ items: [T]) -> [T] {
+        isPremium ? items : Array(items.prefix(3))
+    }
+
+    @ViewBuilder
+    private func replaceButton<Label: View>(
+        action: @escaping () -> Void,
+        @ViewBuilder label: () -> Label
+    ) -> some View {
+        Button {
+            action()
+        } label: {
+            label()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .padding(.vertical, 4)
+    }
+
+    // MARK: - Swap Logic
+
+    private func swapPlace(to new: PlaceGoal) {
+        let old = parent.place
+        parent.place = new
+        new.lifeGoal = parent
+        old?.lifeGoal = nil
+        commit(.place(new))
+    }
+
+    private func swapCareer(to new: CareerGoal) {
+        let old = parent.career
+        parent.career = new
+        new.lifeGoal = parent
+        old?.lifeGoal = nil
+        commit(.career(new))
+    }
+
+    private func swapFinancial(to new: FinancialGoal) {
+        let old = parent.financial
+        parent.financial = new
+        new.lifeGoal = parent
+        old?.lifeGoal = nil
+        commit(.financial(new))
+    }
+
+    private func swapGood(_ old: GoodGoal, to new: GoodGoal) {
+        var goods = parent.goods ?? []
+        if let index = goods.firstIndex(where: { $0.id == old.id }) {
+            goods[index] = new
+        } else {
+            goods.append(new)
+        }
+        parent.goods = goods
+        new.lifeGoal = parent
+        old.lifeGoal = nil
+        commit(.good(new))
+    }
+
+    private func swapSkill(_ old: SkillGoal, to new: SkillGoal) {
+        var skills = parent.skills ?? []
+        if let index = skills.firstIndex(where: { $0.id == old.id }) {
+            skills[index] = new
+        } else {
+            skills.append(new)
+        }
+        parent.skills = skills
+        new.lifeGoal = parent
+        old.lifeGoal = nil
+        commit(.skill(new))
+    }
+
+    private func commit(_ newDetail: MindMapDetail) {
+        do {
+            try modelContext.save()
+            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+                current = newDetail
+            }
+        } catch {
+            print("Mind map swap save error: \(error)")
+        }
     }
 }
 

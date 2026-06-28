@@ -170,6 +170,7 @@ struct AISuggestionsScreen: View {
             .padding(.horizontal)
             .disabled(canGenerate == false)
             .sensoryFeedback(.impact(weight: .heavy), trigger: isGenerating)
+            .padding(.bottom)
         }
         .toolbar {
             ToolbarItem(placement: .keyboard) {

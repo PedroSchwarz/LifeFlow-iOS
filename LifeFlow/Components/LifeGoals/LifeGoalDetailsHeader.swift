@@ -131,7 +131,7 @@ struct LifeGoalDetailsHeader: View {
                 .padding()
                 .opacity(1 - (-minY / 200))
             }
-            .shadow(color: goalColor.opacity(0.3), radius: minY < 0 ? (-minY / 5) : 0, y: minY < 0 ? (-minY / 5) : 0)
+            .shadow(color: goalColor.opacity(0.15), radius: minY < 0 ? (-minY / 5) : 0, y: minY < 0 ? (-minY / 5) : 0)
             .blur(radius: min(-minY / 50, 3))
             .offset(y: offset)
             .scaleEffect(max(1 - (-minY / 5000), 0.7))

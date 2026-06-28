@@ -23,6 +23,7 @@ struct CareerGoalsScreen: View {
     @State private var companyName: String = ""
     @State private var companySize: CompanySize = .startup
     @State private var dueDate: Date = Date()
+    @State private var insightsTarget: CareerInsightsTarget? = nil
     
     private var sortedCareer: [CareerGoal] {
         if subscriptionService.isPremium { return career }
@@ -68,8 +69,19 @@ struct CareerGoalsScreen: View {
                     ForEach(sortedCareer) { path in
                         HStack(alignment: .center, spacing: 20) {
                             GoalTimeline(centered: false, color: .career)
-                            CareerItem(career: path, isLocked: false)
-                                .matchedTransitionSource(id: path.lifeGoal?.id ?? UUID(), in: animation)
+                            VStack(alignment: .leading) {
+                                CareerItem(career: path, isLocked: false)
+                                    .matchedTransitionSource(id: path.lifeGoal?.id ?? UUID(), in: animation)
+                                
+                                Button {
+                                    insightsTarget = CareerInsightsTarget(goal: path)
+                                } label: {
+                                    Label("Get Insight", systemImage: "sparkles")
+                                        .foregroundStyle(.primary)
+                                }
+                                .buttonStyle(.glass)
+                                .disabled(subscriptionService.isPremium == false)
+                            }
                         }
                         .swipeActions(edge: .leading) {
                             if let lifeGoal = path.lifeGoal {
@@ -216,9 +228,16 @@ struct CareerGoalsScreen: View {
                 resetForm()
             }
         }
+        .sheet(item: $insightsTarget) { wrapper in
+            let target = wrapper.goal
+            let priors = career
+                .filter { $0.id != target.id && $0.dueDate < target.dueDate }
+                .sorted { $0.dueDate < $1.dueDate }
+            CareerInsightsSheet(target: target, priorPaths: priors)
+        }
         .navigationTitle("Career Path Goals Timeline")
     }
-    
+
     private func insertPath() {
         withAnimation {
             modelContext.insert(

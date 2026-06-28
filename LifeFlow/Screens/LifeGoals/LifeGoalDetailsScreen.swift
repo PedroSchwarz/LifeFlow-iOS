@@ -6,12 +6,18 @@
 //
 
 import SwiftUI
+import SwiftData
 
 struct LifeGoalDetailsScreen: View {
     @AppStorage("financialCurrency") private var currency: String = "USD"
-    
+
+    @Bindable private var subscriptionService = SubscriptionsService.shared
+
+    @Query(sort: \CareerGoal.dueDate, order: .forward) private var allCareer: [CareerGoal]
+
     @State private var showPlaceMap: Bool = false
     @State private var showMindMap: Bool = false
+    @State private var insightsTarget: CareerInsightsTarget? = nil
 
     let goal: LifeGoal
     let onEdit: () -> Void
@@ -43,7 +49,18 @@ struct LifeGoalDetailsScreen: View {
                             color: .career,
                             title: String(localized: ".yourCareerChapter", defaultValue: "Your career chapter"),
                             content: {
-                                CareerItem(career: career, isLocked: false)
+                                VStack(alignment: .leading) {
+                                    CareerItem(career: career, isLocked: false)
+
+                                    Button {
+                                        insightsTarget = CareerInsightsTarget(goal: career)
+                                    } label: {
+                                        Label("Get Insight", systemImage: "sparkles")
+                                            .foregroundStyle(.primary)
+                                    }
+                                    .buttonStyle(.glass)
+                                    .disabled(subscriptionService.isPremium == false)
+                                }
                             }
                         )
                     }
@@ -124,6 +141,13 @@ struct LifeGoalDetailsScreen: View {
         }
         .navigationDestination(isPresented: $showMindMap) {
             LifeGoalMindMapScreen(goal: goal)
+        }
+        .sheet(item: $insightsTarget) { wrapper in
+            let target = wrapper.goal
+            let priors = allCareer
+                .filter { $0.id != target.id && $0.dueDate < target.dueDate }
+                .sorted { $0.dueDate < $1.dueDate }
+            CareerInsightsSheet(target: target, priorPaths: priors)
         }
     }
 }

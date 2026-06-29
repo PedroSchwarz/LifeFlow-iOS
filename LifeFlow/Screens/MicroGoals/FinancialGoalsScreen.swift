@@ -22,6 +22,7 @@ struct FinancialGoalsScreen: View {
     @State private var milestone: FinancialGoal? = nil
     @State private var notes: String = ""
     @State private var income: Decimal = 0
+    @State private var incomeFrequency: IncomeFrequency = .monthly
     @State private var savings: Decimal = 0
     @State private var investments: Decimal = 0
     @State private var dueDate: Date = Date()
@@ -102,17 +103,24 @@ struct FinancialGoalsScreen: View {
                                 VStack(alignment: .leading, spacing: 16) {
                                     Text("Income")
                                         .font(.title3)
-                                    
+
                                     TextField("Income", value: $income, format: .currency(code: currency))
                                         .keyboardType(.decimalPad)
                                         .font(.title3)
                                         .foregroundStyle(.secondary)
                                         .focused($focused)
                                         .id(currency)
+
+                                    Picker("Frequency", selection: $incomeFrequency) {
+                                        ForEach(IncomeFrequency.allCases, id: \.rawValue) {
+                                            Text($0.label).tag($0)
+                                        }
+                                    }
+                                    .pickerStyle(.segmented)
                                 }
-                                
+
                                 Spacer()
-                                
+
                                 if self.milestone != nil {
                                     Button {
                                         withAnimation {
@@ -226,6 +234,7 @@ struct FinancialGoalsScreen: View {
             if let milestone = value {
                 self.notes = milestone.notes
                 self.income = milestone.income
+                self.incomeFrequency = milestone.incomeFrequency
                 self.savings = milestone.savings
                 self.investments = milestone.investments
                 self.dueDate = milestone.dueDate
@@ -242,6 +251,7 @@ struct FinancialGoalsScreen: View {
                 FinancialGoal(
                     notes: notes,
                     income: income,
+                    incomeFrequency: incomeFrequency,
                     savings: savings,
                     investments: investments,
                     dueDate: dueDate
@@ -249,11 +259,12 @@ struct FinancialGoalsScreen: View {
             )
         }
     }
-    
+
     private func updateMilestone(_ milestone: FinancialGoal) {
         withAnimation {
             milestone.notes = notes
             milestone.income = income
+            milestone.incomeFrequency = incomeFrequency
             milestone.savings = savings
             milestone.investments = investments
             milestone.dueDate = dueDate
@@ -292,6 +303,7 @@ struct FinancialGoalsScreen: View {
         withAnimation {
             self.notes = ""
             self.income = 0
+            self.incomeFrequency = .monthly
             self.savings = 0
             self.investments = 0
             self.dueDate = Date()

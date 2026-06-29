@@ -76,7 +76,7 @@ struct CareerGoalsScreen: View {
                                 Button {
                                     insightsTarget = CareerInsightsTarget(goal: path)
                                 } label: {
-                                    Label("Get Insight", systemImage: "sparkles")
+                                    Label("Get Insights", systemImage: "sparkles")
                                         .foregroundStyle(.primary)
                                 }
                                 .buttonStyle(.glass)

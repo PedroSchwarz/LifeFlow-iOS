@@ -47,7 +47,7 @@ struct SettingsScreen: View {
                                 openURL(url)
                             }
                         } label: {
-                            Text("Try your new minimalist tasks app!")
+                            Text("Try our new minimalist tasks app!")
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .contentShape(.rect)
                         }

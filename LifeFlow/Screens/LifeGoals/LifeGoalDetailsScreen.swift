@@ -17,6 +17,7 @@ struct LifeGoalDetailsScreen: View {
 
     @State private var showPlaceMap: Bool = false
     @State private var showMindMap: Bool = false
+    @State private var showPlanInsights: Bool = false
     @State private var insightsTarget: CareerInsightsTarget? = nil
 
     let goal: LifeGoal
@@ -42,7 +43,7 @@ struct LifeGoalDetailsScreen: View {
                         startDate: goal.startDate,
                         endDate: goal.endDate
                     )
-                    
+
                     // MARK: - Career Path
                     if let career = goal.career {
                         LifeGoalDetailsSection(
@@ -55,7 +56,7 @@ struct LifeGoalDetailsScreen: View {
                                     Button {
                                         insightsTarget = CareerInsightsTarget(goal: career)
                                     } label: {
-                                        Label("Get Insight", systemImage: "sparkles")
+                                        Label("Get Insights", systemImage: "sparkles")
                                             .foregroundStyle(.primary)
                                     }
                                     .buttonStyle(.glass)
@@ -125,12 +126,22 @@ struct LifeGoalDetailsScreen: View {
                     Image(systemName: "pencil")
                 }
             }
+            
+            ToolbarItem {
+                Button {
+                    showPlanInsights = true
+                } label: {
+                    Label("Analyze Plan", systemImage: "sparkles")
+                        .labelStyle(.iconOnly)
+                }
+            }
 
             ToolbarItem {
                 Button {
                     showMindMap = true
                 } label: {
-                    Image(systemName: "point.3.connected.trianglepath.dotted")
+                    Label("Mind Map View", systemImage: "point.3.connected.trianglepath.dotted")
+                        .labelStyle(.iconOnly)
                 }
             }
         }
@@ -148,6 +159,9 @@ struct LifeGoalDetailsScreen: View {
                 .filter { $0.id != target.id && $0.dueDate < target.dueDate }
                 .sorted { $0.dueDate < $1.dueDate }
             CareerInsightsSheet(target: target, priorPaths: priors)
+        }
+        .sheet(isPresented: $showPlanInsights) {
+            LifeGoalInsightsSheet(goal: goal)
         }
     }
 }

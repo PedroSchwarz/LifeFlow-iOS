@@ -22,11 +22,19 @@ struct FinancialItem: View {
             }
             
             if isLocked == false {
-                CurrencyText(amount: financial.income, font: .largeTitle)
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    CurrencyText(amount: financial.income, font: .largeTitle)
+                    Text(financial.incomeFrequency.suffix)
+                        .font(.headline)
+                        .foregroundStyle(.secondary)
+                }
             } else {
-                HStack {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
                     CurrencyText(amount: financial.income, font: .title3)
-                    
+                    Text(financial.incomeFrequency.suffix)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+
                     Spacer(minLength: 16)
                 }
             }

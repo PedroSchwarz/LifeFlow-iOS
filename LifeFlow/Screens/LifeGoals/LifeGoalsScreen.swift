@@ -28,6 +28,15 @@ struct LifeGoalsScreen: View {
     
     @State private var searchQuery: String = ""
     
+    @State private var showMindMap: Bool = false
+    
+    private var upcomingGoal: LifeGoal? {
+        goals
+            .filter { $0.completed == false }
+            .sorted { $0.startDate < $1.startDate }
+            .first
+    }
+    
     private var sortedGoals: [LifeGoal] {
         let sorted = goals.sorted { $0.startDate < $1.startDate }
         if subscriptionService.isPremium {
@@ -197,8 +206,22 @@ struct LifeGoalsScreen: View {
                 }
             }
             .toolbar {
-                ToolbarItemGroup {
+                ToolbarItem {
                     PrivacyButton()
+                }
+                
+                ToolbarSpacer(.fixed)
+                
+                ToolbarItemGroup {
+                    
+                    if upcomingGoal != nil {
+                        Button {
+                            showMindMap = true
+                        } label: {
+                            Label("Mind Map View", systemImage: "point.3.connected.trianglepath.dotted")
+                                .labelStyle(.iconOnly)
+                        }
+                    }
                     
                     Button {
                         path.append(LifeGoalsRoutes.saveLifeGoal(nil))
@@ -225,6 +248,11 @@ struct LifeGoalsScreen: View {
                         onEdit: { path.append(LifeGoalsRoutes.saveLifeGoal(goal)) }
                     )
                     .navigationTransition(.zoom(sourceID: goal.id, in: animation))
+                }
+            }
+            .navigationDestination(isPresented: $showMindMap) {
+                if let upcomingGoal {
+                    LifeGoalsMindMapScreen(goals: goals, centerGoal: upcomingGoal)
                 }
             }
         }

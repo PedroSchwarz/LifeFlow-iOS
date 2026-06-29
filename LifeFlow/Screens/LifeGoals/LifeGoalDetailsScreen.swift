@@ -121,14 +121,6 @@ struct LifeGoalDetailsScreen: View {
             
             ToolbarItem {
                 Button {
-                    onEdit()
-                } label: {
-                    Image(systemName: "pencil")
-                }
-            }
-            
-            ToolbarItem {
-                Button {
                     showPlanInsights = true
                 } label: {
                     Label("Analyze Plan", systemImage: "sparkles")
@@ -142,6 +134,16 @@ struct LifeGoalDetailsScreen: View {
                 } label: {
                     Label("Mind Map View", systemImage: "point.3.connected.trianglepath.dotted")
                         .labelStyle(.iconOnly)
+                }
+            }
+            
+            ToolbarSpacer(.fixed)
+            
+            ToolbarItem {
+                Button {
+                    onEdit()
+                } label: {
+                    Image(systemName: "pencil")
                 }
             }
         }

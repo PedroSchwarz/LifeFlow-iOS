@@ -7,10 +7,13 @@
 
 import SwiftUI
 import StoreKit
+import SwiftData
 
 struct SettingsScreen: View {
     @Environment(\.openURL) var openURL
+    @Environment(\.modelContext) private var modelContext
     @AppStorage("financialCurrency") private var currency: String = "USD"
+    @AppStorage("dueDateReminders") private var dueDateReminders: Bool = true
     
     let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
     
@@ -39,6 +42,24 @@ struct SettingsScreen: View {
                     } header: {
                         Text("Customizations")
                             .font(.title)
+                    }
+                    
+                    Section {
+                        Toggle("Due Date Reminders", isOn: $dueDateReminders)
+                            .onChange(of: dueDateReminders) {
+                                Task {
+                                    await GoalRemindersService.shared.sync(
+                                        context: modelContext,
+                                        enabled: dueDateReminders,
+                                        requestPermission: true
+                                    )
+                                }
+                            }
+                    } header: {
+                        Text("Reminders")
+                            .font(.title)
+                    } footer: {
+                        Text("Get a heads-up 30 days before and on the target date of each micro goal.")
                     }
                     
                     Section {

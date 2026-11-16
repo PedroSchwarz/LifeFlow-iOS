@@ -22,17 +22,34 @@ struct LifeFlowApp: App {
             SkillGoal.self,
             LifeGoal.self
         ])
-        let modelConfiguration = ModelConfiguration(
+        var modelConfiguration = ModelConfiguration(
             schema: schema,
             isStoredInMemoryOnly: false,
             cloudKitDatabase: .automatic
         )
+        
+        #if DEBUG
+        // Screenshot mode: keep sample data in memory so it never reaches iCloud.
+        if DemoData.isEnabled {
+            modelConfiguration = ModelConfiguration(
+                schema: schema,
+                isStoredInMemoryOnly: true,
+                cloudKitDatabase: .none
+            )
+        }
+        #endif
 
         do {
             let container = try ModelContainer(for: schema, configurations: [modelConfiguration])
             
             // Enable automatic merging of external changes
             container.mainContext.autosaveEnabled = true
+            
+            #if DEBUG
+            if DemoData.isEnabled {
+                DemoData.seed(into: container.mainContext)
+            }
+            #endif
             
             return container
         } catch {

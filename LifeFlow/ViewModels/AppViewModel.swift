@@ -31,6 +31,14 @@ final class AppViewModel {
         
         try? await Task.sleep(for: .seconds(1))
         
+        #if DEBUG
+        if DemoData.isEnabled {
+            isAuthenticated = true
+            isLoading = false
+            return
+        }
+        #endif
+        
         do {
             isAuthenticated = try await localAuthService.authenticate()
         } catch {

@@ -20,6 +20,14 @@ enum DemoData {
         UserDefaults.standard.bool(forKey: "LFDemoMode")
     }
 
+    /// Screen to open on launch, passed as `-LFDemoRoute <name>`:
+    /// `mindmap`, `details`, `micro`, `places`, `career`, `financial`, `goods`, `skills`, `ai`, `settings`.
+    static var route: String? {
+        isEnabled ? UserDefaults.standard.string(forKey: "LFDemoRoute") : nil
+    }
+
+    static let microGoalRoutes: Set<String> = ["micro", "places", "career", "financial", "goods", "skills", "ai"]
+
     static func seed(into context: ModelContext) {
         let calendar = Calendar.current
         func date(years: Int, months: Int = 0) -> Date {

@@ -33,6 +33,10 @@ final class AppViewModel {
         
         #if DEBUG
         if DemoData.isEnabled {
+            if let route = DemoData.route {
+                if DemoData.microGoalRoutes.contains(route) { selectedTab = .microGoals }
+                if route == "settings" { selectedTab = .settings }
+            }
             isAuthenticated = true
             isLoading = false
             return

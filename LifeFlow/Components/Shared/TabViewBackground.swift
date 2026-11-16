@@ -56,6 +56,7 @@ struct TabViewBackground<Content: View>: View {
                 .ignoresSafeArea(edges: [.top])
             
             content
+                .readableScrollContent()
         }
     }
 }

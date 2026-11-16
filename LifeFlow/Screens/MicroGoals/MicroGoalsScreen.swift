@@ -129,40 +129,52 @@ struct MicroGoalsScreen: View {
                     }
                 }
                 .navigationDestination(for: MicroGoalsRoutes.self) { route in
-                    switch route {
-                    case .placesGoals:
-                        PlacesGoalsScreen(animation: animation) {
-                            path.append(MicroGoalsRoutes.lifeGoalDetails($0))
+                    Group {
+                        switch route {
+                        case .placesGoals:
+                            PlacesGoalsScreen(animation: animation) {
+                                path.append(MicroGoalsRoutes.lifeGoalDetails($0))
+                            }
+                        case .careerGoals:
+                            CareerGoalsScreen(animation: animation) {
+                                path.append(MicroGoalsRoutes.lifeGoalDetails($0))
+                            }
+                        case .financialGoals:
+                            FinancialGoalsScreen(animation: animation) {
+                                path.append(MicroGoalsRoutes.lifeGoalDetails($0))
+                            }
+                        case .goodsGoals:
+                            GoodsGoalsScreen {
+                                path.append(MicroGoalsRoutes.lifeGoalDetails($0))
+                            }
+                        case .skillsGoals:
+                            SkillsGoalsScreen {
+                                path.append(MicroGoalsRoutes.lifeGoalDetails($0))
+                            }
+                        case .saveLifeGoal(let goal):
+                            SaveLifeGoalScreen(goal: goal)
+                        case .lifeGoalDetails(let goal):
+                            LifeGoalDetailsScreen(
+                                goal: goal,
+                                onEdit: { path.append(MicroGoalsRoutes.saveLifeGoal(goal)) }
+                            )
+                            .navigationTransition(.zoom(sourceID: goal.id, in: animation))
+                        case .aiSuggestions:
+                            AISuggestionsScreen()
                         }
-                    case .careerGoals:
-                        CareerGoalsScreen(animation: animation) {
-                            path.append(MicroGoalsRoutes.lifeGoalDetails($0))
-                        }
-                    case .financialGoals:
-                        FinancialGoalsScreen(animation: animation) {
-                            path.append(MicroGoalsRoutes.lifeGoalDetails($0))
-                        }
-                    case .goodsGoals:
-                        GoodsGoalsScreen {
-                            path.append(MicroGoalsRoutes.lifeGoalDetails($0))
-                        }
-                    case .skillsGoals:
-                        SkillsGoalsScreen {
-                            path.append(MicroGoalsRoutes.lifeGoalDetails($0))
-                        }
-                    case .saveLifeGoal(let goal):
-                        SaveLifeGoalScreen(goal: goal)
-                    case .lifeGoalDetails(let goal):
-                        LifeGoalDetailsScreen(
-                            goal: goal,
-                            onEdit: { path.append(MicroGoalsRoutes.saveLifeGoal(goal)) }
-                        )
-                        .navigationTransition(.zoom(sourceID: goal.id, in: animation))
-                    case .aiSuggestions:
-                        AISuggestionsScreen()
                     }
+                    .readableScrollContent()
                 }
             }
+            #if DEBUG
+            .task {
+                let routes: [String: MicroGoalsRoutes] = [
+                    "places": .placesGoals, "career": .careerGoals, "financial": .financialGoals,
+                    "goods": .goodsGoals, "skills": .skillsGoals, "ai": .aiSuggestions
+                ]
+                if let route = DemoData.route, let destination = routes[route] { path.append(destination) }
+            }
+            #endif
             .navigationTitle("Micro Goals")
             .navigationSubtitle("Organize your micro goals and link them together over time.")
         }

@@ -231,19 +231,31 @@ struct LifeGoalsScreen: View {
                     .searchable(text: $searchQuery, prompt: "Search by key...")
                     .searchToolbarBehavior(.minimize)
             }
+            #if DEBUG
+            .task {
+                switch DemoData.route {
+                case "mindmap": showMindMap = true
+                case "details": if let first = sortedGoals.first { path.append(LifeGoalsRoutes.lifeGoalDetails(first)) }
+                default: break
+                }
+            }
+            #endif
             .navigationTitle("Life Goals")
             .navigationSubtitle("Plan. Visualize. Achieve.")
             .navigationDestination(for: LifeGoalsRoutes.self) { route in
-                switch route {
-                case .saveLifeGoal(let goal):
-                    SaveLifeGoalScreen(goal: goal)
-                case .lifeGoalDetails(let goal):
-                    LifeGoalDetailsScreen(
-                        goal: goal,
-                        onEdit: { path.append(LifeGoalsRoutes.saveLifeGoal(goal)) }
-                    )
-                    .navigationTransition(.zoom(sourceID: goal.id, in: animation))
+                Group {
+                    switch route {
+                    case .saveLifeGoal(let goal):
+                        SaveLifeGoalScreen(goal: goal)
+                    case .lifeGoalDetails(let goal):
+                        LifeGoalDetailsScreen(
+                            goal: goal,
+                            onEdit: { path.append(LifeGoalsRoutes.saveLifeGoal(goal)) }
+                        )
+                        .navigationTransition(.zoom(sourceID: goal.id, in: animation))
+                    }
                 }
+                .readableScrollContent()
             }
             .navigationDestination(isPresented: $showMindMap) {
                 if let upcomingGoal {

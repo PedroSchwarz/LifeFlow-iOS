@@ -17,7 +17,7 @@ struct GoalImagePreview: View {
                 .resizable()
                 .scaledToFill()
                 .frame(maxWidth: .infinity, maxHeight: maxHeight)
-                .cornerRadius(8)
+                .clipShape(.rect(cornerRadius: 8))
         }
     }
 }

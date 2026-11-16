@@ -23,6 +23,8 @@ struct MicroGoalItemHeader: View {
                     }
                     .frame(width: 18, height: 18)
                     .clipped()
+                    .accessibilityElement()
+                    .accessibilityLabel(String(localized: ".aiGenerated", defaultValue: "AI Generated"))
             }
             
             Text(dueDate, format: .dateTime.month(.abbreviated).year())
@@ -34,6 +36,7 @@ struct MicroGoalItemHeader: View {
             if subscriptionService.isPremium && isLinked {
                 Image(systemName: "staroflife")
                     .foregroundStyle(.app)
+                    .accessibilityLabel(String(localized: ".linkedToLifeGoal", defaultValue: "Linked to a Life Goal"))
             }
         }
     }

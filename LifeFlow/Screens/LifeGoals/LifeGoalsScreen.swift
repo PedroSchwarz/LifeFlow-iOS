@@ -30,15 +30,20 @@ struct LifeGoalsScreen: View {
     
     @State private var showMindMap: Bool = false
     
+    /// Goals sorted by their derived `startDate`. `startDate` is computed from the
+    /// children's due dates, so it can't be used as a `@Query` sort descriptor.
+    private var goalsByStartDate: [LifeGoal] {
+        goals.sorted { $0.startDate < $1.startDate }
+    }
+    
     private var upcomingGoal: LifeGoal? {
         goals
             .filter { $0.completed == false }
-            .sorted { $0.startDate < $1.startDate }
-            .first
+            .min { $0.startDate < $1.startDate }
     }
     
     private var sortedGoals: [LifeGoal] {
-        let sorted = goals.sorted { $0.startDate < $1.startDate }
+        let sorted = goalsByStartDate
         if subscriptionService.isPremium {
             return sorted
         } else {
@@ -47,57 +52,46 @@ struct LifeGoalsScreen: View {
     }
     
     private var remainingGoals: [LifeGoal] {
-        let sorted = goals.sorted { $0.startDate < $1.startDate }
-        if sorted.count > 3 {
-            return Array(sorted[3...sorted.count - 1])
-        } else {
-            return []
-        }
+        Array(goalsByStartDate.dropFirst(3))
     }
     
     private var showLockedGoals: Bool {
-        subscriptionService.isPremium == false && remainingGoals.isEmpty == false
+        subscriptionService.isPremium == false && goals.count > 3
     }
     
     private var filteredGoals: [LifeGoal] {
         if searchQuery.isEmpty { return sortedGoals }
         
-        let lowercasedQuery = searchQuery.lowercased()
-        
         return sortedGoals.filter { goal in
             // Check place name (if exists)
-            if let place = goal.place, place.name.lowercased().contains(lowercasedQuery) {
+            if let place = goal.place, place.name.localizedStandardContains(searchQuery) {
                 return true
             }
             
             // Check career fields (if exists)
             if let career = goal.career {
-                if career.title.lowercased().contains(lowercasedQuery) ||
-                    career.companyName.lowercased().contains(lowercasedQuery) {
+                if career.title.localizedStandardContains(searchQuery) ||
+                    career.companyName.localizedStandardContains(searchQuery) {
                     return true
                 }
             }
             
             // Check financial fields (if exists) - convert Decimal to string
             if let financial = goal.financial {
-                let incomeString = financial.income.description
-                let investmentsString = financial.investments.description
-                let savingsString = financial.savings.description
-                
-                if incomeString.lowercased().contains(lowercasedQuery) ||
-                    investmentsString.lowercased().contains(lowercasedQuery) ||
-                    savingsString.lowercased().contains(lowercasedQuery) {
+                if financial.income.description.localizedStandardContains(searchQuery) ||
+                    financial.investments.description.localizedStandardContains(searchQuery) ||
+                    financial.savings.description.localizedStandardContains(searchQuery) {
                     return true
                 }
             }
             
             // Check goods (if not empty)
-            if goal.notNullGoods.contains(where: { $0.name.lowercased().contains(lowercasedQuery) }) {
+            if goal.notNullGoods.contains(where: { $0.name.localizedStandardContains(searchQuery) }) {
                 return true
             }
             
             // Check skills (if not empty)
-            if goal.notNullSkills.contains(where: { $0.name.lowercased().contains(lowercasedQuery) }) {
+            if goal.notNullSkills.contains(where: { $0.name.localizedStandardContains(searchQuery) }) {
                 return true
             }
             
@@ -226,7 +220,8 @@ struct LifeGoalsScreen: View {
                     Button {
                         path.append(LifeGoalsRoutes.saveLifeGoal(nil))
                     } label: {
-                        Image(systemName: "plus")
+                        Label("Add Life Goal", systemImage: "plus")
+                            .labelStyle(.iconOnly)
                     }
                     .disabled(hasReachedLimit)
                 }
@@ -273,13 +268,16 @@ struct LifeGoalsScreen: View {
     // MARK: - Delete Goal
     
     private func deleteGoal(_ set: IndexSet) {
-        for offset in set {
-            do {
-                modelContext.delete(filteredGoals[offset])
-                try modelContext.save()
-            } catch {
-                print("Error while deleting life goal: \(error)")
-            }
+        // Resolve the goals up front so the offsets are applied to a stable snapshot
+        // rather than re-evaluating `filteredGoals` after each deletion.
+        let goalsToDelete = set.map { filteredGoals[$0] }
+        for goal in goalsToDelete {
+            modelContext.delete(goal)
+        }
+        do {
+            try modelContext.save()
+        } catch {
+            print("Error while deleting life goal: \(error)")
         }
     }
 }

@@ -39,8 +39,8 @@ final class LifeGoal: Identifiable {
             place?.dueDate,
             career?.dueDate,
             financial?.dueDate,
-            skills?.lazy.map(\.dueDate).max(),
-            goods?.lazy.map(\.dueDate).max()
+            skills?.lazy.map(\.dueDate).min(),
+            goods?.lazy.map(\.dueDate).min()
         ].compactMap { $0 }.min() ?? .now
     }
     

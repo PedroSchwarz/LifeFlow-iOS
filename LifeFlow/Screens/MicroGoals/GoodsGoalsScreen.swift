@@ -20,6 +20,7 @@ struct GoodsGoalsScreen: View {
     @Bindable private var subscriptionService = SubscriptionsService.shared
     
     @State private var good: GoodGoal? = nil
+    @State private var saveFeedbackTrigger = 0
     @State private var name: String = ""
     @State private var notes: String = ""
     @State private var price: Decimal = 0
@@ -95,13 +96,12 @@ struct GoodsGoalsScreen: View {
                                 Spacer()
                                 
                                 if self.good != nil {
-                                    Button {
+                                    Button(String(localized: ".cancelEditing", defaultValue: "Cancel Editing"), systemImage: "trash") {
                                         withAnimation {
                                             self.good = nil
                                         }
-                                    } label: {
-                                        Image(systemName: "trash")
                                     }
+                                    .labelStyle(.iconOnly)
                                     .buttonStyle(.borderless)
                                     .tint(.red)
                                 }
@@ -128,20 +128,12 @@ struct GoodsGoalsScreen: View {
                             
                             DatePicker("Target Date", selection: $dueDate, displayedComponents: .date)
                             
-                            Button {
-                                let generator = UIImpactFeedbackGenerator(style: .medium)
-                                generator.impactOccurred()
-                                
-                                if let good = self.good {
-                                    updateGood(good)
-                                } else {
-                                    insertGood()
-                                }
-                                saveGood()
-                            } label: {
-                                Image(systemName: "checkmark")
+                            Button(action: submitGood) {
+                                Label(String(localized: ".save", defaultValue: "Save"), systemImage: "checkmark")
+                                    .labelStyle(.iconOnly)
                                     .frame(maxWidth: .infinity)
                             }
+                            .sensoryFeedback(.impact(weight: .medium), trigger: saveFeedbackTrigger)
                             .buttonStyle(.glass)
                             .tint(.green)
                             .disabled(name.isEmpty)
@@ -185,6 +177,17 @@ struct GoodsGoalsScreen: View {
             }
         }
         .navigationTitle("Goods Goals Timeline")
+    }
+    
+    private func submitGood() {
+        saveFeedbackTrigger += 1
+        
+        if let good = self.good {
+            updateGood(good)
+        } else {
+            insertGood()
+        }
+        saveGood()
     }
     
     private func insertGood() {

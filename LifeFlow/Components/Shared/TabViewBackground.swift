@@ -8,10 +8,18 @@
 import SwiftUI
 
 struct TabViewBackground<Content: View>: View {
-    private let skyDelay = Double.random(in: 0...0.5)
-    private let sunsetDelay = Double.random(in: 0...0.5)
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     
-    @ViewBuilder let content: () -> Content
+    // Stored in @State so the delays are generated once, not on every parent re-render.
+    @State private var skyDelay = Double.random(in: 0...0.5)
+    @State private var sunsetDelay = Double.random(in: 0...0.5)
+    
+    @ViewBuilder let content: Content
+    
+    /// A single phase disables the continuous blob animation when Reduce Motion is on.
+    private var phases: [Bool] {
+        reduceMotion ? [false] : [false, true]
+    }
     
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -19,7 +27,7 @@ struct TabViewBackground<Content: View>: View {
                 .fill(.sky.opacity(0.5))
                 .frame(width: 400, height: 400)
                 .blur(radius: 50)
-                .phaseAnimator([false, true]) { content, phase in
+                .phaseAnimator(phases) { content, phase in
                     content
                         .scaleEffect(phase ? 1.08 : 1.0)
                         .offset(
@@ -35,7 +43,7 @@ struct TabViewBackground<Content: View>: View {
                 .fill(.sunset.opacity(0.5))
                 .frame(width: 250, height: 250)
                 .blur(radius: 50)
-                .phaseAnimator([false, true]) { content, phase in
+                .phaseAnimator(phases) { content, phase in
                     content
                         .scaleEffect(phase ? 1.12 : 0.98)
                         .offset(
@@ -47,7 +55,7 @@ struct TabViewBackground<Content: View>: View {
                 }
                 .ignoresSafeArea(edges: [.top])
             
-            content()
+            content
         }
     }
 }

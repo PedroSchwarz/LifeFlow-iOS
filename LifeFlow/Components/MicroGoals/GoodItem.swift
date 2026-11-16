@@ -21,13 +21,8 @@ struct GoodItem: View {
             
             HStack {
                 VStack(alignment: .leading, spacing: 8) {
-                    if collapsed == false {
-                        Text(good.name)
-                            .font(.largeTitle)
-                    } else {
-                        Text(good.name)
-                            .font(.title)
-                    }
+                    Text(good.name)
+                        .font(collapsed ? .title : .largeTitle)
                     
                     CurrencyText(amount: good.price, font: .headline)
                     

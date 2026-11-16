@@ -48,6 +48,17 @@ struct AICareerInsightsService {
         self.session.prewarm()
     }
 
+    /// Each request is independent, so it must not run on a session that already holds
+    /// a previous turn (the transcript would grow until it exceeds the context window)
+    /// or one that is still responding (which throws `concurrentRequests`).
+    /// Reuse the prewarmed session only while it is still fresh.
+    private func makeSession() -> LanguageModelSession {
+        if session.transcript.count <= 1 && !session.isResponding {
+            return session
+        }
+        return LanguageModelSession(instructions: instructions)
+    }
+
     func generate(
         for target: CareerGoal,
         priorPaths: [CareerGoal]
@@ -81,7 +92,7 @@ struct AICareerInsightsService {
         \(localeInstructions())
         """
 
-        let response = try await session.respond(
+        let response = try await makeSession().respond(
             to: prompt,
             generating: CareerInsights.self,
             includeSchemaInPrompt: false

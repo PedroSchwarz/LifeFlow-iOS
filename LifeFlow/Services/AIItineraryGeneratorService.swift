@@ -13,6 +13,7 @@ import Observation
 final class AIItineraryGeneratorService {
     let address: String
     
+    private let instructions: Instructions
     private var session: LanguageModelSession
     
     private(set) var itinerary: Itinerary.PartiallyGenerated?
@@ -33,6 +34,7 @@ final class AIItineraryGeneratorService {
         """
         }
         
+        self.instructions = instructions
         self.session = LanguageModelSession(instructions: instructions)
     }
 
@@ -93,6 +95,12 @@ final class AIItineraryGeneratorService {
                 }
                 localeInstructions()
             }
+            // Each itinerary is an independent request. Start from a fresh session if the
+            // current one already holds a previous itinerary, otherwise the transcript keeps
+            // growing across regenerations until it exceeds the context window.
+            if session.transcript.count > 1 {
+                session = LanguageModelSession(instructions: instructions)
+            }
             let stream = session.streamResponse(
                 to: prompt,
                 generating: Itinerary.self,
@@ -101,6 +109,8 @@ final class AIItineraryGeneratorService {
             for try await partialResponse in stream {
                 self.itinerary = partialResponse.content
             }
+        } catch is CancellationError {
+            // The sheet was dismissed or the task was cancelled; not a user-facing error.
         } catch {
             self.error = error
         }

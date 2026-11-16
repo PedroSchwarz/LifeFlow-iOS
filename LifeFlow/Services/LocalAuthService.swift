@@ -34,7 +34,6 @@ struct LocalAuthService {
             throw evalError ?? LAError(.biometryNotAvailable)
         }
         
-        // Bridge the callback-based API to async/await.
         let success = try await evaluatePolicy(context: context, policy: policy, reason: authenticationReason)
         return success
     }
@@ -54,16 +53,8 @@ struct LocalAuthService {
 
 // MARK: - Private helpers
 private extension LocalAuthService {
-    /// Wraps `LAContext.evaluatePolicy` in an async function.
+    /// Evaluates the policy using the native async `LAContext.evaluatePolicy` API.
     func evaluatePolicy(context: LAContext, policy: LAPolicy, reason: String) async throws -> Bool {
-        try await withCheckedThrowingContinuation { continuation in
-            context.evaluatePolicy(policy, localizedReason: reason) { success, error in
-                if let error = error {
-                    continuation.resume(throwing: error)
-                } else {
-                    continuation.resume(returning: success)
-                }
-            }
-        }
+        try await context.evaluatePolicy(policy, localizedReason: reason)
     }
 }

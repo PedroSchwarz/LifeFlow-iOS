@@ -60,27 +60,14 @@ struct LifeGoalDetailsHeader: View {
                 Color.skills
             }
             
-            Group {
-                if let place = goal.place, let data = place.image, let imagePreview = UIImage(data: data) {
-                    Image(uiImage: imagePreview)
-                        .resizable()
-                        .scaledToFill()
-                        .frame(maxWidth: size.width, minHeight: height)
-                } else {
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(
-                            LinearGradient(
-                                colors: [
-                                    goalColor,
-                                    Color.app
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                        .frame(maxWidth: size.width, minHeight: height)
-                }
-            }
+            // Extracted into its own view so the image is not re-decoded on every
+            // scroll-driven GeometryReader update; it only re-renders when its inputs change.
+            HeaderBackground(
+                imageData: goal.place?.image,
+                goalColor: goalColor,
+                width: size.width,
+                height: height
+            )
             .overlay {
                 Rectangle()
                     .fill(
@@ -115,11 +102,12 @@ struct LifeGoalDetailsHeader: View {
                             Spacer()
                             
                             if goal.place != nil {
-                                Button {
-                                    onMapPressed()
-                                } label: {
-                                    Image(systemName: "map")
-                                }
+                                Button(
+                                    String(localized: ".viewOnMap", defaultValue: "View on Map"),
+                                    systemImage: "map",
+                                    action: onMapPressed
+                                )
+                                .labelStyle(.iconOnly)
                                 .buttonBorderShape(.circle)
                                 .buttonStyle(.glass)
                                 .controlSize(.large)
@@ -137,5 +125,34 @@ struct LifeGoalDetailsHeader: View {
             .scaleEffect(max(1 - (-minY / 5000), 0.7))
         }
         .frame(height: height)
+    }
+}
+
+private struct HeaderBackground: View {
+    let imageData: Data?
+    let goalColor: Color
+    let width: CGFloat
+    let height: CGFloat
+    
+    var body: some View {
+        if let imageData, let imagePreview = UIImage(data: imageData) {
+            Image(uiImage: imagePreview)
+                .resizable()
+                .scaledToFill()
+                .frame(maxWidth: width, minHeight: height)
+        } else {
+            RoundedRectangle(cornerRadius: 8)
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            goalColor,
+                            Color.app
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
+                .frame(maxWidth: width, minHeight: height)
+        }
     }
 }

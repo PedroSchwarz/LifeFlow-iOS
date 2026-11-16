@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct LifeGoalItem: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    
     @Bindable private var subscriptionService = SubscriptionsService.shared
     
     let goal: LifeGoal
@@ -16,9 +18,9 @@ struct LifeGoalItem: View {
     let onToggleComplete: () -> Void
     let isLocked: Bool
     
-    // Generate random delay once per item
-    private let animationDelay = Double.random(in: 0.1...1.1)
-    private let animationDuration = Double.random(in: 10...20)
+    // Generate random delay once per item (@State keeps it stable across parent re-renders)
+    @State private var animationDelay = Double.random(in: 0.1...1.1)
+    @State private var animationDuration = Double.random(in: 10...20)
     
     var body: some View {
         Button {
@@ -34,11 +36,11 @@ struct LifeGoalItem: View {
                         
                         Circle()
                             .fill(goal.completed ? .green : .clear)
-                            .overlay(
+                            .overlay {
                                 Circle()
                                     .stroke(.app, lineWidth: 2)
                                     .opacity(goal.completed ? 0 : 1)
-                            )
+                            }
                             .frame(width: 10, height: 10)
                             .animation(.spring(response: 0.5, dampingFraction: 0.7), value: goal.completed)
                         
@@ -108,7 +110,7 @@ struct LifeGoalItem: View {
                                 .fill(goalColor.opacity(0.5))
                                 .frame(width: 250, height: 250)
                                 .blur(radius: 10)
-                                .phaseAnimator([false, true]) { content, phase in
+                                .phaseAnimator(reduceMotion ? [false] : [false, true]) { content, phase in
                                     content
                                         .scaleEffect(phase ? 1.15 : 0.95)
                                         .offset(
@@ -151,8 +153,14 @@ struct LifeGoalItem: View {
                 Button {
                     onToggleComplete()
                 } label: {
-                    Image(systemName: goal.completed ? "arrow.uturn.backward" : "checkmark")
-                        .contentTransition(.symbolEffect(.replace))
+                    Label(
+                        goal.completed
+                            ? String(localized: ".markAsIncomplete", defaultValue: "Mark as Incomplete")
+                            : String(localized: ".markAsComplete", defaultValue: "Mark as Complete"),
+                        systemImage: goal.completed ? "arrow.uturn.backward" : "checkmark"
+                    )
+                    .labelStyle(.iconOnly)
+                    .contentTransition(.symbolEffect(.replace))
                 }
                 .tint(subscriptionService.isPremium == false ? .gray : (goal.completed ? .orange : .green))
                 .disabled(subscriptionService.isPremium == false)
@@ -160,7 +168,8 @@ struct LifeGoalItem: View {
                 Button {
                     onEdit()
                 } label: {
-                    Image(systemName: "pencil")
+                    Label(String(localized: ".edit", defaultValue: "Edit"), systemImage: "pencil")
+                        .labelStyle(.iconOnly)
                 }
                 .tint(.blue)
             }
@@ -230,8 +239,8 @@ struct LifeGoalItem: View {
         (!hasPlace && !hasCareer && hasFinancial) ||
         (hasPlace && !hasCareer && !hasFinancial)
         
-        if hasPlace && hasCareer && hasFinancial {
-            CurrencyText(amount: goal.financial!.income, font: .title3)
+        if hasPlace && hasCareer, let financial = goal.financial {
+            CurrencyText(amount: financial.income, font: .title3)
             
             if (goal.goods ?? []).isEmpty == false || (goal.skills ?? []).isEmpty == false {
                 Spacer(minLength: 32)

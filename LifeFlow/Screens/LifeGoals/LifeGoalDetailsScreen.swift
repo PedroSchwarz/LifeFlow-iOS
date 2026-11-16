@@ -140,10 +140,9 @@ struct LifeGoalDetailsScreen: View {
             ToolbarSpacer(.fixed)
             
             ToolbarItem {
-                Button {
-                    onEdit()
-                } label: {
-                    Image(systemName: "pencil")
+                Button(action: onEdit) {
+                    Label("Edit", systemImage: "pencil")
+                        .labelStyle(.iconOnly)
                 }
             }
         }

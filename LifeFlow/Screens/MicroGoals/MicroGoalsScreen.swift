@@ -171,4 +171,5 @@ struct MicroGoalsScreen: View {
 
 #Preview {
     MicroGoalsScreen()
+        .environment(AppViewModel(localAuthService: .init()))
 }

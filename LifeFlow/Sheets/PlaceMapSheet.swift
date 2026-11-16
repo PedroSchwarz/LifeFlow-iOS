@@ -63,16 +63,16 @@ struct PlaceMapSheet: View {
                                 
                                 guard !Task.isCancelled else { return }
                                 
-                                await MainActor.run {
-                                    withAnimation(.spring) {
-                                        isMovingCamera = false
-                                    }
+                                withAnimation(.spring) {
+                                    isMovingCamera = false
                                 }
                                 
                                 await fetchLookAroundScene(for: context.camera.centerCoordinate)
                             }
                         }
                         .onMapCameraChange(frequency: .continuous) { _ in
+                            // Fires every frame while the camera moves; only animate the transition.
+                            guard !isMovingCamera else { return }
                             withAnimation(.spring) {
                                 isMovingCamera = true
                             }
@@ -87,7 +87,7 @@ struct PlaceMapSheet: View {
                                 if showLookAroundView {
                                     LookAroundPreview(scene: $lookAroundScene)
                                         .frame(width: 230, height: 140)
-                                        .cornerRadius(10)
+                                        .clipShape(.rect(cornerRadius: 10))
                                         .transition(.scale(scale: 0.9).combined(with: .opacity))
                                         .animation(.spring, value: showLookAroundView)
                                 }
@@ -117,15 +117,18 @@ struct PlaceMapSheet: View {
             }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
-            .onChange(of: searchQuery, { oldValue, newValue in
-                Task {
-                    await searchAddress(oldValue, newValue)
-                }
-            })
+            .onChange(of: searchQuery) { oldValue, newValue in
+                searchAddress(oldValue, newValue)
+            }
             .task {
                 guard !hasLoaded else { return }
                 hasLoaded = true
                 await loadAddress()
+            }
+            .onDisappear {
+                // Debounce tasks are unstructured; stop them when the sheet goes away.
+                searchDebounceTask?.cancel()
+                lookAroundDebounceTask?.cancel()
             }
             .sheet(isPresented: $showMoreOptionsSheet) {
                 PlaceItinerarySheet(
@@ -146,7 +149,7 @@ struct PlaceMapSheet: View {
     // MARK: - Load Address
     
     private func loadAddress() async {
-        await MainActor.run { isFetching = true }
+        isFetching = true
         
         defer { isFetching = false }
         
@@ -165,7 +168,7 @@ struct PlaceMapSheet: View {
     
     // MARK: - Search Address
     
-    private func searchAddress(_ oldValue: String, _ newValue: String) async {
+    private func searchAddress(_ oldValue: String, _ newValue: String) {
         searchDebounceTask?.cancel()
         
         let trimmedNew = newValue.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -179,15 +182,9 @@ struct PlaceMapSheet: View {
             
             guard !Task.isCancelled else { return }
             
-            await MainActor.run { isFetching = true }
-            
-            defer {
-                Task { @MainActor in
-                    isFetching = false
-                }
-            }
-            
+            isFetching = true
             await requestCoordinates(for: trimmedNew)
+            isFetching = false
         }
     }
     
@@ -198,18 +195,16 @@ struct PlaceMapSheet: View {
             do {
                 let mapItems = try await request.mapItems
                 if let item = mapItems.first {
-                    await MainActor.run {
-                        mapItem = item
-                        cameraPosition = .region(
-                            .init(
-                                center: item.location.coordinate,
-                                latitudinalMeters: 1300,
-                                longitudinalMeters: 1300
-                            )
+                    mapItem = item
+                    cameraPosition = .region(
+                        .init(
+                            center: item.location.coordinate,
+                            latitudinalMeters: 1300,
+                            longitudinalMeters: 1300
                         )
-                        if let address = item.address {
-                            title = address.fullAddress
-                        }
+                    )
+                    if let address = item.address {
+                        title = address.fullAddress
                     }
                     await fetchLookAroundScene(for: item.location.coordinate)
                 }
@@ -225,13 +220,9 @@ struct PlaceMapSheet: View {
         let request = MKLookAroundSceneRequest(coordinate: coordinate)
         do {
             let scene = try await request.scene
-            await MainActor.run {
-                withAnimation { self.lookAroundScene = scene }
-            }
+            withAnimation { lookAroundScene = scene }
         } catch {
-            await MainActor.run {
-                withAnimation { self.lookAroundScene = nil }
-            }
+            withAnimation { lookAroundScene = nil }
         }
     }
     

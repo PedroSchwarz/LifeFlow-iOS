@@ -44,7 +44,7 @@ struct LifeGoalMindMapScreen: View {
         if goal.place != nil { return .place }
         if goal.career != nil { return .career }
         if goal.financial != nil { return .financial }
-        if !sortedGoods.isEmpty { return .goods }
+        if !goal.notNullGoods.isEmpty { return .goods }
         return .skills
     }
     
@@ -103,12 +103,9 @@ struct LifeGoalMindMapScreen: View {
             }
             .toolbar {
                 ToolbarItem {
-                    Button {
-                        if let image = renderSnapshot() {
-                            shareItem = MindMapShareItem(image: image)
-                        }
-                    } label: {
-                        Image(systemName: "square.and.arrow.up")
+                    Button(action: shareSnapshot) {
+                        Label("Share", systemImage: "square.and.arrow.up")
+                            .labelStyle(.iconOnly)
                     }
                 }
             }
@@ -146,6 +143,12 @@ struct LifeGoalMindMapScreen: View {
             }
         }
         .frame(width: canvasSize, height: canvasSize)
+    }
+
+    private func shareSnapshot() {
+        if let image = renderSnapshot() {
+            shareItem = MindMapShareItem(image: image)
+        }
     }
 
     @MainActor
@@ -200,21 +203,25 @@ struct LifeGoalMindMapScreen: View {
     
     @ViewBuilder
     private var rootNode: some View {
-        MindMapNodeView(
-            diameter: rootDiameter,
-            color: rootCategory.color,
-            icon: rootCategory.icon,
-            title: rootTitle,
-            subtitle: rootSubtitle,
-            image: rootImage,
-            badge: nil,
-            titleFont: .headline,
-            isExpanded: false
-        )
-        .contentShape(.circle)
-        .onTapGesture {
-            if let rootDetail { detail = rootDetail }
+        Button(action: openRootDetail) {
+            MindMapNodeView(
+                diameter: rootDiameter,
+                color: rootCategory.color,
+                icon: rootCategory.icon,
+                title: rootTitle,
+                subtitle: rootSubtitle,
+                image: rootImage,
+                badge: nil,
+                titleFont: .headline,
+                isExpanded: false
+            )
+            .contentShape(.circle)
         }
+        .buttonStyle(.plain)
+    }
+
+    private func openRootDetail() {
+        if let rootDetail { detail = rootDetail }
     }
     
     private var rootTitle: String {
@@ -265,31 +272,23 @@ struct LifeGoalMindMapScreen: View {
         let branchPos = position(angle: branch.category.angle, distance: branchDistance, around: center)
         
         Group {
-            MindMapNodeView(
-                diameter: branchDiameter,
-                color: branch.category.color,
-                icon: branch.category.icon,
-                title: branch.title,
-                subtitle: branch.subtitle,
-                image: branch.imageData,
-                badge: branch.isCluster ? "\(branch.items.count)" : nil,
-                titleFont: .subheadline,
-                isExpanded: expanded.contains(branch.category)
-            )
-            .contentShape(.circle)
-            .onTapGesture {
-                if branch.isCluster {
-                    withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
-                        if expanded.contains(branch.category) {
-                            expanded.remove(branch.category)
-                        } else {
-                            expanded.insert(branch.category)
-                        }
-                    }
-                } else if let branchDetail = branch.detail {
-                    detail = branchDetail
-                }
+            Button {
+                handleBranchTap(branch)
+            } label: {
+                MindMapNodeView(
+                    diameter: branchDiameter,
+                    color: branch.category.color,
+                    icon: branch.category.icon,
+                    title: branch.title,
+                    subtitle: branch.subtitle,
+                    image: branch.imageData,
+                    badge: branch.isCluster ? "\(branch.items.count)" : nil,
+                    titleFont: .subheadline,
+                    isExpanded: expanded.contains(branch.category)
+                )
+                .contentShape(.circle)
             }
+            .buttonStyle(.plain)
             .sensoryFeedback(.impact(weight: .light), trigger: expanded.contains(branch.category))
             .position(x: branchPos.x, y: branchPos.y)
             
@@ -297,7 +296,7 @@ struct LifeGoalMindMapScreen: View {
                 let angles = leafAngles(parent: branch.category.angle, count: branch.items.count)
                 let isExpanded = expanded.contains(branch.category)
 
-                ForEach(Array(angles.enumerated()), id: \.offset) { index, angle in
+                ForEach(angles.enumerated(), id: \.offset) { _, angle in
                     let leafPos = position(angle: angle, distance: leafDistance, around: branchPos)
                     MindMapConnector(from: branchPos, to: leafPos)
                         .trim(from: 0, to: isExpanded ? 1 : 0)
@@ -310,23 +309,25 @@ struct LifeGoalMindMapScreen: View {
                 }
 
                 if isExpanded {
-                    ForEach(Array(branch.items.enumerated()), id: \.element.id) { index, item in
+                    ForEach(branch.items.enumerated(), id: \.element.id) { index, item in
                         let leafPos = position(angle: angles[index], distance: leafDistance, around: branchPos)
-                        MindMapNodeView(
-                            diameter: leafDiameter,
-                            color: branch.category.color,
-                            icon: branch.category.icon,
-                            title: item.title,
-                            subtitle: item.subtitle,
-                            image: item.imageData,
-                            badge: nil,
-                            titleFont: .caption,
-                            isExpanded: false
-                        )
-                        .contentShape(.circle)
-                        .onTapGesture {
+                        Button {
                             detail = item.detail
+                        } label: {
+                            MindMapNodeView(
+                                diameter: leafDiameter,
+                                color: branch.category.color,
+                                icon: branch.category.icon,
+                                title: item.title,
+                                subtitle: item.subtitle,
+                                image: item.imageData,
+                                badge: nil,
+                                titleFont: .caption,
+                                isExpanded: false
+                            )
+                            .contentShape(.circle)
                         }
+                        .buttonStyle(.plain)
                         .transition(.scale.combined(with: .opacity))
                         .position(x: leafPos.x, y: leafPos.y)
                     }
@@ -335,6 +336,20 @@ struct LifeGoalMindMapScreen: View {
         }
     }
     
+    private func handleBranchTap(_ branch: MindMapBranch) {
+        if branch.isCluster {
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                if expanded.contains(branch.category) {
+                    expanded.remove(branch.category)
+                } else {
+                    expanded.insert(branch.category)
+                }
+            }
+        } else if let branchDetail = branch.detail {
+            detail = branchDetail
+        }
+    }
+
     // MARK: - Geometry Helpers
     
     private func position(angle: Angle, distance: CGFloat, around center: CGPoint) -> CGPoint {
@@ -580,6 +595,7 @@ private struct MindMapNodeSheet: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
+        .sensoryFeedback(.impact(weight: .medium), trigger: current.id)
         .sheet(isPresented: $showPlaceMap) {
             if case .place(let place) = current {
                 PlaceMapSheet(place: place)
@@ -718,9 +734,7 @@ private struct MindMapNodeSheet: View {
         action: @escaping () -> Void,
         @ViewBuilder label: () -> Label
     ) -> some View {
-        Button {
-            action()
-        } label: {
+        Button(action: action) {
             label()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(.rect)
@@ -784,7 +798,6 @@ private struct MindMapNodeSheet: View {
     private func commit(_ newDetail: MindMapDetail) {
         do {
             try modelContext.save()
-            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
             withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
                 current = newDetail
             }
@@ -872,6 +885,7 @@ struct MindMapNodeView: View {
             }
             .frame(width: diameter * 1.6)
         }
+        .accessibilityElement(children: .combine)
     }
     
     @ViewBuilder
@@ -881,6 +895,7 @@ struct MindMapNodeView: View {
         if let image, let uiImage = UIImage(data: image) {
             Image(uiImage: uiImage)
                 .resizable()
+                .accessibilityHidden(true)
                 .scaledToFill()
                 .frame(width: scale, height: scale)
                 .clipShape(Circle())
@@ -894,6 +909,7 @@ struct MindMapNodeView: View {
                 .foregroundStyle(color)
                 .frame(width: scale, height: scale)
                 .glassEffect(.regular, in: .circle)
+                .accessibilityHidden(true)
         }
     }
 }

@@ -20,6 +20,7 @@ struct FinancialGoalsScreen: View {
     @Bindable private var subscriptionService = SubscriptionsService.shared
     
     @State private var milestone: FinancialGoal? = nil
+    @State private var saveFeedbackTrigger = 0
     @State private var notes: String = ""
     @State private var income: Decimal = 0
     @State private var incomeFrequency: IncomeFrequency = .monthly
@@ -33,11 +34,7 @@ struct FinancialGoalsScreen: View {
     }
     
     private var remainingGoals: [FinancialGoal] {
-        if financial.count > 3 {
-            return Array(financial[3...financial.count - 1])
-        } else {
-            return []
-        }
+        Array(financial.dropFirst(3))
     }
     
     private var showLockedGoals: Bool {
@@ -72,7 +69,7 @@ struct FinancialGoalsScreen: View {
                         HStack(alignment: .center, spacing: 20) {
                             GoalTimeline(centered: false, color: .financial)
                             FinancialItem(financial: milestone, isLocked: false)
-                                .matchedTransitionSource(id: milestone.lifeGoal?.id ?? UUID(), in: animation)
+                                .matchedTransitionSource(id: milestone.lifeGoal?.id ?? milestone.id, in: animation)
                         }
                         .swipeActions(edge: .leading) {
                             if let lifeGoal = milestone.lifeGoal {
@@ -122,13 +119,12 @@ struct FinancialGoalsScreen: View {
                                 Spacer()
 
                                 if self.milestone != nil {
-                                    Button {
+                                    Button(String(localized: ".cancelEditing", defaultValue: "Cancel Editing"), systemImage: "trash") {
                                         withAnimation {
                                             self.milestone = nil
                                         }
-                                    } label: {
-                                        Image(systemName: "trash")
                                     }
+                                    .labelStyle(.iconOnly)
                                     .buttonStyle(.borderless)
                                     .tint(.red)
                                 }
@@ -163,21 +159,12 @@ struct FinancialGoalsScreen: View {
                             
                             DatePicker("Target Date", selection: $dueDate, displayedComponents: .date)
                             
-                            Button {
-                                let generator = UIImpactFeedbackGenerator(style: .medium)
-                                generator.impactOccurred()
-                                
-                                if let milestone = self.milestone {
-                                    updateMilestone(milestone)
-                                } else {
-                                    insertMilestone()
-                                }
-                                
-                                saveMilestone()
-                            } label: {
-                                Image(systemName: "checkmark")
+                            Button(action: submitMilestone) {
+                                Label(String(localized: ".save", defaultValue: "Save"), systemImage: "checkmark")
+                                    .labelStyle(.iconOnly)
                                     .frame(maxWidth: .infinity)
                             }
+                            .sensoryFeedback(.impact(weight: .medium), trigger: saveFeedbackTrigger)
                             .buttonStyle(.glass)
                             .tint(.green)
                             .disabled(income <= 0)
@@ -243,6 +230,18 @@ struct FinancialGoalsScreen: View {
             }
         }
         .navigationTitle("Financial Milestones Goals Timeline")
+    }
+    
+    private func submitMilestone() {
+        saveFeedbackTrigger += 1
+        
+        if let milestone = self.milestone {
+            updateMilestone(milestone)
+        } else {
+            insertMilestone()
+        }
+
+        saveMilestone()
     }
     
     private func insertMilestone() {

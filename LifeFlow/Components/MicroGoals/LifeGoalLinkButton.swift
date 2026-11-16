@@ -13,11 +13,12 @@ struct LifeGoalLinkButton: View {
     let onPressed: () -> Void
     
     var body: some View {
-        Button {
-            onPressed()
-        } label: {
-            Image(systemName: "staroflife")
-        }
+        Button(
+            String(localized: ".openLifeGoal", defaultValue: "Open Life Goal"),
+            systemImage: "staroflife",
+            action: onPressed
+        )
+        .labelStyle(.iconOnly)
         .tint(subscriptionService.isPremium ? .app : .gray)
         .disabled(subscriptionService.isPremium == false)
     }

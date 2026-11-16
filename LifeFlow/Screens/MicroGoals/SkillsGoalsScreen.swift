@@ -18,6 +18,7 @@ struct SkillsGoalsScreen: View {
     @Bindable private var subscriptionService = SubscriptionsService.shared
     
     @State private var skill: SkillGoal? = nil
+    @State private var saveFeedbackTrigger = 0
     @State private var name: String = ""
     @State private var notes: String = ""
     @State private var expectedOutcome: String = ""
@@ -93,13 +94,12 @@ struct SkillsGoalsScreen: View {
                                 Spacer()
                                 
                                 if self.skill != nil {
-                                    Button {
+                                    Button(String(localized: ".cancelEditing", defaultValue: "Cancel Editing"), systemImage: "trash") {
                                         withAnimation {
                                             self.skill = nil
                                         }
-                                    } label: {
-                                        Image(systemName: "trash")
                                     }
+                                    .labelStyle(.iconOnly)
                                     .buttonStyle(.borderless)
                                     .tint(.red)
                                 }
@@ -127,20 +127,12 @@ struct SkillsGoalsScreen: View {
                             
                             DatePicker("Target Date", selection: $dueDate, displayedComponents: .date)
                             
-                            Button {
-                                let generator = UIImpactFeedbackGenerator(style: .medium)
-                                generator.impactOccurred()
-                                
-                                if let skill = self.skill {
-                                    updateSkill(skill)
-                                } else {
-                                    insertSkill()
-                                }
-                                saveSkill()
-                            } label: {
-                                Image(systemName: "checkmark")
+                            Button(action: submitSkill) {
+                                Label(String(localized: ".save", defaultValue: "Save"), systemImage: "checkmark")
+                                    .labelStyle(.iconOnly)
                                     .frame(maxWidth: .infinity)
                             }
+                            .sensoryFeedback(.impact(weight: .medium), trigger: saveFeedbackTrigger)
                             .buttonStyle(.glass)
                             .tint(.green)
                             .disabled(name.isEmpty)
@@ -180,6 +172,17 @@ struct SkillsGoalsScreen: View {
             }
         }
         .navigationTitle("Skills Goals Timeline")
+    }
+    
+    private func submitSkill() {
+        saveFeedbackTrigger += 1
+        
+        if let skill = self.skill {
+            updateSkill(skill)
+        } else {
+            insertSkill()
+        }
+        saveSkill()
     }
     
     private func insertSkill() {
@@ -225,7 +228,7 @@ struct SkillsGoalsScreen: View {
             
             for offset in set {
                 do {
-                    modelContext.delete(skills[offset])
+                    modelContext.delete(sortedSkills[offset])
                     try modelContext.save()
                 } catch {
                     print("Error while deleting skill: \(error)")

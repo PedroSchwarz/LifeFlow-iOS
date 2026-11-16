@@ -15,8 +15,7 @@ struct AISuggestionsSheet: View {
     @AppStorage("financialCurrency") private var currency: String = "USD"
     
     @State private var suggestions: [GeneratedSuggestion] = []
-    
-    let generator = UISelectionFeedbackGenerator()
+    @State private var insertedCount = 0
     
     init(suggestions: [GeneratedSuggestion]) {
         self._suggestions = State(initialValue: suggestions)
@@ -28,9 +27,7 @@ struct AISuggestionsSheet: View {
         Dictionary(grouping: suggestions, by: { $0.type })
     }
     
-    private var sortedTypes: [SuggestionCategory] {
-        [.place, .career, .financial, .goods, .skils]
-    }
+    private let sortedTypes: [SuggestionCategory] = [.place, .career, .financial, .goods, .skils]
     
     private var isSuggestionsEmpty: Bool {
         suggestions.isEmpty
@@ -39,10 +36,13 @@ struct AISuggestionsSheet: View {
     // MARK: - Body
     
     var body: some View {
+        // Group once per body evaluation rather than once per section.
+        let grouped = groupedSuggestions
+        
         NavigationStack {
             List {
                 ForEach(sortedTypes, id: \.self) { type in
-                    if let items = groupedSuggestions[type], !items.isEmpty {
+                    if let items = grouped[type], !items.isEmpty {
                         
                         Section {
                             ForEach(items, id: \.id) { suggestion in
@@ -61,6 +61,7 @@ struct AISuggestionsSheet: View {
             }
             .listStyle(.plain)
             .scrollIndicators(.hidden)
+            .sensoryFeedback(.impact(weight: .medium), trigger: insertedCount)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(role: .close) { dismiss() }
@@ -168,11 +169,10 @@ struct AISuggestionsSheet: View {
         }
         .clipShape(.rect(cornerRadius: 8))
         .swipeActions(edge: .leading) {
-            Button {
+            Button(String(localized: ".add", defaultValue: "Add"), systemImage: "plus") {
                 insert(from: suggestion)
-            } label: {
-                Image(systemName: "plus")
             }
+            .labelStyle(.iconOnly)
             .tint(.green)
         }
     }
@@ -180,8 +180,7 @@ struct AISuggestionsSheet: View {
     // MARK: - Insert
     
     private func insert(from suggestion: GeneratedSuggestion) {
-        let generator = UIImpactFeedbackGenerator(style: .medium)
-        generator.impactOccurred()
+        insertedCount += 1
         
         do {
             let item = try makePersistentModel(from: suggestion)

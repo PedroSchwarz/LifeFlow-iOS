@@ -205,10 +205,8 @@ struct PlaceItinerarySheet: View {
             .toolbar {
                 if aiItineraryGeneratorService?.itinerary != nil {
                     ToolbarItem(placement: .topBarLeading) {
-                        Button {
+                        Button(String(localized: ".back", defaultValue: "Back"), systemImage: "chevron.left") {
                             aiItineraryGeneratorService?.resetItinerary()
-                        } label: {
-                            Image(systemName: "chevron.left")
                         }
                     }
                 }
@@ -229,11 +227,9 @@ struct PlaceItinerarySheet: View {
     
     // MARK: - Generate Itinerary
     private func generateItinerary() async {
-        await MainActor.run {
-            withAnimation {
-                isGenerating = true
-                presentationDetent = .large
-            }
+        withAnimation {
+            isGenerating = true
+            presentationDetent = .large
         }
         
         await aiItineraryGeneratorService?.generateItinerary(
@@ -248,10 +244,8 @@ struct PlaceItinerarySheet: View {
             wantsShopping: wantsShopping
         )
         
-        await MainActor.run {
-            withAnimation {
-                isGenerating = false
-            }
+        withAnimation {
+            isGenerating = false
         }
     }
 }

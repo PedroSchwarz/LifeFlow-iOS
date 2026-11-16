@@ -21,13 +21,8 @@ struct SkillItem: View {
             
             HStack {
                 VStack(alignment: .leading, spacing: 8) {
-                    if collapsed == false {
-                        Text(skill.name)
-                            .font(.largeTitle)
-                    } else {
-                        Text(skill.name)
-                            .font(.title)
-                    }
+                    Text(skill.name)
+                        .font(collapsed ? .title : .largeTitle)
                     
                     Text(skill.expectedOutcome)
                         .font(.headline)

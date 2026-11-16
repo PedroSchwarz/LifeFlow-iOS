@@ -12,50 +12,71 @@ import MapKit
 struct ItineraryView: View {
     let placeCoordinates: CLLocationCoordinate2D
     let itinerary: Itinerary.PartiallyGenerated
+    
+    /// The rendered PDF is cached here instead of being rendered inside `body`,
+    /// which previously re-rendered and re-wrote the file on every streamed update.
+    @State private var exportedPDF: ExportedPDF?
 
     var body: some View {
-        ScrollViewReader { scrollProxy in
-            List {
-                VStack(alignment: .leading) {
-                    if let title = itinerary.title {
-                        Text(title)
-                            .contentTransition(.opacity)
-                            .font(.title3)
-                            .fontWeight(.bold)
-                    }
-                    
-                    if let description = itinerary.description {
-                        Text(description)
-                            .contentTransition(.opacity)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                    }
+        List {
+            VStack(alignment: .leading) {
+                if let title = itinerary.title {
+                    Text(title)
+                        .contentTransition(.opacity)
+                        .font(.title3)
+                        .bold()
                 }
-                .listRowSeparator(.hidden)
                 
-                if let days = itinerary.days {
-                    ForEach(days, id: \.title) { plan in
-                        DayView(
-                            placeCoordinates: placeCoordinates,
-                            plan: plan
-                        )
-                    }
-                    .listRowSeparator(.hidden)
+                if let description = itinerary.description {
+                    Text(description)
+                        .contentTransition(.opacity)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
                 }
             }
-            .listStyle(.plain)
-            .scrollIndicators(.hidden)
+            .listRowSeparator(.hidden)
+            
+            if let days = itinerary.days {
+                ForEach(days) { plan in
+                    DayView(
+                        placeCoordinates: placeCoordinates,
+                        plan: plan
+                    )
+                }
+                .listRowSeparator(.hidden)
+            }
         }
+        .listStyle(.plain)
+        .scrollIndicators(.hidden)
         .toolbar {
-            if let completed = itinerary.toItinerary(), let pdf = makeExportPDF(completed) {
+            if let exportedPDF {
                 ToolbarItem {
-                    ShareLink(item: pdf, preview: .init(completed.title)) {
+                    ShareLink(item: exportedPDF.url, preview: .init(exportedPDF.title)) {
                         Label("Share Itinerary", systemImage: "square.and.arrow.up")
                     }
                 }
             }
         }
         .animation(.easeOut, value: itinerary)
+        .task(id: itinerary) {
+            await updateExportedPDF()
+        }
+    }
+    
+    private func updateExportedPDF() async {
+        guard let completed = itinerary.toItinerary() else {
+            exportedPDF = nil
+            return
+        }
+        
+        // Debounce: while the itinerary is still streaming, a newer update cancels this one
+        // so the PDF is only rendered once the content settles.
+        try? await Task.sleep(for: .milliseconds(300))
+        guard Task.isCancelled == false else { return }
+        
+        if let url = makeExportPDF(completed) {
+            exportedPDF = ExportedPDF(url: url, title: completed.title)
+        }
     }
     
     // MARK: - Export as PDF
@@ -78,6 +99,11 @@ struct ItineraryView: View {
         
         return url
     }
+}
+
+private struct ExportedPDF {
+    let url: URL
+    let title: String
 }
 
 private struct DayView: View {
@@ -147,7 +173,7 @@ private struct ActivityList: View {
     let activities: [Activity].PartiallyGenerated
     
     var body: some View {
-        ForEach(activities, id: \.title) { activity in
+        ForEach(activities) { activity in
             HStack(alignment: .top, spacing: 12) {
                 if let type = activity.type {
                     ActivityIcon(symbolName: type.symbolName)

@@ -18,6 +18,7 @@ struct CareerGoalsScreen: View {
     @Bindable private var subscriptionService = SubscriptionsService.shared
     
     @State private var path: CareerGoal? = nil
+    @State private var saveFeedbackTrigger = 0
     @State private var title: String = ""
     @State private var notes: String = ""
     @State private var companyName: String = ""
@@ -31,11 +32,7 @@ struct CareerGoalsScreen: View {
     }
     
     private var remainingGoals: [CareerGoal] {
-        if career.count > 3 {
-            return Array(career[3...career.count - 1])
-        } else {
-            return []
-        }
+        Array(career.dropFirst(3))
     }
     
     private var showLockedGoals: Bool {
@@ -64,14 +61,14 @@ struct CareerGoalsScreen: View {
                 List {
                     GoalSubtitle(title: String(localized: ".career.title", defaultValue: "Design your career path from beginning to success."))
                     
-                    MicroGoalPaywallLink(currentCount: sortedCareer.count, goalName: String(localized: ".places", defaultValue: "Places"))
+                    MicroGoalPaywallLink(currentCount: sortedCareer.count, goalName: String(localized: ".career", defaultValue: "Career"))
                     
                     ForEach(sortedCareer) { path in
                         HStack(alignment: .center, spacing: 20) {
                             GoalTimeline(centered: false, color: .career)
                             VStack(alignment: .leading) {
                                 CareerItem(career: path, isLocked: false)
-                                    .matchedTransitionSource(id: path.lifeGoal?.id ?? UUID(), in: animation)
+                                    .matchedTransitionSource(id: path.lifeGoal?.id ?? path.id, in: animation)
                                 
                                 Button {
                                     insightsTarget = CareerInsightsTarget(goal: path)
@@ -119,13 +116,12 @@ struct CareerGoalsScreen: View {
                                 Spacer()
                                 
                                 if self.path != nil {
-                                    Button {
+                                    Button(String(localized: ".cancelEditing", defaultValue: "Cancel Editing"), systemImage: "trash") {
                                         withAnimation {
                                             self.path = nil
                                         }
-                                    } label: {
-                                        Image(systemName: "trash")
                                     }
+                                    .labelStyle(.iconOnly)
                                     .buttonStyle(.borderless)
                                     .tint(.red)
                                 }
@@ -154,21 +150,12 @@ struct CareerGoalsScreen: View {
                             
                             DatePicker("Target Date", selection: $dueDate, displayedComponents: .date)
                             
-                            Button {
-                                let generator = UIImpactFeedbackGenerator(style: .medium)
-                                generator.impactOccurred()
-                                
-                                if let path = self.path {
-                                    updatePath(path)
-                                } else {
-                                    insertPath()
-                                }
-                                
-                                savePath()
-                            } label: {
-                                Image(systemName: "checkmark")
+                            Button(action: submitPath) {
+                                Label(String(localized: ".save", defaultValue: "Save"), systemImage: "checkmark")
+                                    .labelStyle(.iconOnly)
                                     .frame(maxWidth: .infinity)
                             }
+                            .sensoryFeedback(.impact(weight: .medium), trigger: saveFeedbackTrigger)
                             .buttonStyle(.glass)
                             .tint(.green)
                             .disabled(title.isEmpty)
@@ -229,15 +216,29 @@ struct CareerGoalsScreen: View {
             }
         }
         .sheet(item: $insightsTarget) { wrapper in
-            let target = wrapper.goal
-            let priors = career
-                .filter { $0.id != target.id && $0.dueDate < target.dueDate }
-                .sorted { $0.dueDate < $1.dueDate }
-            CareerInsightsSheet(target: target, priorPaths: priors)
+            CareerInsightsSheet(target: wrapper.goal, priorPaths: priorPaths(before: wrapper.goal))
         }
         .navigationTitle("Career Path Goals Timeline")
     }
 
+    /// Career paths that come before `target` on the timeline. `career` is already
+    /// sorted by `dueDate` via `@Query`, so filtering preserves chronological order.
+    private func priorPaths(before target: CareerGoal) -> [CareerGoal] {
+        career.filter { $0.id != target.id && $0.dueDate < target.dueDate }
+    }
+    
+    private func submitPath() {
+        saveFeedbackTrigger += 1
+        
+        if let path = self.path {
+            updatePath(path)
+        } else {
+            insertPath()
+        }
+
+        savePath()
+    }
+    
     private func insertPath() {
         withAnimation {
             modelContext.insert(

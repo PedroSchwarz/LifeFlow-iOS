@@ -13,6 +13,9 @@ struct LifeGoalInsightsSheet: View {
     @AppStorage("financialCurrency") private var currency: String = "USD"
     @Environment(\.dismiss) private var dismiss
     @State private var state: GenerationState = .loading
+    /// Bumped by "Try Again" to restart generation via `.task(id:)`, so the
+    /// request is tied to the sheet's lifetime and cancelled on dismiss.
+    @State private var generationAttempt = 0
 
     private let service = AILifeGoalInsightsService.shared
 
@@ -44,7 +47,7 @@ struct LifeGoalInsightsSheet: View {
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        .task {
+        .task(id: generationAttempt) {
             await generate()
         }
     }
@@ -75,7 +78,7 @@ struct LifeGoalInsightsSheet: View {
             Text("Try again in a moment.")
         } actions: {
             Button("Try Again") {
-                Task { await generate() }
+                generationAttempt += 1
             }
             .buttonStyle(.glass)
         }
@@ -216,7 +219,7 @@ struct LifeGoalInsightsSheet: View {
                 .font(.headline)
 
             VStack(alignment: .leading, spacing: 12) {
-                ForEach(Array(findings.enumerated()), id: \.offset) { _, finding in
+                ForEach(findings.enumerated(), id: \.offset) { _, finding in
                     HStack(alignment: .top, spacing: 12) {
                         Image(systemName: finding.severity.icon)
                             .foregroundStyle(finding.severity.color)
@@ -246,7 +249,7 @@ struct LifeGoalInsightsSheet: View {
                 .foregroundStyle(.goods)
 
             VStack(spacing: 14) {
-                ForEach(Array(timelines.enumerated()), id: \.offset) { _, timeline in
+                ForEach(timelines.enumerated(), id: \.offset) { _, timeline in
                     HStack(alignment: .top, spacing: 12) {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(timeline.assetName)
@@ -288,7 +291,7 @@ struct LifeGoalInsightsSheet: View {
                 .foregroundStyle(color)
 
             VStack(alignment: .leading, spacing: 10) {
-                ForEach(Array(items.enumerated()), id: \.offset) { _, item in
+                ForEach(items.enumerated(), id: \.offset) { _, item in
                     HStack(alignment: .top, spacing: 10) {
                         Image(systemName: bulletSymbol)
                             .font(.caption.weight(.bold))
@@ -312,7 +315,7 @@ struct LifeGoalInsightsSheet: View {
                 .foregroundStyle(.blue)
 
             VStack(alignment: .leading, spacing: 12) {
-                ForEach(Array(recommendations.enumerated()), id: \.offset) { index, rec in
+                ForEach(recommendations.enumerated(), id: \.offset) { index, rec in
                     HStack(alignment: .top, spacing: 10) {
                         Text("\(index + 1).")
                             .font(.subheadline.weight(.semibold))
@@ -331,7 +334,7 @@ struct LifeGoalInsightsSheet: View {
     private func assumptionsSection(_ assumptions: [String]) -> some View {
         DisclosureGroup {
             VStack(alignment: .leading, spacing: 8) {
-                ForEach(Array(assumptions.enumerated()), id: \.offset) { _, assumption in
+                ForEach(assumptions.enumerated(), id: \.offset) { _, assumption in
                     HStack(alignment: .top, spacing: 8) {
                         Image(systemName: "info.circle")
                             .font(.caption)
@@ -369,6 +372,8 @@ struct LifeGoalInsightsSheet: View {
         do {
             let insights = try await service.generate(for: goal, currency: currency)
             state = .loaded(insights)
+        } catch is CancellationError {
+            // Sheet was dismissed or a retry superseded this attempt.
         } catch {
             #if DEBUG
             print("Life goal insights generation error: \(error)")

@@ -11,11 +11,12 @@ struct AIButton: View {
     let onPressed: () -> Void
     
     var body: some View {
-        Button {
-            onPressed()
-        } label: {
-            Image(systemName: "sparkles")
-        }
+        Button(
+            String(localized: ".aiSuggestions", defaultValue: "AI Suggestions"),
+            systemImage: "sparkles",
+            action: onPressed
+        )
+        .labelStyle(.iconOnly)
     }
 }
 

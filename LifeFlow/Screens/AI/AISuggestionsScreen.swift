@@ -8,7 +8,10 @@
 import SwiftUI
 
 struct AISuggestionsScreen: View {
-    private var aiSuggestionService = AISuggestionsService.shared
+    // Held in @State so the session survives view re-initialization; it's reset once per
+    // screen appearance in `onAppear` rather than in `init` (which can run many times).
+    @State private var aiSuggestionService = AISuggestionsService.shared
+    @State private var hasResetSession: Bool = false
     
     @State private var isGenerating: Bool = false
     @State private var description: String = ""
@@ -23,14 +26,6 @@ struct AISuggestionsScreen: View {
     @State private var isSkillsSelected: Bool = false
     
     @FocusState private var focused: Bool
-    
-    private var isShowingError: Binding<Bool> {
-        .init {
-            hasGenerationError
-        } set: { value in
-            hasGenerationError = value
-        }
-    }
     
     private var isShowingSuggestion: Binding<Bool> {
         .init {
@@ -50,10 +45,6 @@ struct AISuggestionsScreen: View {
             isFinancesSelected || isGoodsSelected ||
             isSkillsSelected
         )
-    }
-    
-    init() {
-        aiSuggestionService.resetSession()
     }
     
     var body: some View {
@@ -200,7 +191,7 @@ struct AISuggestionsScreen: View {
         .scrollIndicators(.hidden)
         .navigationTitle("AI Suggestions")
         .navigationBarBackButtonHidden(isGenerating)
-        .alert("We couldn’t generate suggestions", isPresented: isShowingError) {
+        .alert("We couldn’t generate suggestions", isPresented: $hasGenerationError) {
             Button("Try again", role: .close) { }
         } message: {
             Text("Try adding a little more detail or refining your description to help us create better suggestions.")
@@ -209,6 +200,13 @@ struct AISuggestionsScreen: View {
         .sheet(isPresented: isShowingSuggestion) {
             AISuggestionsSheet(suggestions: suggestions)
         }
+        .onAppear(perform: resetSessionIfNeeded)
+    }
+    
+    private func resetSessionIfNeeded() {
+        guard hasResetSession == false else { return }
+        hasResetSession = true
+        aiSuggestionService.resetSession()
     }
     
     @MainActor

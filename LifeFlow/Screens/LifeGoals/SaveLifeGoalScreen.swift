@@ -43,6 +43,15 @@ struct SaveLifeGoalScreen: View {
     init(goal: LifeGoal?) {
         self.goal = goal
         
+        // Seed the editable selection once, when the view's state is first created.
+        // (Doing this in `onAppear` would overwrite in-progress edits whenever the
+        // screen reappears.)
+        self._placeGoal = State(initialValue: goal?.place)
+        self._careerGoal = State(initialValue: goal?.career)
+        self._financialGoal = State(initialValue: goal?.financial)
+        self._goodsGoals = State(initialValue: goal?.goods ?? [])
+        self._skillsGoals = State(initialValue: goal?.skills ?? [])
+        
         if let placeID = goal?.place?.id {
             self._places = Query(
                 filter: #Predicate<PlaceGoal> { $0.id == placeID || $0.lifeGoal == nil },
@@ -94,6 +103,7 @@ struct SaveLifeGoalScreen: View {
     @State private var isSelectingGoods: Bool = false
     @State private var skillsGoals: [SkillGoal] = []
     @State private var isSelectingSkills: Bool = false
+    @State private var saveFeedbackTrigger: Bool = false
     
     private let calendar: Calendar = .current
     
@@ -517,18 +527,9 @@ struct SaveLifeGoalScreen: View {
             ToolbarSpacer(.fixed)
             
             ToolbarItem {
-                Button {
-                    let generator = UIImpactFeedbackGenerator(style: .medium)
-                    generator.impactOccurred()
-                    
-                    if let goal = self.goal {
-                        updateGoal(goal)
-                    } else {
-                        insertGoal()
-                    }
-                    saveGoal()
-                } label: {
-                    Image(systemName: "checkmark")
+                Button(action: submit) {
+                    Label("Save", systemImage: "checkmark")
+                        .labelStyle(.iconOnly)
                 }
                 .tint(.green)
                 .disabled(isFormValid == false)
@@ -536,20 +537,23 @@ struct SaveLifeGoalScreen: View {
         }
         .navigationTitle("Build a Life Goal")
         .navigationSubtitle("Link your micro goals and build a visual plan.")
-        .onAppear {
-            if let goal = self.goal {
-                self.placeGoal = goal.place
-                self.careerGoal = goal.career
-                self.financialGoal = goal.financial
-                self.goodsGoals = goal.goods ?? []
-                self.skillsGoals = goal.skills ?? []
-            }
-        }
         .sensoryFeedback(.impact(weight: .heavy), trigger: isSelectingPlace)
         .sensoryFeedback(.impact(weight: .heavy), trigger: isSelectingCareer)
         .sensoryFeedback(.impact(weight: .heavy), trigger: isSelectingFinancial)
         .sensoryFeedback(.impact(weight: .heavy), trigger: isSelectingGoods)
         .sensoryFeedback(.impact(weight: .heavy), trigger: isSelectingSkills)
+        .sensoryFeedback(.impact(weight: .medium), trigger: saveFeedbackTrigger)
+    }
+    
+    private func submit() {
+        saveFeedbackTrigger.toggle()
+        
+        if let goal = self.goal {
+            updateGoal(goal)
+        } else {
+            insertGoal()
+        }
+        saveGoal()
     }
     
     private func insertGoal() {

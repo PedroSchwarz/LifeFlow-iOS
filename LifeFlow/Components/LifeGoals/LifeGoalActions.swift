@@ -18,7 +18,8 @@ struct LifeGoalActions: View {
             Button {
                 onDelete()
             } label: {
-                Image(systemName: "trash")
+                Label(String(localized: ".remove", defaultValue: "Remove"), systemImage: "trash")
+                    .labelStyle(.iconOnly)
                     .padding(8)
                     .contentShape(.circle)
             }
@@ -30,11 +31,17 @@ struct LifeGoalActions: View {
                 Button {
                     onToggleSelection?()
                 } label: {
-                    Image(systemName: "plus")
-                        .padding(8)
-                        .contentShape(.circle)
-                        .rotationEffect(.degrees(isSelecing ? -135 : 0))
-                        .animation(.linear, value: isSelecing)
+                    Label(
+                        isSelecing
+                            ? String(localized: ".cancelSelection", defaultValue: "Cancel Selection")
+                            : String(localized: ".selectMicroGoal", defaultValue: "Select Micro Goal"),
+                        systemImage: "plus"
+                    )
+                    .labelStyle(.iconOnly)
+                    .padding(8)
+                    .contentShape(.circle)
+                    .rotationEffect(.degrees(isSelecing ? -135 : 0))
+                    .animation(.linear, value: isSelecing)
                 }
                 .buttonBorderShape(.circle)
                 .buttonStyle(.glass)

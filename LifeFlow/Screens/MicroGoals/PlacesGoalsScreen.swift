@@ -47,6 +47,9 @@ struct PlacesGoalsScreen: View {
     let animation: Namespace.ID
     let onNavigate: (LifeGoal) -> Void
     
+    /// Wide windows (iPad, iPhone Duo) show the goals as a grid of cards.
+    @State private var isWide = false
+    
     var body: some View {
         ZStack(alignment: .topLeading) {
             Circle()
@@ -62,30 +65,55 @@ struct PlacesGoalsScreen: View {
                     
                     MicroGoalPaywallLink(currentCount: sortedPlaces.count, goalName: String(localized: ".places", defaultValue: "Places"))
                     
-                    ForEach(sortedPlaces) { place in
-                        HStack(alignment: .center, spacing: 20) {
-                            GoalTimeline(centered: false, color: .places)
+                    if isWide {
+                        MicroGoalTimelineGrid(items: sortedPlaces, color: .places) { place in
                             PlaceItem(place: place, isLocked: false)
                                 .matchedTransitionSource(id: place.lifeGoal?.id ?? place.id, in: animation)
+                        } actions: { place in
+                            MicroGoalMenuActions(
+                                lifeGoal: place.lifeGoal,
+                                onOpenLifeGoal: onNavigate,
+                                onEdit: {
+                                    withAnimation {
+                                        self.place = place
+                                        scroll.scrollTo("bottom", anchor: .top)
+                                    }
+                                },
+                                onDelete: {
+                                    if let index = sortedPlaces.firstIndex(of: place) {
+                                        deletePlace(set: IndexSet(integer: index))
+                                    }
+                                }
+                            )
                         }
-                        .swipeActions(edge: .leading) {
-                            if let lifeGoal = place.lifeGoal {
-                                LifeGoalLinkButton {
-                                    onNavigate(lifeGoal)
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                    } else {
+                        ForEach(sortedPlaces) { place in
+                            HStack(alignment: .center, spacing: 20) {
+                                GoalTimeline(centered: false, color: .places)
+                                PlaceItem(place: place, isLocked: false)
+                                    .matchedTransitionSource(id: place.lifeGoal?.id ?? place.id, in: animation)
+                            }
+                            .swipeActions(edge: .leading) {
+                                if let lifeGoal = place.lifeGoal {
+                                    LifeGoalLinkButton {
+                                        onNavigate(lifeGoal)
+                                    }
+                                }
+                                
+                                EditGoalButton {
+                                    withAnimation {
+                                        self.place = place
+                                        scroll.scrollTo("bottom", anchor: .top)
+                                    }
                                 }
                             }
-                            
-                            EditGoalButton {
-                                withAnimation {
-                                    self.place = place
-                                    scroll.scrollTo("bottom", anchor: .top)
-                                }
-                            }
                         }
+                        .onDelete { deletePlace(set: $0) }
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
                     }
-                    .onDelete { deletePlace(set: $0) }
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
                     
                     if place != nil {
                         MicroDivider()
@@ -192,6 +220,11 @@ struct PlacesGoalsScreen: View {
             } else {
                 resetForm()
             }
+        }
+        .onGeometryChange(for: Bool.self) { proxy in
+            proxy.size.width >= 600
+        } action: { isWide in
+            self.isWide = isWide
         }
         .navigationTitle("Places Goals Timeline")
     }

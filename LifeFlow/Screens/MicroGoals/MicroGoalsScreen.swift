@@ -141,24 +141,30 @@ struct MicroGoalsScreen: View {
                             PlacesGoalsScreen(animation: animation) {
                                 path.append(MicroGoalsRoutes.lifeGoalDetails($0))
                             }
+                            .readableScrollContent(maxWidth: 1100)
                         case .careerGoals:
                             CareerGoalsScreen(animation: animation) {
                                 path.append(MicroGoalsRoutes.lifeGoalDetails($0))
                             }
+                            .readableScrollContent(maxWidth: 1100)
                         case .financialGoals:
                             FinancialGoalsScreen(animation: animation) {
                                 path.append(MicroGoalsRoutes.lifeGoalDetails($0))
                             }
+                            .readableScrollContent(maxWidth: 1100)
                         case .goodsGoals:
                             GoodsGoalsScreen {
                                 path.append(MicroGoalsRoutes.lifeGoalDetails($0))
                             }
+                            .readableScrollContent(maxWidth: 1100)
                         case .skillsGoals:
                             SkillsGoalsScreen {
                                 path.append(MicroGoalsRoutes.lifeGoalDetails($0))
                             }
+                            .readableScrollContent(maxWidth: 1100)
                         case .saveLifeGoal(let goal):
                             SaveLifeGoalScreen(goal: goal)
+                                .readableScrollContent()
                         case .lifeGoalDetails(let goal):
                             LifeGoalDetailsScreen(
                                 goal: goal,
@@ -167,9 +173,9 @@ struct MicroGoalsScreen: View {
                             .navigationTransition(.zoom(sourceID: goal.id, in: animation))
                         case .aiSuggestions:
                             AISuggestionsScreen()
+                                .readableScrollContent()
                         }
                     }
-                    .readableScrollContent()
                 }
             }
             .onGeometryChange(for: CGFloat.self) { proxy in

@@ -180,6 +180,7 @@ struct LifeGoalsScreen: View {
                     switch route {
                     case .saveLifeGoal(let goal):
                         SaveLifeGoalScreen(goal: goal)
+                            .readableScrollContent()
                     case .lifeGoalDetails(let goal):
                         LifeGoalDetailsScreen(
                             goal: goal,
@@ -188,7 +189,6 @@ struct LifeGoalsScreen: View {
                         .navigationTransition(.zoom(sourceID: goal.id, in: animation))
                     }
                 }
-                .readableScrollContent()
             }
             .navigationDestination(isPresented: $showMindMap) {
                 if let upcomingGoal {
@@ -300,7 +300,7 @@ struct LifeGoalsScreen: View {
                     premiumBanner
                 }
                 
-                LazyVGrid(columns: gridColumns, spacing: 16) {
+                LazyVGrid(columns: gridColumns, spacing: 24) {
                     ForEach(filteredGoals) { goal in
                         LifeGoalItem(
                             goal: goal,
@@ -314,9 +314,9 @@ struct LifeGoalsScreen: View {
                                 toggleCompleteGoal(goal)
                             },
                             isLocked: false,
-                            showsTimeline: false
+                            timeline: .top
                         )
-                        .frame(height: 220)
+                        .frame(height: 236)
                         .contextMenu { gridActions(for: goal) }
                     }
                 }

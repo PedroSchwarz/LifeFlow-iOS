@@ -48,6 +48,9 @@ struct CareerGoalsScreen: View {
     let animation: Namespace.ID
     let onNavigate: (LifeGoal) -> Void
     
+    /// Wide windows (iPad, iPhone Duo) show the goals as a grid of cards.
+    @State private var isWide = false
+    
     var body: some View {
         ZStack(alignment: .topLeading) {
             Circle()
@@ -63,13 +66,12 @@ struct CareerGoalsScreen: View {
                     
                     MicroGoalPaywallLink(currentCount: sortedCareer.count, goalName: String(localized: ".career", defaultValue: "Career"))
                     
-                    ForEach(sortedCareer) { path in
-                        HStack(alignment: .center, spacing: 20) {
-                            GoalTimeline(centered: false, color: .career)
+                    if isWide {
+                        MicroGoalTimelineGrid(items: sortedCareer, color: .career) { path in
                             VStack(alignment: .leading) {
                                 CareerItem(career: path, isLocked: false)
                                     .matchedTransitionSource(id: path.lifeGoal?.id ?? path.id, in: animation)
-                                
+                            
                                 Button {
                                     insightsTarget = CareerInsightsTarget(goal: path)
                                 } label: {
@@ -79,25 +81,62 @@ struct CareerGoalsScreen: View {
                                 .buttonStyle(.glass)
                                 .disabled(subscriptionService.isPremium == false)
                             }
+                        } actions: { path in
+                            MicroGoalMenuActions(
+                                lifeGoal: path.lifeGoal,
+                                onOpenLifeGoal: onNavigate,
+                                onEdit: {
+                                    withAnimation {
+                                        self.path = path
+                                        scroll.scrollTo("bottom", anchor: .top)
+                                    }
+                                },
+                                onDelete: {
+                                    if let index = sortedCareer.firstIndex(of: path) {
+                                        deletePath(set: IndexSet(integer: index))
+                                    }
+                                }
+                            )
                         }
-                        .swipeActions(edge: .leading) {
-                            if let lifeGoal = path.lifeGoal {
-                                LifeGoalLinkButton {
-                                    onNavigate(lifeGoal)
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                    } else {
+                        ForEach(sortedCareer) { path in
+                            HStack(alignment: .center, spacing: 20) {
+                                GoalTimeline(centered: false, color: .career)
+                                VStack(alignment: .leading) {
+                                    CareerItem(career: path, isLocked: false)
+                                        .matchedTransitionSource(id: path.lifeGoal?.id ?? path.id, in: animation)
+                                    
+                                    Button {
+                                        insightsTarget = CareerInsightsTarget(goal: path)
+                                    } label: {
+                                        Label("Get Insights", systemImage: "sparkles")
+                                            .foregroundStyle(.primary)
+                                    }
+                                    .buttonStyle(.glass)
+                                    .disabled(subscriptionService.isPremium == false)
                                 }
                             }
-                            
-                            EditGoalButton {
-                                withAnimation {
-                                    self.path = path
-                                    scroll.scrollTo("bottom", anchor: .top)
+                            .swipeActions(edge: .leading) {
+                                if let lifeGoal = path.lifeGoal {
+                                    LifeGoalLinkButton {
+                                        onNavigate(lifeGoal)
+                                    }
+                                }
+                                
+                                EditGoalButton {
+                                    withAnimation {
+                                        self.path = path
+                                        scroll.scrollTo("bottom", anchor: .top)
+                                    }
                                 }
                             }
                         }
+                        .onDelete { deletePath(set: $0) }
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
                     }
-                    .onDelete { deletePath(set: $0) }
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
                     
                     if path != nil {
                         MicroDivider()
@@ -217,6 +256,11 @@ struct CareerGoalsScreen: View {
         }
         .sheet(item: $insightsTarget) { wrapper in
             CareerInsightsSheet(target: wrapper.goal, priorPaths: priorPaths(before: wrapper.goal))
+        }
+        .onGeometryChange(for: Bool.self) { proxy in
+            proxy.size.width >= 600
+        } action: { isWide in
+            self.isWide = isWide
         }
         .navigationTitle("Career Path Goals Timeline")
     }

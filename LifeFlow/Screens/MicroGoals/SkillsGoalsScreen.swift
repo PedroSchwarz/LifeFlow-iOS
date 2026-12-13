@@ -38,6 +38,9 @@ struct SkillsGoalsScreen: View {
     
     let onNavigate: (LifeGoal) -> Void
     
+    /// Wide windows (iPad, iPhone Duo) show the goals as a grid of cards.
+    @State private var isWide = false
+    
     var body: some View {
         ZStack(alignment: .topLeading) {
             Circle()
@@ -53,29 +56,53 @@ struct SkillsGoalsScreen: View {
                     
                     MicroGoalPaywallLink(currentCount: sortedSkills.count, goalName: String(localized: ".skills", defaultValue: "Skills"))
                     
-                    ForEach(sortedSkills) { skill in
-                        HStack(alignment: .center, spacing: 20) {
-                            GoalTimeline(centered: false, color: .skills)
+                    if isWide {
+                        MicroGoalTimelineGrid(items: sortedSkills, color: .skills) { skill in
                             SkillItem(skill: skill, collapsed: false)
+                        } actions: { skill in
+                            MicroGoalMenuActions(
+                                lifeGoal: skill.lifeGoal,
+                                onOpenLifeGoal: onNavigate,
+                                onEdit: {
+                                    withAnimation {
+                                        self.skill = skill
+                                        scroll.scrollTo("bottom", anchor: .top)
+                                    }
+                                },
+                                onDelete: {
+                                    if let index = sortedSkills.firstIndex(of: skill) {
+                                        deleteSkill(set: IndexSet(integer: index))
+                                    }
+                                }
+                            )
                         }
-                        .swipeActions(edge: .leading) {
-                            if let lifeGoal = skill.lifeGoal {
-                                LifeGoalLinkButton {
-                                    onNavigate(lifeGoal)
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                    } else {
+                        ForEach(sortedSkills) { skill in
+                            HStack(alignment: .center, spacing: 20) {
+                                GoalTimeline(centered: false, color: .skills)
+                                SkillItem(skill: skill, collapsed: false)
+                            }
+                            .swipeActions(edge: .leading) {
+                                if let lifeGoal = skill.lifeGoal {
+                                    LifeGoalLinkButton {
+                                        onNavigate(lifeGoal)
+                                    }
+                                }
+                                
+                                EditGoalButton {
+                                    withAnimation {
+                                        self.skill = skill
+                                        scroll.scrollTo("bottom", anchor: .top)
+                                    }
                                 }
                             }
-                            
-                            EditGoalButton {
-                                withAnimation {
-                                    self.skill = skill
-                                    scroll.scrollTo("bottom", anchor: .top)
-                                }
-                            }
                         }
+                        .onDelete { deleteSkill(set: $0) }
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
                     }
-                    .onDelete { deleteSkill(set: $0) }
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
                     
                     if skill != nil {
                         MicroDivider()
@@ -170,6 +197,11 @@ struct SkillsGoalsScreen: View {
             } else {
                 resetForm()
             }
+        }
+        .onGeometryChange(for: Bool.self) { proxy in
+            proxy.size.width >= 600
+        } action: { isWide in
+            self.isWide = isWide
         }
         .navigationTitle("Skills Goals Timeline")
     }

@@ -708,7 +708,6 @@ enum StorePage: Int, CaseIterable {
             view = AnyView(NavigationStack {
                 if let goal {
                     LifeGoalDetailsScreen(goal: goal, onEdit: {})
-                        .readableScrollContent()
                 }
             })
 
@@ -771,7 +770,7 @@ private struct PlacesSample: View {
     var body: some View {
         NavigationStack {
             PlacesGoalsScreen(animation: animation) { _ in }
-                .readableScrollContent()
+                .readableScrollContent(maxWidth: 1100)
         }
     }
 }

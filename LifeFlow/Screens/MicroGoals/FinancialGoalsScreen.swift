@@ -50,6 +50,9 @@ struct FinancialGoalsScreen: View {
     let animation: Namespace.ID
     let onNavigate: (LifeGoal) -> Void
     
+    /// Wide windows (iPad, iPhone Duo) show the goals as a grid of cards.
+    @State private var isWide = false
+    
     var body: some View {
         ZStack(alignment: .topLeading) {
             Circle()
@@ -65,30 +68,55 @@ struct FinancialGoalsScreen: View {
                     
                     MicroGoalPaywallLink(currentCount: sortedFinancial.count, goalName: String(localized: ".finances", defaultValue: "Financial"))
                     
-                    ForEach(sortedFinancial) { milestone in
-                        HStack(alignment: .center, spacing: 20) {
-                            GoalTimeline(centered: false, color: .financial)
+                    if isWide {
+                        MicroGoalTimelineGrid(items: sortedFinancial, color: .financial) { milestone in
                             FinancialItem(financial: milestone, isLocked: false)
                                 .matchedTransitionSource(id: milestone.lifeGoal?.id ?? milestone.id, in: animation)
+                        } actions: { milestone in
+                            MicroGoalMenuActions(
+                                lifeGoal: milestone.lifeGoal,
+                                onOpenLifeGoal: onNavigate,
+                                onEdit: {
+                                    withAnimation {
+                                        self.milestone = milestone
+                                        scroll.scrollTo("bottom", anchor: .top)
+                                    }
+                                },
+                                onDelete: {
+                                    if let index = sortedFinancial.firstIndex(of: milestone) {
+                                        deleteMilestone(set: IndexSet(integer: index))
+                                    }
+                                }
+                            )
                         }
-                        .swipeActions(edge: .leading) {
-                            if let lifeGoal = milestone.lifeGoal {
-                                LifeGoalLinkButton {
-                                    onNavigate(lifeGoal)
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                    } else {
+                        ForEach(sortedFinancial) { milestone in
+                            HStack(alignment: .center, spacing: 20) {
+                                GoalTimeline(centered: false, color: .financial)
+                                FinancialItem(financial: milestone, isLocked: false)
+                                    .matchedTransitionSource(id: milestone.lifeGoal?.id ?? milestone.id, in: animation)
+                            }
+                            .swipeActions(edge: .leading) {
+                                if let lifeGoal = milestone.lifeGoal {
+                                    LifeGoalLinkButton {
+                                        onNavigate(lifeGoal)
+                                    }
+                                }
+                                
+                                EditGoalButton {
+                                    withAnimation {
+                                        self.milestone = milestone
+                                        scroll.scrollTo("bottom", anchor: .top)
+                                    }
                                 }
                             }
-                            
-                            EditGoalButton {
-                                withAnimation {
-                                    self.milestone = milestone
-                                    scroll.scrollTo("bottom", anchor: .top)
-                                }
-                            }
                         }
+                        .onDelete { deleteMilestone(set: $0) }
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
                     }
-                    .onDelete { deleteMilestone(set: $0) }
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
                     
                     if milestone != nil { MicroDivider() }
                     
@@ -228,6 +256,11 @@ struct FinancialGoalsScreen: View {
             } else {
                 resetForm()
             }
+        }
+        .onGeometryChange(for: Bool.self) { proxy in
+            proxy.size.width >= 600
+        } action: { isWide in
+            self.isWide = isWide
         }
         .navigationTitle("Financial Milestones Goals Timeline")
     }

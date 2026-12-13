@@ -40,6 +40,9 @@ struct GoodsGoalsScreen: View {
     
     let onNavigate: (LifeGoal) -> Void
     
+    /// Wide windows (iPad, iPhone Duo) show the goals as a grid of cards.
+    @State private var isWide = false
+    
     var body: some View {
         ZStack(alignment: .topLeading) {
             Circle()
@@ -55,29 +58,53 @@ struct GoodsGoalsScreen: View {
                     
                     MicroGoalPaywallLink(currentCount: sortedGoods.count, goalName: String(localized: ".goods", defaultValue: "Goods"))
                     
-                    ForEach(sortedGoods) { good in
-                        HStack(alignment: .center, spacing: 20) {
-                            GoalTimeline(centered: false, color: .goods)
+                    if isWide {
+                        MicroGoalTimelineGrid(items: sortedGoods, color: .goods) { good in
                             GoodItem(good: good, collapsed: false)
+                        } actions: { good in
+                            MicroGoalMenuActions(
+                                lifeGoal: good.lifeGoal,
+                                onOpenLifeGoal: onNavigate,
+                                onEdit: {
+                                    withAnimation {
+                                        self.good = good
+                                        scroll.scrollTo("bottom", anchor: .top)
+                                    }
+                                },
+                                onDelete: {
+                                    if let index = sortedGoods.firstIndex(of: good) {
+                                        deleteGood(set: IndexSet(integer: index))
+                                    }
+                                }
+                            )
                         }
-                        .swipeActions(edge: .leading) {
-                            if let lifeGoal = good.lifeGoal {
-                                LifeGoalLinkButton {
-                                    onNavigate(lifeGoal)
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                    } else {
+                        ForEach(sortedGoods) { good in
+                            HStack(alignment: .center, spacing: 20) {
+                                GoalTimeline(centered: false, color: .goods)
+                                GoodItem(good: good, collapsed: false)
+                            }
+                            .swipeActions(edge: .leading) {
+                                if let lifeGoal = good.lifeGoal {
+                                    LifeGoalLinkButton {
+                                        onNavigate(lifeGoal)
+                                    }
+                                }
+                                
+                                EditGoalButton {
+                                    withAnimation {
+                                        self.good = good
+                                        scroll.scrollTo("bottom", anchor: .top)
+                                    }
                                 }
                             }
-                            
-                            EditGoalButton {
-                                withAnimation {
-                                    self.good = good
-                                    scroll.scrollTo("bottom", anchor: .top)
-                                }
-                            }
                         }
+                        .onDelete { deleteGood(set: $0) }
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
                     }
-                    .onDelete { deleteGood(set: $0) }
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
                     
                     if good != nil {
                         MicroDivider()
@@ -175,6 +202,11 @@ struct GoodsGoalsScreen: View {
             } else {
                 resetForm()
             }
+        }
+        .onGeometryChange(for: Bool.self) { proxy in
+            proxy.size.width >= 600
+        } action: { isWide in
+            self.isWide = isWide
         }
         .navigationTitle("Goods Goals Timeline")
     }

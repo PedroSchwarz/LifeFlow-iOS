@@ -32,6 +32,9 @@ struct LifeGoalsScreen: View {
     
     @State private var containerWidth: CGFloat = 0
     
+    /// A grid card's height follows the text size, so larger text is not clipped.
+    @ScaledMetric private var gridCardHeight: CGFloat = 236
+    
     /// Wide windows (iPad, iPhone Duo, landscape) lay the goals out as a grid
     /// of cards instead of a single narrow column.
     private var usesGrid: Bool { containerWidth >= 600 }
@@ -221,6 +224,7 @@ struct LifeGoalsScreen: View {
                 
                 Image(systemName: "chevron.right")
                     .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
             }
             .contentShape(.rect)
         }
@@ -316,7 +320,7 @@ struct LifeGoalsScreen: View {
                             isLocked: false,
                             timeline: .top
                         )
-                        .frame(height: 236)
+                        .frame(height: gridCardHeight)
                         .contextMenu { gridActions(for: goal) }
                     }
                 }
@@ -327,6 +331,7 @@ struct LifeGoalsScreen: View {
                         
                         Text("Extra Goals")
                             .font(.title)
+                            .accessibilityAddTraits(.isHeader)
                         
                         LazyVGrid(columns: gridColumns, spacing: 16) {
                             ForEach(remainingGoals) { goal in

@@ -20,6 +20,7 @@ struct GoodsGoalsScreen: View {
     @Bindable private var subscriptionService = SubscriptionsService.shared
     
     @State private var good: GoodGoal? = nil
+    @State private var saveFeedbackTrigger = 0
     @State private var name: String = ""
     @State private var notes: String = ""
     @State private var price: Decimal = 0
@@ -39,6 +40,9 @@ struct GoodsGoalsScreen: View {
     
     let onNavigate: (LifeGoal) -> Void
     
+    /// Wide windows (iPad, iPhone Duo) show the goals as a grid of cards.
+    @State private var isWide = false
+    
     var body: some View {
         ZStack(alignment: .topLeading) {
             Circle()
@@ -46,7 +50,7 @@ struct GoodsGoalsScreen: View {
                 .frame(width: 400, height: 400)
                 .blur(radius: 50)
                 .offset(x: -150, y: -150)
-                .ignoresSafeArea(edges: [.top])
+                .ignoresSafeArea()
             
             ScrollViewReader { scroll in
                 List {
@@ -54,29 +58,53 @@ struct GoodsGoalsScreen: View {
                     
                     MicroGoalPaywallLink(currentCount: sortedGoods.count, goalName: String(localized: ".goods", defaultValue: "Goods"))
                     
-                    ForEach(sortedGoods) { good in
-                        HStack(alignment: .center, spacing: 20) {
-                            GoalTimeline(centered: false, color: .goods)
+                    if isWide {
+                        MicroGoalTimelineGrid(items: sortedGoods, color: .goods) { good in
                             GoodItem(good: good, collapsed: false)
+                        } actions: { good in
+                            MicroGoalMenuActions(
+                                lifeGoal: good.lifeGoal,
+                                onOpenLifeGoal: onNavigate,
+                                onEdit: {
+                                    withAnimation {
+                                        self.good = good
+                                        scroll.scrollTo("bottom", anchor: .top)
+                                    }
+                                },
+                                onDelete: {
+                                    if let index = sortedGoods.firstIndex(of: good) {
+                                        deleteGood(set: IndexSet(integer: index))
+                                    }
+                                }
+                            )
                         }
-                        .swipeActions(edge: .leading) {
-                            if let lifeGoal = good.lifeGoal {
-                                LifeGoalLinkButton {
-                                    onNavigate(lifeGoal)
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                    } else {
+                        ForEach(sortedGoods) { good in
+                            HStack(alignment: .center, spacing: 20) {
+                                GoalTimeline(centered: false, color: .goods)
+                                GoodItem(good: good, collapsed: false)
+                            }
+                            .swipeActions(edge: .leading) {
+                                if let lifeGoal = good.lifeGoal {
+                                    LifeGoalLinkButton {
+                                        onNavigate(lifeGoal)
+                                    }
+                                }
+                                
+                                EditGoalButton {
+                                    withAnimation {
+                                        self.good = good
+                                        scroll.scrollTo("bottom", anchor: .top)
+                                    }
                                 }
                             }
-                            
-                            EditGoalButton {
-                                withAnimation {
-                                    self.good = good
-                                    scroll.scrollTo("bottom", anchor: .top)
-                                }
-                            }
                         }
+                        .onDelete { deleteGood(set: $0) }
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
                     }
-                    .onDelete { deleteGood(set: $0) }
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
                     
                     if good != nil {
                         MicroDivider()
@@ -95,13 +123,12 @@ struct GoodsGoalsScreen: View {
                                 Spacer()
                                 
                                 if self.good != nil {
-                                    Button {
+                                    Button(String(localized: ".cancelEditing", defaultValue: "Cancel Editing"), systemImage: "trash") {
                                         withAnimation {
                                             self.good = nil
                                         }
-                                    } label: {
-                                        Image(systemName: "trash")
                                     }
+                                    .labelStyle(.iconOnly)
                                     .buttonStyle(.borderless)
                                     .tint(.red)
                                 }
@@ -128,20 +155,12 @@ struct GoodsGoalsScreen: View {
                             
                             DatePicker("Target Date", selection: $dueDate, displayedComponents: .date)
                             
-                            Button {
-                                let generator = UIImpactFeedbackGenerator(style: .medium)
-                                generator.impactOccurred()
-                                
-                                if let good = self.good {
-                                    updateGood(good)
-                                } else {
-                                    insertGood()
-                                }
-                                saveGood()
-                            } label: {
-                                Image(systemName: "checkmark")
+                            Button(action: submitGood) {
+                                Label(String(localized: ".save", defaultValue: "Save"), systemImage: "checkmark")
+                                    .labelStyle(.iconOnly)
                                     .frame(maxWidth: .infinity)
                             }
+                            .sensoryFeedback(.impact(weight: .medium), trigger: saveFeedbackTrigger)
                             .buttonStyle(.glass)
                             .tint(.green)
                             .disabled(name.isEmpty)
@@ -184,7 +203,23 @@ struct GoodsGoalsScreen: View {
                 resetForm()
             }
         }
+        .onGeometryChange(for: Bool.self) { proxy in
+            proxy.size.width >= 600
+        } action: { isWide in
+            self.isWide = isWide
+        }
         .navigationTitle("Goods Goals Timeline")
+    }
+    
+    private func submitGood() {
+        saveFeedbackTrigger += 1
+        
+        if let good = self.good {
+            updateGood(good)
+        } else {
+            insertGood()
+        }
+        saveGood()
     }
     
     private func insertGood() {

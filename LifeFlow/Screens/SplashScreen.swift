@@ -8,7 +8,9 @@
 import SwiftUI
 
 struct SplashScreen: View {
-    @State var isInitialState: Bool = true
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    
+    @State private var isInitialState: Bool = true
     
     let colors: [Color] = [
         .black.opacity(0.4),
@@ -60,7 +62,10 @@ struct SplashScreen: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }
-        .onAppear() {
+        .onAppear {
+            // The repeating shimmer is skipped when Reduce Motion is enabled.
+            guard reduceMotion == false else { return }
+            
             withAnimation(.linear(duration: 2.5).delay(0.25).repeatForever(autoreverses: false)) {
                 isInitialState = false
             }

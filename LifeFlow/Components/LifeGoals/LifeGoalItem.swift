@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct LifeGoalItem: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    
     @Bindable private var subscriptionService = SubscriptionsService.shared
     
     let goal: LifeGoal
@@ -15,135 +17,67 @@ struct LifeGoalItem: View {
     let onEdit: () -> Void
     let onToggleComplete: () -> Void
     let isLocked: Bool
+    /// Where the timeline goes: beside the card in the list, or across its
+    /// top, with the goal's progress, in the grid on wide windows.
+    var timeline: TimelinePlacement = .leading
     
-    // Generate random delay once per item
-    private let animationDelay = Double.random(in: 0.1...1.1)
-    private let animationDuration = Double.random(in: 10...20)
+    enum TimelinePlacement {
+        case leading, top
+    }
+    
+    /// How far along the goal is, from when it was set up to its last
+    /// target date.
+    private var progress: Double {
+        if goal.completed { return 1 }
+        let total = goal.endDate.timeIntervalSince(goal.createdAt)
+        guard total > 0 else { return 0 }
+        return Date.now.timeIntervalSince(goal.createdAt) / total
+    }
+    
+    // Generate random delay once per item (@State keeps it stable across parent re-renders)
+    @State private var animationDelay = Double.random(in: 0.1...1.1)
+    @State private var animationDuration = Double.random(in: 10...20)
     
     var body: some View {
         Button {
             onPressed()
         } label: {
-            HStack(spacing: 20) {
-                if isLocked == false {
-                    VStack {
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(.green.opacity(0.5))
-                            .frame(maxWidth: 2, maxHeight: goal.completed ? .infinity : 0)
-                            .animation(.spring(response: 0.6, dampingFraction: 0.7), value: goal.completed)
-                        
-                        Circle()
-                            .fill(goal.completed ? .green : .clear)
-                            .overlay(
-                                Circle()
-                                    .stroke(.app, lineWidth: 2)
-                                    .opacity(goal.completed ? 0 : 1)
-                            )
-                            .frame(width: 10, height: 10)
-                            .animation(.spring(response: 0.5, dampingFraction: 0.7), value: goal.completed)
-                        
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(.app.opacity(0.5))
-                            .frame(maxWidth: 2, maxHeight: goal.completed ? 0 : .infinity)
-                            .animation(.easeInOut(duration: 0.4), value: goal.completed)
-                    }
+            if timeline == .top && isLocked == false {
+                VStack(alignment: .leading, spacing: 12) {
+                    TimelineTrack(color: .app, progress: progress, completed: goal.completed)
+                    card
                 }
-                
-                VStack(alignment: .leading) {
-                    HStack(spacing: 4) {
-                        Text("From")
-                        Text(goal.startDate, format: .dateTime.month(.abbreviated).year())
-                            .bold()
-                        Text("to")
-                        Text(goal.endDate, format: .dateTime.month(.abbreviated).year())
-                            .bold()
-                    }
-                    .font(.headline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .allowsTightening(true)
-                    
-                    // Primary content (title-sized)
-                    primaryContent
-                        .if(isLocked) {
-                            $0.padding(.bottom)
-                        }
-                    
-                    // Secondary content (title2-sized)
+                .contentShape(.rect)
+            } else {
+                HStack(spacing: 20) {
                     if isLocked == false {
-                        secondaryContent
-                    }
-                    
-                    // Tertiary content (title3-sized or with spacer)
-                    if isLocked == false {
-                        tertiaryContent
-                    }
-                }
-                .padding()
-                .frame(maxWidth: .infinity, maxHeight: 300, alignment: .topLeading)
-                .background {
-                    if let place = goal.place, let image = place.image {
-                        ZStack {
-                            GoalImagePreview(data: image, maxHeight: 300)
-                            
+                        VStack {
                             RoundedRectangle(cornerRadius: 8)
-                                .fill(.black.opacity(0.6))
-                        }
-                    } else {
-                        let goalColor = if let place = goal.place, place.image == nil {
-                            Color.places
-                        } else if goal.career != nil {
-                            Color.career
-                        } else if goal.financial != nil {
-                            Color.financial
-                        } else if (goal.goods ?? []).isEmpty == false {
-                            Color.goods
-                        } else {
-                            Color.skills
-                        }
+                                .fill(.green.opacity(0.5))
+                                .frame(maxWidth: 2, maxHeight: goal.completed ? .infinity : 0)
+                                .animation(.spring(response: 0.6, dampingFraction: 0.7), value: goal.completed)
                         
-                        ZStack(alignment: .topLeading) {
                             Circle()
-                                .fill(goalColor.opacity(0.5))
-                                .frame(width: 250, height: 250)
-                                .blur(radius: 10)
-                                .phaseAnimator([false, true]) { content, phase in
-                                    content
-                                        .scaleEffect(phase ? 1.15 : 0.95)
-                                        .offset(
-                                            x: phase ? -55 : -75,
-                                            y: phase ? -75 : -95
-                                        )
-                                } animation: { phase in
-                                        .easeInOut(duration: animationDuration).delay(animationDelay)
+                                .fill(goal.completed ? .green : .clear)
+                                .overlay {
+                                    Circle()
+                                        .stroke(.app, lineWidth: 2)
+                                        .opacity(goal.completed ? 0 : 1)
                                 }
-                            
-                            
+                                .frame(width: 10, height: 10)
+                                .animation(.spring(response: 0.5, dampingFraction: 0.7), value: goal.completed)
+                        
                             RoundedRectangle(cornerRadius: 8)
-                                .fill(
-                                    LinearGradient(
-                                        colors: [
-                                            .clear,
-                                            .clear,
-                                            .clear,
-                                            .clear,
-                                            Color.app
-                                        ],
-                                       startPoint: .topLeading,
-                                       endPoint: .bottomTrailing
-                                      )
-                                )
-                                .frame(maxWidth: .infinity, maxHeight: 300)
-                            
-                            RoundedRectangle(cornerRadius: 8)
-                                .fill(.black.opacity(0.2))
+                                .fill(.app.opacity(0.5))
+                                .frame(maxWidth: 2, maxHeight: goal.completed ? 0 : .infinity)
+                                .animation(.easeInOut(duration: 0.4), value: goal.completed)
                         }
                     }
+                
+                    card
                 }
-                .clipShape(.rect(cornerRadius: 8))
+                .contentShape(.rect)
             }
-            .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .if(isLocked == false) {
@@ -151,8 +85,14 @@ struct LifeGoalItem: View {
                 Button {
                     onToggleComplete()
                 } label: {
-                    Image(systemName: goal.completed ? "arrow.uturn.backward" : "checkmark")
-                        .contentTransition(.symbolEffect(.replace))
+                    Label(
+                        goal.completed
+                            ? String(localized: ".markAsIncomplete", defaultValue: "Mark as Incomplete")
+                            : String(localized: ".markAsComplete", defaultValue: "Mark as Complete"),
+                        systemImage: goal.completed ? "arrow.uturn.backward" : "checkmark"
+                    )
+                    .labelStyle(.iconOnly)
+                    .contentTransition(.symbolEffect(.replace))
                 }
                 .tint(subscriptionService.isPremium == false ? .gray : (goal.completed ? .orange : .green))
                 .disabled(subscriptionService.isPremium == false)
@@ -160,7 +100,8 @@ struct LifeGoalItem: View {
                 Button {
                     onEdit()
                 } label: {
-                    Image(systemName: "pencil")
+                    Label(String(localized: ".edit", defaultValue: "Edit"), systemImage: "pencil")
+                        .labelStyle(.iconOnly)
                 }
                 .tint(.blue)
             }
@@ -183,6 +124,102 @@ struct LifeGoalItem: View {
             }
         })
         .colorScheme(.dark)
+    }
+    
+    private var card: some View {
+        VStack(alignment: .leading) {
+            HStack(spacing: 4) {
+                Text("From")
+                Text(goal.startDate, format: .dateTime.month(.abbreviated).year())
+                    .bold()
+                Text("to")
+                Text(goal.endDate, format: .dateTime.month(.abbreviated).year())
+                    .bold()
+            }
+            .font(.headline)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .allowsTightening(true)
+            
+            // Primary content (title-sized)
+            primaryContent
+                .if(isLocked) {
+                    $0.padding(.bottom)
+                }
+            
+            // Secondary content (title2-sized)
+            if isLocked == false {
+                secondaryContent
+            }
+            
+            // Tertiary content (title3-sized or with spacer)
+            if isLocked == false {
+                tertiaryContent
+            }
+        }
+        .padding()
+        .frame(maxWidth: .infinity, maxHeight: 300, alignment: .topLeading)
+        .background {
+            if let place = goal.place, let image = place.image {
+                ZStack {
+                    GoalImagePreview(data: image, maxHeight: 300)
+                    
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(.black.opacity(0.6))
+                }
+            } else {
+                let goalColor = if let place = goal.place, place.image == nil {
+                    Color.places
+                } else if goal.career != nil {
+                    Color.career
+                } else if goal.financial != nil {
+                    Color.financial
+                } else if (goal.goods ?? []).isEmpty == false {
+                    Color.goods
+                } else {
+                    Color.skills
+                }
+                
+                ZStack(alignment: .topLeading) {
+                    Circle()
+                        .fill(goalColor.opacity(0.5))
+                        .frame(width: 250, height: 250)
+                        .blur(radius: 10)
+                        .phaseAnimator(reduceMotion ? [false] : [false, true]) { content, phase in
+                            content
+                                .scaleEffect(phase ? 1.15 : 0.95)
+                                .offset(
+                                    x: phase ? -55 : -75,
+                                    y: phase ? -75 : -95
+                                )
+                        } animation: { phase in
+                                .easeInOut(duration: animationDuration).delay(animationDelay)
+                        }
+                    
+                    
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(
+                            LinearGradient(
+                                colors: [
+                                    .clear,
+                                    .clear,
+                                    .clear,
+                                    .clear,
+                                    Color.app
+                                ],
+                               startPoint: .topLeading,
+                               endPoint: .bottomTrailing
+                              )
+                        )
+                        .frame(maxWidth: .infinity, maxHeight: 300)
+                    
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(.black.opacity(0.2))
+                }
+            }
+        }
+        .clipShape(.rect(cornerRadius: 8))
     }
     
     @ViewBuilder
@@ -230,8 +267,8 @@ struct LifeGoalItem: View {
         (!hasPlace && !hasCareer && hasFinancial) ||
         (hasPlace && !hasCareer && !hasFinancial)
         
-        if hasPlace && hasCareer && hasFinancial {
-            CurrencyText(amount: goal.financial!.income, font: .title3)
+        if hasPlace && hasCareer, let financial = goal.financial {
+            CurrencyText(amount: financial.income, font: .title3)
             
             if (goal.goods ?? []).isEmpty == false || (goal.skills ?? []).isEmpty == false {
                 Spacer(minLength: 32)

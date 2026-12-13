@@ -11,11 +11,12 @@ struct EditGoalButton: View {
     let onPressed: () -> Void
     
     var body: some View {
-        Button {
-            onPressed()
-        } label: {
-            Image(systemName: "pencil")
-        }
+        Button(
+            String(localized: ".edit", defaultValue: "Edit"),
+            systemImage: "pencil",
+            action: onPressed
+        )
+        .labelStyle(.iconOnly)
         .tint(.blue)
     }
 }

@@ -19,6 +19,7 @@ struct PlacesGoalsScreen: View {
     @Bindable private var subscriptionService = SubscriptionsService.shared
     
     @State private var place: PlaceGoal? = nil
+    @State private var saveFeedbackTrigger = 0
     @State private var name: String = ""
     @State private var notes: String = ""
     @State private var dueDate: Date = Date()
@@ -30,11 +31,7 @@ struct PlacesGoalsScreen: View {
     }
     
     private var remainingGoals: [PlaceGoal] {
-        if places.count > 3 {
-            return Array(places[3...places.count - 1])
-        } else {
-            return []
-        }
+        Array(places.dropFirst(3))
     }
     
     private var showLockedGoals: Bool {
@@ -50,6 +47,9 @@ struct PlacesGoalsScreen: View {
     let animation: Namespace.ID
     let onNavigate: (LifeGoal) -> Void
     
+    /// Wide windows (iPad, iPhone Duo) show the goals as a grid of cards.
+    @State private var isWide = false
+    
     var body: some View {
         ZStack(alignment: .topLeading) {
             Circle()
@@ -57,7 +57,7 @@ struct PlacesGoalsScreen: View {
                 .frame(width: 400, height: 400)
                 .blur(radius: 50)
                 .offset(x: -150, y: -150)
-                .ignoresSafeArea(edges: [.top])
+                .ignoresSafeArea()
             
             ScrollViewReader { scroll in
                 List {
@@ -65,30 +65,55 @@ struct PlacesGoalsScreen: View {
                     
                     MicroGoalPaywallLink(currentCount: sortedPlaces.count, goalName: String(localized: ".places", defaultValue: "Places"))
                     
-                    ForEach(sortedPlaces) { place in
-                        HStack(alignment: .center, spacing: 20) {
-                            GoalTimeline(centered: false, color: .places)
+                    if isWide {
+                        MicroGoalTimelineGrid(items: sortedPlaces, color: .places) { place in
                             PlaceItem(place: place, isLocked: false)
-                                .matchedTransitionSource(id: place.lifeGoal?.id ?? UUID(), in: animation)
+                                .matchedTransitionSource(id: place.lifeGoal?.id ?? place.id, in: animation)
+                        } actions: { place in
+                            MicroGoalMenuActions(
+                                lifeGoal: place.lifeGoal,
+                                onOpenLifeGoal: onNavigate,
+                                onEdit: {
+                                    withAnimation {
+                                        self.place = place
+                                        scroll.scrollTo("bottom", anchor: .top)
+                                    }
+                                },
+                                onDelete: {
+                                    if let index = sortedPlaces.firstIndex(of: place) {
+                                        deletePlace(set: IndexSet(integer: index))
+                                    }
+                                }
+                            )
                         }
-                        .swipeActions(edge: .leading) {
-                            if let lifeGoal = place.lifeGoal {
-                                LifeGoalLinkButton {
-                                    onNavigate(lifeGoal)
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                    } else {
+                        ForEach(sortedPlaces) { place in
+                            HStack(alignment: .center, spacing: 20) {
+                                GoalTimeline(centered: false, color: .places)
+                                PlaceItem(place: place, isLocked: false)
+                                    .matchedTransitionSource(id: place.lifeGoal?.id ?? place.id, in: animation)
+                            }
+                            .swipeActions(edge: .leading) {
+                                if let lifeGoal = place.lifeGoal {
+                                    LifeGoalLinkButton {
+                                        onNavigate(lifeGoal)
+                                    }
+                                }
+                                
+                                EditGoalButton {
+                                    withAnimation {
+                                        self.place = place
+                                        scroll.scrollTo("bottom", anchor: .top)
+                                    }
                                 }
                             }
-                            
-                            EditGoalButton {
-                                withAnimation {
-                                    self.place = place
-                                    scroll.scrollTo("bottom", anchor: .top)
-                                }
-                            }
                         }
+                        .onDelete { deletePlace(set: $0) }
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
                     }
-                    .onDelete { deletePlace(set: $0) }
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
                     
                     if place != nil {
                         MicroDivider()
@@ -107,13 +132,12 @@ struct PlacesGoalsScreen: View {
                                 Spacer()
                                 
                                 if self.place != nil {
-                                    Button {
+                                    Button(String(localized: ".cancelEditing", defaultValue: "Cancel Editing"), systemImage: "trash") {
                                         withAnimation {
                                             self.place = nil
                                         }
-                                    } label: {
-                                        Image(systemName: "trash")
                                     }
+                                    .labelStyle(.iconOnly)
                                     .buttonStyle(.borderless)
                                     .tint(.red)
                                 }
@@ -134,20 +158,12 @@ struct PlacesGoalsScreen: View {
                             
                             DatePicker("Target Date", selection: $dueDate, displayedComponents: .date)
                             
-                            Button {
-                                let generator = UIImpactFeedbackGenerator(style: .medium)
-                                generator.impactOccurred()
-                                
-                                if let place = self.place {
-                                    updatePlace(place)
-                                } else {
-                                    insertPlace()
-                                }
-                                savePlace()
-                            } label: {
-                                Image(systemName: "checkmark")
+                            Button(action: submitPlace) {
+                                Label(String(localized: ".save", defaultValue: "Save"), systemImage: "checkmark")
+                                    .labelStyle(.iconOnly)
                                     .frame(maxWidth: .infinity)
                             }
+                            .sensoryFeedback(.impact(weight: .medium), trigger: saveFeedbackTrigger)
                             .buttonStyle(.glass)
                             .tint(.green)
                             .disabled(name.isEmpty)
@@ -205,7 +221,23 @@ struct PlacesGoalsScreen: View {
                 resetForm()
             }
         }
+        .onGeometryChange(for: Bool.self) { proxy in
+            proxy.size.width >= 600
+        } action: { isWide in
+            self.isWide = isWide
+        }
         .navigationTitle("Places Goals Timeline")
+    }
+    
+    private func submitPlace() {
+        saveFeedbackTrigger += 1
+        
+        if let place = self.place {
+            updatePlace(place)
+        } else {
+            insertPlace()
+        }
+        savePlace()
     }
     
     private func insertPlace() {

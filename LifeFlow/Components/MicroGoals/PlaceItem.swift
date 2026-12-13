@@ -21,25 +21,15 @@ struct PlaceItem: View {
                 )
             }
             
-            if isLocked == false {
-                Text(place.name)
-                    .font(.largeTitle)
-            } else {
-                
-                Text(place.name)
-                    .font(.title3)
-            }
+            Text(place.name)
+                .font(isLocked ? .title3 : .largeTitle)
             
             if isLocked == false, place.notes.isEmpty == false {
                 Text(place.notes)
                     .foregroundStyle(.secondary)
             }
             
-            if isLocked == false {
-                GoalImagePreview(data: place.image, maxHeight: .infinity)
-            } else {
-                GoalImagePreview(data: place.image, maxHeight: 100)
-            }
+            GoalImagePreview(data: place.image, maxHeight: isLocked ? 100 : .infinity)
         }
         .disabled(isLocked)
         .opacity(isLocked ? 0.5 : 1)

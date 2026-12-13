@@ -18,6 +18,7 @@ struct SkillsGoalsScreen: View {
     @Bindable private var subscriptionService = SubscriptionsService.shared
     
     @State private var skill: SkillGoal? = nil
+    @State private var saveFeedbackTrigger = 0
     @State private var name: String = ""
     @State private var notes: String = ""
     @State private var expectedOutcome: String = ""
@@ -37,6 +38,9 @@ struct SkillsGoalsScreen: View {
     
     let onNavigate: (LifeGoal) -> Void
     
+    /// Wide windows (iPad, iPhone Duo) show the goals as a grid of cards.
+    @State private var isWide = false
+    
     var body: some View {
         ZStack(alignment: .topLeading) {
             Circle()
@@ -44,7 +48,7 @@ struct SkillsGoalsScreen: View {
                 .frame(width: 400, height: 400)
                 .blur(radius: 50)
                 .offset(x: -150, y: -150)
-                .ignoresSafeArea(edges: [.top])
+                .ignoresSafeArea()
             
             ScrollViewReader { scroll in
                 List {
@@ -52,29 +56,53 @@ struct SkillsGoalsScreen: View {
                     
                     MicroGoalPaywallLink(currentCount: sortedSkills.count, goalName: String(localized: ".skills", defaultValue: "Skills"))
                     
-                    ForEach(sortedSkills) { skill in
-                        HStack(alignment: .center, spacing: 20) {
-                            GoalTimeline(centered: false, color: .skills)
+                    if isWide {
+                        MicroGoalTimelineGrid(items: sortedSkills, color: .skills) { skill in
                             SkillItem(skill: skill, collapsed: false)
+                        } actions: { skill in
+                            MicroGoalMenuActions(
+                                lifeGoal: skill.lifeGoal,
+                                onOpenLifeGoal: onNavigate,
+                                onEdit: {
+                                    withAnimation {
+                                        self.skill = skill
+                                        scroll.scrollTo("bottom", anchor: .top)
+                                    }
+                                },
+                                onDelete: {
+                                    if let index = sortedSkills.firstIndex(of: skill) {
+                                        deleteSkill(set: IndexSet(integer: index))
+                                    }
+                                }
+                            )
                         }
-                        .swipeActions(edge: .leading) {
-                            if let lifeGoal = skill.lifeGoal {
-                                LifeGoalLinkButton {
-                                    onNavigate(lifeGoal)
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                    } else {
+                        ForEach(sortedSkills) { skill in
+                            HStack(alignment: .center, spacing: 20) {
+                                GoalTimeline(centered: false, color: .skills)
+                                SkillItem(skill: skill, collapsed: false)
+                            }
+                            .swipeActions(edge: .leading) {
+                                if let lifeGoal = skill.lifeGoal {
+                                    LifeGoalLinkButton {
+                                        onNavigate(lifeGoal)
+                                    }
+                                }
+                                
+                                EditGoalButton {
+                                    withAnimation {
+                                        self.skill = skill
+                                        scroll.scrollTo("bottom", anchor: .top)
+                                    }
                                 }
                             }
-                            
-                            EditGoalButton {
-                                withAnimation {
-                                    self.skill = skill
-                                    scroll.scrollTo("bottom", anchor: .top)
-                                }
-                            }
                         }
+                        .onDelete { deleteSkill(set: $0) }
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
                     }
-                    .onDelete { deleteSkill(set: $0) }
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
                     
                     if skill != nil {
                         MicroDivider()
@@ -93,13 +121,12 @@ struct SkillsGoalsScreen: View {
                                 Spacer()
                                 
                                 if self.skill != nil {
-                                    Button {
+                                    Button(String(localized: ".cancelEditing", defaultValue: "Cancel Editing"), systemImage: "trash") {
                                         withAnimation {
                                             self.skill = nil
                                         }
-                                    } label: {
-                                        Image(systemName: "trash")
                                     }
+                                    .labelStyle(.iconOnly)
                                     .buttonStyle(.borderless)
                                     .tint(.red)
                                 }
@@ -127,20 +154,12 @@ struct SkillsGoalsScreen: View {
                             
                             DatePicker("Target Date", selection: $dueDate, displayedComponents: .date)
                             
-                            Button {
-                                let generator = UIImpactFeedbackGenerator(style: .medium)
-                                generator.impactOccurred()
-                                
-                                if let skill = self.skill {
-                                    updateSkill(skill)
-                                } else {
-                                    insertSkill()
-                                }
-                                saveSkill()
-                            } label: {
-                                Image(systemName: "checkmark")
+                            Button(action: submitSkill) {
+                                Label(String(localized: ".save", defaultValue: "Save"), systemImage: "checkmark")
+                                    .labelStyle(.iconOnly)
                                     .frame(maxWidth: .infinity)
                             }
+                            .sensoryFeedback(.impact(weight: .medium), trigger: saveFeedbackTrigger)
                             .buttonStyle(.glass)
                             .tint(.green)
                             .disabled(name.isEmpty)
@@ -179,7 +198,23 @@ struct SkillsGoalsScreen: View {
                 resetForm()
             }
         }
+        .onGeometryChange(for: Bool.self) { proxy in
+            proxy.size.width >= 600
+        } action: { isWide in
+            self.isWide = isWide
+        }
         .navigationTitle("Skills Goals Timeline")
+    }
+    
+    private func submitSkill() {
+        saveFeedbackTrigger += 1
+        
+        if let skill = self.skill {
+            updateSkill(skill)
+        } else {
+            insertSkill()
+        }
+        saveSkill()
     }
     
     private func insertSkill() {
@@ -225,7 +260,7 @@ struct SkillsGoalsScreen: View {
             
             for offset in set {
                 do {
-                    modelContext.delete(skills[offset])
+                    modelContext.delete(sortedSkills[offset])
                     try modelContext.save()
                 } catch {
                     print("Error while deleting skill: \(error)")

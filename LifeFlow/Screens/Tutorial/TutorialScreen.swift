@@ -74,6 +74,7 @@ struct TutorialPage1: View {
             })
             .opacity(animate ? 1 : 0)
             .animation(.easeOut(duration: 1).delay(0.25), value: animate)
+            .accessibilityHidden(true)
             
             Text("To create a **Life Goal**, start by setting up your **Micro Goals**. Tap the **Micro Goals** button and choose a category — **Place, Career, or Financial**. You can create up to three goals per category.")
                 .font(.body)
@@ -89,6 +90,7 @@ struct TutorialPage1: View {
                 )
                 .opacity(animate ? 1 : 0)
                 .animation(.easeOut(duration: 1).delay(0.75), value: animate)
+                .accessibilityHidden(true)
                 
                 AIMicroButton(
                     title: String(localized: ".career", defaultValue: "Career"),
@@ -98,6 +100,7 @@ struct TutorialPage1: View {
                 )
                 .opacity(animate ? 1 : 0)
                 .animation(.easeOut(duration: 1).delay(0.85), value: animate)
+                .accessibilityHidden(true)
                 
                 AIMicroButton(
                     title: String(localized: ".finances", defaultValue: "Finances"),
@@ -107,11 +110,12 @@ struct TutorialPage1: View {
                 )
                 .opacity(animate ? 1 : 0)
                 .animation(.easeOut(duration: 1).delay(0.95), value: animate)
+                .accessibilityHidden(true)
             }
             
             Spacer()
         }
-        .padding()
+        .tutorialPageLayout()
         .onAppear { animate = true }
     }
 }
@@ -136,6 +140,7 @@ struct TutorialPage2: View {
             })
             .opacity(animate ? 1 : 0)
             .animation(.easeOut(duration: 1).delay(0.5), value: animate)
+            .accessibilityHidden(true)
             
             Text("Once you’ve created your **Micro Goals**, you can link them together to create a **Life Goal**.")
                 .font(.body)
@@ -144,7 +149,7 @@ struct TutorialPage2: View {
             
             Spacer()
         }
-        .padding()
+        .tutorialPageLayout()
         .onChange(of: isActive) { oldValue, newValue in
             if newValue && animate == false { animate = true }
         }
@@ -172,6 +177,7 @@ struct TutorialPage3: View {
                 .tint(.blue)
                 .opacity(animate ? 1 : 0)
                 .animation(.easeOut(duration: 1).delay(0.5), value: animate)
+                .accessibilityHidden(true)
                 
                 RoundedRectangle(cornerRadius: 16)
                     .fill(Color.clear)
@@ -213,6 +219,7 @@ struct TutorialPage3: View {
                 .tint(.red)
                 .opacity(animate ? 1 : 0)
                 .animation(.easeOut(duration: 1).delay(0.75), value: animate)
+                .accessibilityHidden(true)
             }
 
             Text("You can swipe on both **Life Goal** and **Micro Goal** cards to reveal actions. Swipe left to **delete** or swipe right to **edit**.")
@@ -236,7 +243,7 @@ struct TutorialPage3: View {
             
             Spacer()
         }
-        .padding()
+        .tutorialPageLayout()
         .onChange(of: isActive) { oldValue, newValue in
             if newValue && animate == false { animate = true }
         }

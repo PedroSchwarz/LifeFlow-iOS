@@ -14,9 +14,15 @@ struct PrivacyButton: View {
         Button {
             privacyMode.toggle()
         } label: {
-            Image(systemName: privacyMode ? "eye" : "eye.slash")
-                .contentTransition(.symbolEffect(.replace))
+            Label(
+                privacyMode
+                    ? String(localized: ".showAmounts", defaultValue: "Show Amounts")
+                    : String(localized: ".hideAmounts", defaultValue: "Hide Amounts"),
+                systemImage: privacyMode ? "eye" : "eye.slash"
+            )
+            .contentTransition(.symbolEffect(.replace))
         }
+        .labelStyle(.iconOnly)
     }
 }
 

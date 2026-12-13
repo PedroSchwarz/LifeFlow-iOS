@@ -21,7 +21,7 @@ struct ItineraryExportView: View {
                     .foregroundStyle(.secondary)
             }
             
-            ForEach(Array(itinerary.days.enumerated()), id: \.offset) { index, day in
+            ForEach(itinerary.days.enumerated(), id: \.offset) { index, day in
                 VStack(alignment: .leading, spacing: 16) {
                     HStack(alignment: .top) {
                         Text(day.title)

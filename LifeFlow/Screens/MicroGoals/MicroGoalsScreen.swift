@@ -26,11 +26,17 @@ struct MicroGoalsScreen: View {
     @State private var subscriptionService = SubscriptionsService.shared
     @State private var path = NavigationPath()
     
+    @State private var containerWidth: CGFloat = 0
+    
     private var isNotPremium: Bool { subscriptionService.isPremium == false }
+    
+    /// Three categories per row on wide windows (iPad, iPhone Duo,
+    /// landscape), two on phones.
+    private var columnCount: Int { containerWidth >= 600 ? 3 : 2 }
     
     var body: some View {
         NavigationStack(path: $path) {
-            TabViewBackground {
+            TabViewBackground(readableWidth: 1000) {
                 List {
                     if subscriptionService.isPremium == false {
                         Button {
@@ -52,7 +58,7 @@ struct MicroGoalsScreen: View {
                         .listRowBackground(Color.clear)
                     }
                     
-                    LazyVGrid(columns: .init(repeating: .init(.flexible(), spacing: 8, alignment: .top), count: 2)) {
+                    LazyVGrid(columns: .init(repeating: .init(.flexible(), spacing: 8, alignment: .top), count: columnCount)) {
                         MicroGoalBox(
                             title: String(localized: ".places", defaultValue: "Places"),
                             subtitle: String(localized: ".whereYouWantToGoOrLive", defaultValue: "Where you want to go or live."),
@@ -129,40 +135,63 @@ struct MicroGoalsScreen: View {
                     }
                 }
                 .navigationDestination(for: MicroGoalsRoutes.self) { route in
-                    switch route {
-                    case .placesGoals:
-                        PlacesGoalsScreen(animation: animation) {
-                            path.append(MicroGoalsRoutes.lifeGoalDetails($0))
+                    Group {
+                        switch route {
+                        case .placesGoals:
+                            PlacesGoalsScreen(animation: animation) {
+                                path.append(MicroGoalsRoutes.lifeGoalDetails($0))
+                            }
+                            .readableScrollContent(maxWidth: 1100)
+                        case .careerGoals:
+                            CareerGoalsScreen(animation: animation) {
+                                path.append(MicroGoalsRoutes.lifeGoalDetails($0))
+                            }
+                            .readableScrollContent(maxWidth: 1100)
+                        case .financialGoals:
+                            FinancialGoalsScreen(animation: animation) {
+                                path.append(MicroGoalsRoutes.lifeGoalDetails($0))
+                            }
+                            .readableScrollContent(maxWidth: 1100)
+                        case .goodsGoals:
+                            GoodsGoalsScreen {
+                                path.append(MicroGoalsRoutes.lifeGoalDetails($0))
+                            }
+                            .readableScrollContent(maxWidth: 1100)
+                        case .skillsGoals:
+                            SkillsGoalsScreen {
+                                path.append(MicroGoalsRoutes.lifeGoalDetails($0))
+                            }
+                            .readableScrollContent(maxWidth: 1100)
+                        case .saveLifeGoal(let goal):
+                            SaveLifeGoalScreen(goal: goal)
+                                .readableScrollContent()
+                        case .lifeGoalDetails(let goal):
+                            LifeGoalDetailsScreen(
+                                goal: goal,
+                                onEdit: { path.append(MicroGoalsRoutes.saveLifeGoal(goal)) }
+                            )
+                            .navigationTransition(.zoom(sourceID: goal.id, in: animation))
+                        case .aiSuggestions:
+                            AISuggestionsScreen()
+                                .readableScrollContent()
                         }
-                    case .careerGoals:
-                        CareerGoalsScreen(animation: animation) {
-                            path.append(MicroGoalsRoutes.lifeGoalDetails($0))
-                        }
-                    case .financialGoals:
-                        FinancialGoalsScreen(animation: animation) {
-                            path.append(MicroGoalsRoutes.lifeGoalDetails($0))
-                        }
-                    case .goodsGoals:
-                        GoodsGoalsScreen {
-                            path.append(MicroGoalsRoutes.lifeGoalDetails($0))
-                        }
-                    case .skillsGoals:
-                        SkillsGoalsScreen {
-                            path.append(MicroGoalsRoutes.lifeGoalDetails($0))
-                        }
-                    case .saveLifeGoal(let goal):
-                        SaveLifeGoalScreen(goal: goal)
-                    case .lifeGoalDetails(let goal):
-                        LifeGoalDetailsScreen(
-                            goal: goal,
-                            onEdit: { path.append(MicroGoalsRoutes.saveLifeGoal(goal)) }
-                        )
-                        .navigationTransition(.zoom(sourceID: goal.id, in: animation))
-                    case .aiSuggestions:
-                        AISuggestionsScreen()
                     }
                 }
             }
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.width
+            } action: { width in
+                containerWidth = width
+            }
+            #if DEBUG
+            .task {
+                let routes: [String: MicroGoalsRoutes] = [
+                    "places": .placesGoals, "career": .careerGoals, "financial": .financialGoals,
+                    "goods": .goodsGoals, "skills": .skillsGoals, "ai": .aiSuggestions
+                ]
+                if let route = DemoData.route, let destination = routes[route] { path.append(destination) }
+            }
+            #endif
             .navigationTitle("Micro Goals")
             .navigationSubtitle("Organize your micro goals and link them together over time.")
         }
@@ -171,4 +200,5 @@ struct MicroGoalsScreen: View {
 
 #Preview {
     MicroGoalsScreen()
+        .environment(AppViewModel(localAuthService: .init()))
 }

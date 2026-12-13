@@ -25,15 +25,17 @@ struct GoalImagePicker: View {
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.glass)
-            .onChange(of: selectedImage) { _, value in
-                Task {
-                    guard let data = try await value?.loadTransferable(type: Data.self),
-                          let uiImage = UIImage(data: data),
-                          let compressed = uiImage.compressedData()
-                    else { return }
-                    
-                    onImageSelected(compressed)
-                }
+            // `task(id:)` cancels an in-flight load when a newer image is picked, so a slow,
+            // stale load can't overwrite the latest selection.
+            .task(id: selectedImage) {
+                guard let selectedImage,
+                      let data = try? await selectedImage.loadTransferable(type: Data.self),
+                      Task.isCancelled == false,
+                      let uiImage = UIImage(data: data),
+                      let compressed = uiImage.compressedData()
+                else { return }
+                
+                onImageSelected(compressed)
             }
             
             if data != nil || selectedImage != nil {
@@ -41,7 +43,8 @@ struct GoalImagePicker: View {
                     selectedImage = nil
                     onImageSelected(nil)
                 } label: {
-                    Image(systemName: "xmark")
+                    Label(String(localized: ".removeImage", defaultValue: "Remove Image"), systemImage: "xmark")
+                        .labelStyle(.iconOnly)
                 }
                 .buttonStyle(.glass)
                 .tint(.red)

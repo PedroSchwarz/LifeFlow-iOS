@@ -18,6 +18,9 @@ struct CareerInsightsSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var state: GenerationState = .loading
+    /// Bumped by "Try Again" to restart generation via `.task(id:)`, so the
+    /// request is tied to the sheet's lifetime and cancelled on dismiss.
+    @State private var generationAttempt = 0
 
     private let service = AICareerInsightsService.shared
 
@@ -49,7 +52,7 @@ struct CareerInsightsSheet: View {
         }
         .presentationDetents([.medium, .large])
         .presentationDragIndicator(.visible)
-        .task {
+        .task(id: generationAttempt) {
             await generate()
         }
     }
@@ -80,7 +83,7 @@ struct CareerInsightsSheet: View {
             Text("Try again in a moment.")
         } actions: {
             Button("Try Again") {
-                Task { await generate() }
+                generationAttempt += 1
             }
             .buttonStyle(.glass)
         }
@@ -96,7 +99,7 @@ struct CareerInsightsSheet: View {
 
                 section(title: String(localized: ".topCountries", defaultValue: "Top Countries & Salaries"), icon: "globe") {
                     VStack(alignment: .leading, spacing: 16) {
-                        ForEach(Array(insights.topCountries.enumerated()), id: \.offset) { _, country in
+                        ForEach(insights.topCountries.enumerated(), id: \.offset) { _, country in
                             VStack(alignment: .leading, spacing: 6) {
                                 HStack(alignment: .firstTextBaseline) {
                                     Text(country.country)
@@ -120,7 +123,7 @@ struct CareerInsightsSheet: View {
                 if !insights.topRequirements.isEmpty {
                     section(title: String(localized: ".trendsAndTips", defaultValue: "Trends & Tips"), icon: "chart.line.uptrend.xyaxis") {
                         VStack(alignment: .leading, spacing: 10) {
-                            ForEach(Array(insights.topRequirements.enumerated()), id: \.offset) { _, requirement in
+                            ForEach(insights.topRequirements.enumerated(), id: \.offset) { _, requirement in
                                 HStack(alignment: .top, spacing: 8) {
                                     Image(systemName: "checkmark.circle.fill")
                                         .foregroundStyle(.career)
@@ -136,7 +139,7 @@ struct CareerInsightsSheet: View {
                 if !insights.progressionTips.isEmpty {
                     section(title: String(localized: ".howToGetThere", defaultValue: "How to Get There"), icon: "arrow.up.right") {
                         VStack(alignment: .leading, spacing: 12) {
-                            ForEach(Array(insights.progressionTips.enumerated()), id: \.offset) { index, tip in
+                            ForEach(insights.progressionTips.enumerated(), id: \.offset) { index, tip in
                                 HStack(alignment: .top, spacing: 8) {
                                     Text("\(index + 1).")
                                         .font(.subheadline.weight(.semibold))
@@ -183,11 +186,10 @@ struct CareerInsightsSheet: View {
 
     // MARK: - Helpers
 
+    /// Always groups with "," (matching the previous NumberFormatter setup) without
+    /// allocating a formatter on every call.
     private func formatted(_ value: Int) -> String {
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .decimal
-        formatter.groupingSeparator = ","
-        return formatter.string(from: NSNumber(value: value)) ?? "\(value)"
+        value.formatted(.number.grouping(.automatic).locale(Locale(identifier: "en_US")))
     }
 
     @MainActor
@@ -196,6 +198,8 @@ struct CareerInsightsSheet: View {
         do {
             let insights = try await service.generate(for: target, priorPaths: priorPaths)
             state = .loaded(insights)
+        } catch is CancellationError {
+            // Sheet was dismissed or a retry superseded this attempt.
         } catch {
             #if DEBUG
             print("Career insights generation error: \(error)")

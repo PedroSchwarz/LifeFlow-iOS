@@ -13,6 +13,8 @@ struct MicroGoalBox: View {
     let color: Color
     let onNavigate: () -> Void
     
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    
     @State private var circleScale: CGFloat = 1.0
     @State private var circleOffset: CGSize = .zero
     @State private var animateScale: Bool = false
@@ -62,6 +64,9 @@ struct MicroGoalBox: View {
             withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) {
                 circleOffset = CGSize(width: randomX, height: randomY)
             }
+            
+            // Skip the infinite pulsing animations when Reduce Motion is enabled.
+            guard reduceMotion == false else { return }
             
             // Start infinite pulsing animation for scale with dynamic delay (more aggressive)
             let scaleDuration: Double = 1.6

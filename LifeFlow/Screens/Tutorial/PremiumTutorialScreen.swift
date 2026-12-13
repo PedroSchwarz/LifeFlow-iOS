@@ -78,6 +78,7 @@ struct PremiumTutorialPage1: View {
             })
             .opacity(animate ? 1 : 0)
             .animation(.easeOut(duration: 1).delay(0.25), value: animate)
+            .accessibilityHidden(true)
             
             Text("Unlock unlimited **Life** and **Micro Goals**, gain access to two new **Micro Goal** categories — **Skills** and **Goods** — and use advanced search features.")
                 .font(.body)
@@ -93,6 +94,7 @@ struct PremiumTutorialPage1: View {
                 )
                 .opacity(animate ? 1 : 0)
                 .animation(.easeOut(duration: 1).delay(0.75), value: animate)
+                .accessibilityHidden(true)
                 
                 AIMicroButton(
                     title: String(localized: "Skills", defaultValue: "Skills"),
@@ -102,11 +104,12 @@ struct PremiumTutorialPage1: View {
                 )
                 .opacity(animate ? 1 : 0)
                 .animation(.easeOut(duration: 1).delay(0.85), value: animate)
+                .accessibilityHidden(true)
             }
             
             Spacer()
         }
-        .padding()
+        .tutorialPageLayout()
         .onAppear { animate = true }
     }
 }
@@ -131,6 +134,7 @@ struct PremiumTutorialPage2: View {
             })
             .opacity(animate ? 1 : 0)
             .animation(.easeOut(duration: 1).delay(0.5), value: animate)
+            .accessibilityHidden(true)
             
             HStack(spacing: 40) {
                 Button { } label: {
@@ -142,6 +146,7 @@ struct PremiumTutorialPage2: View {
                 .tint(.green)
                 .opacity(animate ? 1 : 0)
                 .animation(.easeOut(duration: 1).delay(0.75), value: animate)
+                .accessibilityHidden(true)
                 
                 RoundedRectangle(cornerRadius: 16)
                     .fill(Color.clear)
@@ -183,6 +188,7 @@ struct PremiumTutorialPage2: View {
                 .tint(.red)
                 .opacity(animate ? 1 : 0)
                 .animation(.easeOut(duration: 1).delay(1), value: animate)
+                .accessibilityHidden(true)
             }
             
             Text("Unsure where to start? Let the **AI Assistant** suggest goals for you. Simply describe your idea, choose the goal type, and review the suggestions. Swipe left to **dismiss** or right to **accept**.")
@@ -192,7 +198,7 @@ struct PremiumTutorialPage2: View {
             
             Spacer()
         }
-        .padding()
+        .tutorialPageLayout()
         .onChange(of: isActive) { oldValue, newValue in
             if newValue && animate == false { animate = true }
         }
@@ -218,6 +224,7 @@ struct PremiumTutorialPage3: View {
                 .tint(.green)
                 .opacity(animate ? 1 : 0)
                 .animation(.easeOut(duration: 1).delay(0.5), value: animate)
+                .accessibilityHidden(true)
                 
                 RoundedRectangle(cornerRadius: 16)
                     .fill(Color.clear)
@@ -245,6 +252,7 @@ struct PremiumTutorialPage3: View {
                 .tint(.app)
                 .opacity(animate ? 1 : 0)
                 .animation(.easeOut(duration: 1).delay(0.75), value: animate)
+                .accessibilityHidden(true)
                 
                 RoundedRectangle(cornerRadius: 16)
                     .fill(Color.clear)
@@ -268,7 +276,7 @@ struct PremiumTutorialPage3: View {
             
             Spacer()
         }
-        .padding()
+        .tutorialPageLayout()
         .onChange(of: isActive) { oldValue, newValue in
             if newValue && animate == false { animate = true }
         }
@@ -298,6 +306,7 @@ struct PremiumTutorialPage4: View {
             })
             .opacity(animate ? 1 : 0)
             .animation(.easeOut(duration: 1).delay(0.5), value: animate)
+            .accessibilityHidden(true)
            
             
             Text("Want to plan a trip? From your **Life Goal** screen, tap the Map button to automatically select the most relevant destination based on your goal details, or search for a specific place. Enter your trip duration and desired activities, then tap **Generate Itinerary** to receive a detailed plan ready to share with friends and family.")
@@ -321,7 +330,7 @@ struct PremiumTutorialPage4: View {
             
             Spacer()
         }
-        .padding()
+        .tutorialPageLayout()
         .onChange(of: isActive) { oldValue, newValue in
             if newValue && animate == false { animate = true }
         }

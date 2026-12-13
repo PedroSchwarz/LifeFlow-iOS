@@ -22,17 +22,34 @@ struct LifeFlowApp: App {
             SkillGoal.self,
             LifeGoal.self
         ])
-        let modelConfiguration = ModelConfiguration(
+        var modelConfiguration = ModelConfiguration(
             schema: schema,
             isStoredInMemoryOnly: false,
             cloudKitDatabase: .automatic
         )
+        
+        #if DEBUG
+        // Screenshot mode: keep sample data in memory so it never reaches iCloud.
+        if DemoData.isEnabled {
+            modelConfiguration = ModelConfiguration(
+                schema: schema,
+                isStoredInMemoryOnly: true,
+                cloudKitDatabase: .none
+            )
+        }
+        #endif
 
         do {
             let container = try ModelContainer(for: schema, configurations: [modelConfiguration])
             
             // Enable automatic merging of external changes
             container.mainContext.autosaveEnabled = true
+            
+            #if DEBUG
+            if DemoData.isEnabled {
+                DemoData.seed(into: container.mainContext)
+            }
+            #endif
             
             return container
         } catch {
@@ -42,24 +59,40 @@ struct LifeFlowApp: App {
 
     var body: some Scene {
         WindowGroup {
-            Group {
-                if viewModel.isLoading {
-                    SplashScreen()
-                } else if viewModel.isAuthenticated {
-                    HomeScreen()
-                        .environment(viewModel)
-                } else {
-                    UnlockAppScreen {
-                        Task {
-                            await viewModel.authenticate()
-                        }
+            #if DEBUG
+            // Launch with `-StoreShot 1` (to 6) to show an App Store page, or
+            // `-StoreExport YES` to write them all as PNGs.
+            if StoreExport.isRequested {
+                StoreExportScreen()
+            } else if let page = StorePage.launched {
+                StorePageScreen(page: page)
+            } else {
+                app
+            }
+            #else
+            app
+            #endif
+        }
+        .modelContainer(sharedModelContainer)
+    }
+
+    private var app: some View {
+        Group {
+            if viewModel.isLoading {
+                SplashScreen()
+            } else if viewModel.isAuthenticated {
+                HomeScreen()
+                    .environment(viewModel)
+            } else {
+                UnlockAppScreen {
+                    Task {
+                        await viewModel.authenticate()
                     }
                 }
             }
-            .task {
-                await viewModel.authenticate()
-            }
         }
-        .modelContainer(sharedModelContainer)
+        .task {
+            await viewModel.authenticate()
+        }
     }
 }

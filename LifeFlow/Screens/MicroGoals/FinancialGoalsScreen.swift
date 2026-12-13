@@ -20,6 +20,7 @@ struct FinancialGoalsScreen: View {
     @Bindable private var subscriptionService = SubscriptionsService.shared
     
     @State private var milestone: FinancialGoal? = nil
+    @State private var saveFeedbackTrigger = 0
     @State private var notes: String = ""
     @State private var income: Decimal = 0
     @State private var incomeFrequency: IncomeFrequency = .monthly
@@ -33,11 +34,7 @@ struct FinancialGoalsScreen: View {
     }
     
     private var remainingGoals: [FinancialGoal] {
-        if financial.count > 3 {
-            return Array(financial[3...financial.count - 1])
-        } else {
-            return []
-        }
+        Array(financial.dropFirst(3))
     }
     
     private var showLockedGoals: Bool {
@@ -53,6 +50,9 @@ struct FinancialGoalsScreen: View {
     let animation: Namespace.ID
     let onNavigate: (LifeGoal) -> Void
     
+    /// Wide windows (iPad, iPhone Duo) show the goals as a grid of cards.
+    @State private var isWide = false
+    
     var body: some View {
         ZStack(alignment: .topLeading) {
             Circle()
@@ -60,7 +60,7 @@ struct FinancialGoalsScreen: View {
                 .frame(width: 400, height: 400)
                 .blur(radius: 50)
                 .offset(x: -150, y: -150)
-                .ignoresSafeArea(edges: [.top])
+                .ignoresSafeArea()
             
             ScrollViewReader { scroll in
                 List {
@@ -68,30 +68,55 @@ struct FinancialGoalsScreen: View {
                     
                     MicroGoalPaywallLink(currentCount: sortedFinancial.count, goalName: String(localized: ".finances", defaultValue: "Financial"))
                     
-                    ForEach(sortedFinancial) { milestone in
-                        HStack(alignment: .center, spacing: 20) {
-                            GoalTimeline(centered: false, color: .financial)
+                    if isWide {
+                        MicroGoalTimelineGrid(items: sortedFinancial, color: .financial) { milestone in
                             FinancialItem(financial: milestone, isLocked: false)
-                                .matchedTransitionSource(id: milestone.lifeGoal?.id ?? UUID(), in: animation)
+                                .matchedTransitionSource(id: milestone.lifeGoal?.id ?? milestone.id, in: animation)
+                        } actions: { milestone in
+                            MicroGoalMenuActions(
+                                lifeGoal: milestone.lifeGoal,
+                                onOpenLifeGoal: onNavigate,
+                                onEdit: {
+                                    withAnimation {
+                                        self.milestone = milestone
+                                        scroll.scrollTo("bottom", anchor: .top)
+                                    }
+                                },
+                                onDelete: {
+                                    if let index = sortedFinancial.firstIndex(of: milestone) {
+                                        deleteMilestone(set: IndexSet(integer: index))
+                                    }
+                                }
+                            )
                         }
-                        .swipeActions(edge: .leading) {
-                            if let lifeGoal = milestone.lifeGoal {
-                                LifeGoalLinkButton {
-                                    onNavigate(lifeGoal)
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
+                    } else {
+                        ForEach(sortedFinancial) { milestone in
+                            HStack(alignment: .center, spacing: 20) {
+                                GoalTimeline(centered: false, color: .financial)
+                                FinancialItem(financial: milestone, isLocked: false)
+                                    .matchedTransitionSource(id: milestone.lifeGoal?.id ?? milestone.id, in: animation)
+                            }
+                            .swipeActions(edge: .leading) {
+                                if let lifeGoal = milestone.lifeGoal {
+                                    LifeGoalLinkButton {
+                                        onNavigate(lifeGoal)
+                                    }
+                                }
+                                
+                                EditGoalButton {
+                                    withAnimation {
+                                        self.milestone = milestone
+                                        scroll.scrollTo("bottom", anchor: .top)
+                                    }
                                 }
                             }
-                            
-                            EditGoalButton {
-                                withAnimation {
-                                    self.milestone = milestone
-                                    scroll.scrollTo("bottom", anchor: .top)
-                                }
-                            }
                         }
+                        .onDelete { deleteMilestone(set: $0) }
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
                     }
-                    .onDelete { deleteMilestone(set: $0) }
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
                     
                     if milestone != nil { MicroDivider() }
                     
@@ -122,13 +147,12 @@ struct FinancialGoalsScreen: View {
                                 Spacer()
 
                                 if self.milestone != nil {
-                                    Button {
+                                    Button(String(localized: ".cancelEditing", defaultValue: "Cancel Editing"), systemImage: "trash") {
                                         withAnimation {
                                             self.milestone = nil
                                         }
-                                    } label: {
-                                        Image(systemName: "trash")
                                     }
+                                    .labelStyle(.iconOnly)
                                     .buttonStyle(.borderless)
                                     .tint(.red)
                                 }
@@ -163,21 +187,12 @@ struct FinancialGoalsScreen: View {
                             
                             DatePicker("Target Date", selection: $dueDate, displayedComponents: .date)
                             
-                            Button {
-                                let generator = UIImpactFeedbackGenerator(style: .medium)
-                                generator.impactOccurred()
-                                
-                                if let milestone = self.milestone {
-                                    updateMilestone(milestone)
-                                } else {
-                                    insertMilestone()
-                                }
-                                
-                                saveMilestone()
-                            } label: {
-                                Image(systemName: "checkmark")
+                            Button(action: submitMilestone) {
+                                Label(String(localized: ".save", defaultValue: "Save"), systemImage: "checkmark")
+                                    .labelStyle(.iconOnly)
                                     .frame(maxWidth: .infinity)
                             }
+                            .sensoryFeedback(.impact(weight: .medium), trigger: saveFeedbackTrigger)
                             .buttonStyle(.glass)
                             .tint(.green)
                             .disabled(income <= 0)
@@ -242,7 +257,24 @@ struct FinancialGoalsScreen: View {
                 resetForm()
             }
         }
+        .onGeometryChange(for: Bool.self) { proxy in
+            proxy.size.width >= 600
+        } action: { isWide in
+            self.isWide = isWide
+        }
         .navigationTitle("Financial Milestones Goals Timeline")
+    }
+    
+    private func submitMilestone() {
+        saveFeedbackTrigger += 1
+        
+        if let milestone = self.milestone {
+            updateMilestone(milestone)
+        } else {
+            insertMilestone()
+        }
+
+        saveMilestone()
     }
     
     private func insertMilestone() {

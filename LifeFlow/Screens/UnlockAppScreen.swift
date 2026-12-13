@@ -10,6 +10,8 @@ import SwiftUI
 struct UnlockAppScreen: View {
     let onUnlock: () -> Void
     
+    @State private var unlockFeedbackTrigger: Bool = false
+    
     var body: some View {
         VStack(spacing: 20) {
             Text("Tap the **Unlock App** button to access your data")
@@ -17,9 +19,7 @@ struct UnlockAppScreen: View {
                 .tracking(1)
             
             Button {
-                let generator = UIImpactFeedbackGenerator(style: .medium)
-                generator.impactOccurred()
-                
+                unlockFeedbackTrigger.toggle()
                 onUnlock()
             } label: {
                 Text("Unlock App")
@@ -27,6 +27,7 @@ struct UnlockAppScreen: View {
                     .padding(.horizontal)
             }
             .buttonStyle(.glass)
+            .sensoryFeedback(.impact(weight: .medium), trigger: unlockFeedbackTrigger)
         }
         .padding()
     }

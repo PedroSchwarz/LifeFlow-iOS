@@ -10,7 +10,7 @@ import SwiftUI
 struct LifeGoalDetailsSection<Content: View>: View {
     let color: Color
     let title: String
-    @ViewBuilder let content: () -> Content
+    @ViewBuilder let content: Content
     
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -25,7 +25,7 @@ struct LifeGoalDetailsSection<Content: View>: View {
                 Spacer()
             }
             
-            content()
+            content
         }
     }
 }

@@ -15,7 +15,7 @@ struct SubscriptionSheet: View {
     @State private var showError = false
     
     var body: some View {
-        NavigationView {
+        NavigationStack {
             ZStack {
                 if let product = subscriptionService.product {
                     subscriptionContent(for: product)
@@ -62,6 +62,7 @@ struct SubscriptionSheet: View {
                 // Header
                 VStack(spacing: 12) {
                     Image(.lifeFlow)
+                        .accessibilityHidden(true)
                     
                     Text("LifeFlow Premium")
                         .font(.title.bold())
@@ -204,19 +205,14 @@ struct SubscriptionSheet: View {
                         .font(.callout)
                         .foregroundStyle(.secondary)
                     
-                    if let monthlyPrice = calculateMonthlyPrice(from: product.price, with: product.priceFormatStyle.locale) {
-                        Text("Only \(monthlyPrice)/month")
-                            .font(.caption)
-                            .foregroundStyle(.green)
-                            .padding(.top, 16)
-                    }
+                    Text("Only \(monthlyPrice(for: product))/month")
+                        .font(.caption)
+                        .foregroundStyle(.green)
+                        .padding(.top, 16)
                 }
                 
                 // Purchase Button
                 Button {
-                    let generator = UIImpactFeedbackGenerator(style: .medium)
-                    generator.impactOccurred()
-                    
                     Task {
                         await purchase(product)
                     }
@@ -233,6 +229,9 @@ struct SubscriptionSheet: View {
                 }
                 .buttonStyle(.glassProminent)
                 .disabled(isPurchasing)
+                .sensoryFeedback(.impact(weight: .medium), trigger: isPurchasing) { _, isPurchasing in
+                    isPurchasing
+                }
                 
                 // Terms
                 VStack(spacing: 4) {
@@ -313,12 +312,8 @@ struct SubscriptionSheet: View {
         }
     }
     
-    private func calculateMonthlyPrice(from annualPrice: Decimal, with locale: Locale) -> String? {
-        let monthlyPrice = annualPrice / 12
-        let formatter = NumberFormatter()
-        formatter.numberStyle = .currency
-        formatter.locale = locale
-        return formatter.string(from: monthlyPrice as NSNumber)
+    private func monthlyPrice(for product: Product) -> String {
+        (product.price / 12).formatted(product.priceFormatStyle)
     }
 }
 

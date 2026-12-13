@@ -56,13 +56,34 @@ enum StoreDevice: String, CaseIterable {
         }
     }
 
-    /// The screen's corner radius.
+    /// The screen's corner radius, as in the simulator's screen masks.
     var cornerRadius: CGFloat {
         switch self {
         case .iPhone, .iPhoneMedium: 62
-        case .duoFolded, .duoUnfolded: 40
+        case .duoFolded: 59
+        case .duoUnfolded: 56
         case .iPad: 20
         }
+    }
+
+    /// Each corner of the screen. Folded, the iPhone Duo's screen has
+    /// tight corners along the spine, on the left.
+    var cornerRadii: RectangleCornerRadii {
+        if self == .duoFolded {
+            return RectangleCornerRadii(topLeading: 8, bottomLeading: 8, bottomTrailing: 59, topTrailing: 59)
+        }
+        return RectangleCornerRadii(topLeading: cornerRadius, bottomLeading: cornerRadius, bottomTrailing: cornerRadius, topTrailing: cornerRadius)
+    }
+
+    /// Folded, the iPhone Duo's camera is a cutout in the top right corner,
+    /// with the time and icons in a column under it. The app fills the
+    /// screen and keeps its content clear of that column.
+    var hasSideStatus: Bool { self == .duoFolded }
+
+    /// What the app keeps clear of when it fills the screen (the folded
+    /// Duo's status column), as its safe area.
+    var screenSafeArea: UIEdgeInsets? {
+        hasSideStatus ? UIEdgeInsets(top: 20, left: 0, bottom: 16, right: 64) : nil
     }
 
     var bezel: CGFloat {
@@ -168,36 +189,52 @@ private struct DeviceFrame<Screen: View>: View {
     @ViewBuilder let screen: Screen
 
     var body: some View {
-        let outerRadius = device.cornerRadius + device.bezel
-        VStack(spacing: 0) {
-            StatusBar(device: device)
+        let outer = device.cornerRadii.grown(by: device.bezel)
+        content
+            .frame(width: device.size.width, height: device.size.height)
+            .background(background)
+            .padding(device.bezel)
+            .overlay {
+                Bezel(radii: device.cornerRadii, width: device.bezel)
+                    .fill(.black, style: FillStyle(eoFill: true))
+            }
+            .overlay(alignment: .top) { camera }
+            .overlay {
+                UnevenRoundedRectangle(cornerRadii: outer, style: .continuous)
+                    .strokeBorder(.white.opacity(0.3), lineWidth: 2)
+            }
+            .clipShape(UnevenRoundedRectangle(cornerRadii: outer, style: .continuous))
+            .shadow(color: .black.opacity(0.35), radius: 30, y: 18)
+    }
+
+    /// The screen between a status bar and the home indicator, or, on the
+    /// folded Duo, filling the screen beside the status column.
+    @ViewBuilder private var content: some View {
+        if device.hasSideStatus {
             screen
                 .environment(\.horizontalSizeClass, device.sizeClass)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-            Capsule()
-                .fill(.black)
-                .frame(width: device == .iPad ? 300 : 140, height: 5)
-                .frame(height: 22)
+                .overlay(alignment: .topTrailing) { SideStatus() }
+        } else {
+            VStack(spacing: 0) {
+                StatusBar(device: device)
+                screen
+                    .environment(\.horizontalSizeClass, device.sizeClass)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                Capsule()
+                    .fill(.black)
+                    .frame(width: device == .iPad ? 300 : 140, height: 5)
+                    .frame(height: 22)
+            }
         }
-        .frame(width: device.size.width, height: device.size.height)
-        .background(background)
-        .padding(device.bezel)
-        .overlay {
-            Bezel(cornerRadius: device.cornerRadius, width: device.bezel)
-                .fill(.black, style: FillStyle(eoFill: true))
-        }
-        .overlay(alignment: .top) { camera }
-        .overlay {
-            RoundedRectangle(cornerRadius: outerRadius, style: .continuous)
-                .strokeBorder(.white.opacity(0.3), lineWidth: 2)
-        }
-        .clipShape(.rect(cornerRadius: outerRadius, style: .continuous))
-        .shadow(color: .black.opacity(0.35), radius: 30, y: 18)
     }
 
-    /// The Dynamic Island on iPhone; a lens in the frame elsewhere.
+    /// The Dynamic Island on iPhone; a lens in the frame elsewhere. The
+    /// folded Duo's camera is in its status column.
     @ViewBuilder private var camera: some View {
-        if device.hasIsland {
+        if device.hasSideStatus {
+            EmptyView()
+        } else if device.hasIsland {
             Capsule()
                 .fill(.black)
                 .frame(width: 126, height: 37)
@@ -211,17 +248,54 @@ private struct DeviceFrame<Screen: View>: View {
     }
 }
 
-/// A rounded frame of `width` around a screen with `cornerRadius`
-/// corners; filled even-odd, the screen is a hole.
+/// A rounded frame of `width` around a screen with `radii` corners;
+/// filled even-odd, the screen is a hole.
 private nonisolated struct Bezel: Shape {
-    let cornerRadius: CGFloat
+    let radii: RectangleCornerRadii
     let width: CGFloat
 
     func path(in rect: CGRect) -> Path {
         var path = Path()
-        path.addRoundedRect(in: rect, cornerSize: CGSize(width: cornerRadius + width, height: cornerRadius + width), style: .continuous)
-        path.addRoundedRect(in: rect.insetBy(dx: width, dy: width), cornerSize: CGSize(width: cornerRadius, height: cornerRadius), style: .continuous)
+        path.addPath(UnevenRoundedRectangle(cornerRadii: radii.grown(by: width), style: .continuous).path(in: rect))
+        path.addPath(UnevenRoundedRectangle(cornerRadii: radii, style: .continuous).path(in: rect.insetBy(dx: width, dy: width)))
         return path
+    }
+}
+
+private extension RectangleCornerRadii {
+    /// The radii of a shape `amount` larger all round.
+    nonisolated func grown(by amount: CGFloat) -> RectangleCornerRadii {
+        RectangleCornerRadii(
+            topLeading: topLeading + amount,
+            bottomLeading: bottomLeading + amount,
+            bottomTrailing: bottomTrailing + amount,
+            topTrailing: topTrailing + amount
+        )
+    }
+}
+
+/// The folded iPhone Duo's camera cutout in the top right corner, with
+/// the time and icons stacked under it, as the device shows them.
+private struct SideStatus: View {
+    var body: some View {
+        VStack(spacing: 8) {
+            Circle()
+                .fill(.black)
+                .frame(width: 37, height: 37)
+            Text("9:41")
+                .font(.system(size: 15, weight: .semibold))
+                .padding(.top, 4)
+            Image(systemName: "wifi")
+                .font(.system(size: 15, weight: .semibold))
+            Image(systemName: "battery.100percent")
+                .font(.system(size: 19))
+        }
+        .foregroundStyle(.black)
+        .frame(width: 60)
+        // The cutout's center sits 49 points from the right and 48 down.
+        .padding(.top, 29.5)
+        .padding(.trailing, 19)
+        .allowsHitTesting(false)
     }
 }
 
@@ -958,11 +1032,17 @@ enum StoreExport {
         let root = URL.documentsDirectory.appending(path: "StoreScreenshots")
         try? FileManager.default.removeItem(at: root)
         var phoneSnapshots: [StorePage: UIImage] = [:]
-        for device in StoreDevice.allCases {
+        // `-StoreDevice duoFolded` (or another case) writes only that size,
+        // without the banners.
+        let only = UserDefaults.standard.string(forKey: "StoreDevice").flatMap(StoreDevice.init(rawValue:))
+        for device in StoreDevice.allCases where only == nil || only == device {
             let folder = root.appending(path: device.folder)
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            // Between the status bar and the home indicator.
-            let screenSize = CGSize(width: device.size.width, height: device.size.height - device.statusBarHeight - 22)
+            // Between the status bar and the home indicator, or the whole
+            // screen on the folded Duo.
+            let screenSize = device.hasSideStatus
+                ? device.size
+                : CGSize(width: device.size.width, height: device.size.height - device.statusBarHeight - 22)
             for page in StorePage.allCases {
                 var drawnSize = screenSize
                 drawnSize.height += page.extraHeight(for: device)
@@ -973,6 +1053,7 @@ enum StoreExport {
                     sizeClass: device.sizeClass,
                     // Map tiles take longer.
                     settle: .seconds(page == .itinerary ? 15 : 4),
+                    safeArea: device.screenSafeArea,
                     in: scene
                 )
                 if device == .iPhone { phoneSnapshots[page] = snapshot }
@@ -987,7 +1068,7 @@ enum StoreExport {
                 try? image.pngData()?.write(to: folder.appending(path: "\(page.rawValue).png"))
             }
         }
-        for banner in StoreBanner.allCases {
+        for banner in StoreBanner.allCases where only == nil {
             let image = await render(
                 banner.makeView(snapshots: phoneSnapshots),
                 size: banner.size,
@@ -1037,14 +1118,23 @@ enum StoreExport {
         scale: CGFloat,
         sizeClass: UserInterfaceSizeClass,
         settle: Duration = .seconds(4),
+        safeArea: UIEdgeInsets? = nil,
         in scene: UIWindowScene
     ) async -> UIImage {
-        let controller = UIHostingController(rootView: view.ignoresSafeArea())
-        controller.safeAreaRegions = []
+        let controller = UIHostingController(rootView: safeArea == nil ? AnyView(view.ignoresSafeArea()) : view)
+        if let safeArea {
+            // A real safe area, so navigation bars and toolbars keep clear
+            // too. The window sits 100 points down the simulator's screen,
+            // clear of its own insets (the island, the home indicator),
+            // and on screen, so maps still load.
+            controller.additionalSafeAreaInsets = safeArea
+        } else {
+            controller.safeAreaRegions = []
+        }
         controller.traitOverrides.horizontalSizeClass = sizeClass == .regular ? .regular : .compact
         controller.traitOverrides.userInterfaceStyle = .light
         let window = UIWindow(windowScene: scene)
-        window.frame = CGRect(origin: .zero, size: size)
+        window.frame = CGRect(origin: CGPoint(x: 0, y: safeArea == nil ? 0 : 100), size: size)
         window.rootViewController = controller
         window.makeKeyAndVisible()
         // Lets queries load and the screen settle.

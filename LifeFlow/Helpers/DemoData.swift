@@ -20,10 +20,16 @@ enum DemoData {
         UserDefaults.standard.bool(forKey: "LFDemoMode")
     }
 
+    /// `-LFSkipAuth YES` opens the real, iCloud-synced store without the
+    /// unlock, so screens can be checked with real data on a simulator.
+    static var skipsAuthentication: Bool {
+        isEnabled || UserDefaults.standard.bool(forKey: "LFSkipAuth")
+    }
+
     /// Screen to open on launch, passed as `-LFDemoRoute <name>`:
     /// `mindmap`, `details`, `micro`, `places`, `career`, `financial`, `goods`, `skills`, `ai`, `settings`.
     static var route: String? {
-        isEnabled ? UserDefaults.standard.string(forKey: "LFDemoRoute") : nil
+        skipsAuthentication ? UserDefaults.standard.string(forKey: "LFDemoRoute") : nil
     }
 
     static let microGoalRoutes: Set<String> = ["micro", "places", "career", "financial", "goods", "skills", "ai"]

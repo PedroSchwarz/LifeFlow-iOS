@@ -72,7 +72,7 @@ struct ClearFlowPromoScreen: View {
                 .opacity(animate ? 1 : 0)
                 .offset(y: animate ? 0 : 16)
             }
-            .padding()
+            .tutorialPageLayout()
             .navigationTitle("ClearFlow 🎉")
             .toolbar {
                 if showActions == false {

@@ -115,7 +115,7 @@ struct TutorialPage1: View {
             
             Spacer()
         }
-        .padding()
+        .tutorialPageLayout()
         .onAppear { animate = true }
     }
 }
@@ -149,7 +149,7 @@ struct TutorialPage2: View {
             
             Spacer()
         }
-        .padding()
+        .tutorialPageLayout()
         .onChange(of: isActive) { oldValue, newValue in
             if newValue && animate == false { animate = true }
         }
@@ -243,7 +243,7 @@ struct TutorialPage3: View {
             
             Spacer()
         }
-        .padding()
+        .tutorialPageLayout()
         .onChange(of: isActive) { oldValue, newValue in
             if newValue && animate == false { animate = true }
         }

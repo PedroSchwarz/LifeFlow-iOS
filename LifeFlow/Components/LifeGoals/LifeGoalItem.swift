@@ -17,6 +17,9 @@ struct LifeGoalItem: View {
     let onEdit: () -> Void
     let onToggleComplete: () -> Void
     let isLocked: Bool
+    /// The timeline dot and line beside the card, shown in the list; a grid
+    /// of cards on wide windows leaves it out.
+    var showsTimeline: Bool = true
     
     // Generate random delay once per item (@State keeps it stable across parent re-renders)
     @State private var animationDelay = Double.random(in: 0.1...1.1)
@@ -27,7 +30,7 @@ struct LifeGoalItem: View {
             onPressed()
         } label: {
             HStack(spacing: 20) {
-                if isLocked == false {
+                if isLocked == false && showsTimeline {
                     VStack {
                         RoundedRectangle(cornerRadius: 8)
                             .fill(.green.opacity(0.5))

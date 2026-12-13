@@ -109,7 +109,7 @@ struct PremiumTutorialPage1: View {
             
             Spacer()
         }
-        .padding()
+        .tutorialPageLayout()
         .onAppear { animate = true }
     }
 }
@@ -198,7 +198,7 @@ struct PremiumTutorialPage2: View {
             
             Spacer()
         }
-        .padding()
+        .tutorialPageLayout()
         .onChange(of: isActive) { oldValue, newValue in
             if newValue && animate == false { animate = true }
         }
@@ -276,7 +276,7 @@ struct PremiumTutorialPage3: View {
             
             Spacer()
         }
-        .padding()
+        .tutorialPageLayout()
         .onChange(of: isActive) { oldValue, newValue in
             if newValue && animate == false { animate = true }
         }
@@ -330,7 +330,7 @@ struct PremiumTutorialPage4: View {
             
             Spacer()
         }
-        .padding()
+        .tutorialPageLayout()
         .onChange(of: isActive) { oldValue, newValue in
             if newValue && animate == false { animate = true }
         }

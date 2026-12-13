@@ -211,10 +211,10 @@ struct SettingsScreen: View {
         .sheet(isPresented: $showSubscriptionSheet) {
             SubscriptionSheet()
         }
-        .fullScreenCover(isPresented: $showTutorial) {
+        .tutorialCover(isPresented: $showTutorial) {
             TutorialScreen(showActions: false)
         }
-        .fullScreenCover(isPresented: $showPremiumTutorial) {
+        .tutorialCover(isPresented: $showPremiumTutorial) {
             PremiumTutorialScreen(showActions: false)
         }
     }

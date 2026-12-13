@@ -1,6 +1,7 @@
 #if DEBUG
 import FoundationModels
 import SwiftData
+import CoreLocation
 import SwiftUI
 
 // App Store screenshots, made from the app's real screens with sample data.
@@ -317,7 +318,16 @@ private struct StatusBar: View {
 /// `DemoData`'s goals, with illustrations in place of photos.
 @MainActor
 enum StoreSample {
+    /// With `-StoreRealData YES`, the export draws the goals in this
+    /// simulator's iCloud account instead of `DemoData`'s. Nothing is written
+    /// to that store.
+    static var usesRealData: Bool { UserDefaults.standard.bool(forKey: "StoreRealData") }
+
+    /// The app's own store, set by `StoreExportScreen` for real data.
+    static var realContainer: ModelContainer?
+
     static func container() -> ModelContainer {
+        if let realContainer { return realContainer }
         let schema = Schema([
             CareerGoal.self,
             FinancialGoal.self,
@@ -354,10 +364,83 @@ enum StoreSample {
         return goals.sorted { $0.startDate < $1.startDate }
     }
 
-    /// Santorini: the soonest goal, and the one with the most in it.
+    /// The goal the detail pages show: Santorini in the sample data,
+    /// Germany in the real account, or else the soonest.
     static func featuredGoal(in container: ModelContainer) -> LifeGoal? {
-        goals(in: container).first { $0.place?.name.hasPrefix("Santorini") == true } ?? goals(in: container).first
+        let featured = usesRealData ? "Germany" : "Santorini"
+        return goals(in: container).first { $0.place?.name.hasPrefix(featured) == true } ?? goals(in: container).first
     }
+
+    /// The mind map's goal: in the real account Andorra, whose money, goods
+    /// and skill fill the map; the featured goal otherwise.
+    static func mindMapGoal(in container: ModelContainer) -> LifeGoal? {
+        guard usesRealData else { return nil }
+        return goals(in: container).first { $0.place?.name.hasPrefix("Andorra") == true }
+    }
+
+    /// The AI pages' content, written for the featured goal: generating it
+    /// on the simulator is slow and differs each run.
+    static var shownInsights: LifeGoalInsights { usesRealData ? germanyInsights : insights }
+    static var shownItinerary: Itinerary { usesRealData ? germanyItinerary : itinerary }
+    static var itineraryTitle: String { usesRealData ? "Germany" : "Santorini, Greece" }
+    static var itineraryCoordinates: CLLocationCoordinate2D {
+        usesRealData
+            ? .init(latitude: 48.1374, longitude: 11.5755)
+            : .init(latitude: 36.4618, longitude: 25.3753)
+    }
+
+    static let germanyInsights = LifeGoalInsights(
+        overallScore: 84,
+        summary: "A focused plan: the lead role funds the move, and your savings cover settling in Munich.",
+        dimensionScores: DimensionScores(
+            careerFit: 88,
+            locationFit: 90,
+            financialFit: 85,
+            assetAffordability: 92,
+            skillReadiness: 64
+        ),
+        findings: [
+            Finding(dimension: .financial, severity: .strength, message: "$15,000 a month and $20,000 in savings comfortably cover a first year in Munich."),
+            Finding(dimension: .career, severity: .strength, message: "Lead Mobile Engineer builds on your Flutter and native work; security and AI skills are in demand in Munich."),
+            Finding(dimension: .skills, severity: .concern, message: "Learn German is due the same month as the move; start lessons now to hold a conversation when you arrive."),
+            Finding(dimension: .location, severity: .neutral, message: "Stuttgart is two hours from Munich by train, an easy weekend visit.")
+        ],
+        assetTimelines: [],
+        conflicts: [],
+        missingGoals: ["A German residence permit", "An apartment in Munich"],
+        recommendations: [
+            "Start German lessons this month, three times a week.",
+            "Ask about relocation support with your offer.",
+            "Keep three months of rent in savings when you move."
+        ],
+        assumptions: []
+    )
+
+    static let germanyItinerary = Itinerary(
+        title: "Munich and Stuttgart",
+        description: "Old town squares, beer gardens and a day of cars and castles in Stuttgart.",
+        days: [
+            DayPlan(
+                title: "Munich's old town",
+                subtitle: "Marienplatz, markets and the English Garden",
+                destination: "Marienplatz, Munich",
+                activities: [
+                    Activity(type: .hotel, title: "Check in near Marienplatz", description: "Stay a short walk from the New Town Hall and the U-Bahn."),
+                    Activity(type: .sightseeing, title: "The Glockenspiel at noon", description: "Watch the figures dance on the New Town Hall's tower."),
+                    Activity(type: .foodAndDining, title: "Lunch at the Viktualienmarkt", description: "Pretzels, Weisswurst and local cheese at the open-air market.")
+                ]
+            ),
+            DayPlan(
+                title: "A day in Stuttgart",
+                subtitle: "Museums, palaces and vineyard views",
+                destination: "Schlossplatz, Stuttgart",
+                activities: [
+                    Activity(type: .museums, title: "Mercedes-Benz Museum", description: "130 years of cars, from the first motorcar to today."),
+                    Activity(type: .outdoors, title: "Schlossplatz and the palace gardens", description: "Walk from the New Palace up to the vineyards above the city.")
+                ]
+            )
+        ]
+    )
 
     static let insights = LifeGoalInsights(
         overallScore: 82,
@@ -637,7 +720,7 @@ enum StorePage: Int, CaseIterable {
             case .iPad: 1
             }
             view = AnyView(NavigationStack {
-                if let goal {
+                if let goal = StoreSample.mindMapGoal(in: container) ?? goal {
                     LifeGoalMindMapScreen(goal: goal, scale: scale, expanded: [.goods])
                 }
             })
@@ -648,18 +731,21 @@ enum StorePage: Int, CaseIterable {
         case .insights:
             view = AnyView(Group {
                 if let goal {
-                    LifeGoalInsightsSheet(goal: goal, sample: StoreSample.insights)
+                    LifeGoalInsightsSheet(goal: goal, sample: StoreSample.shownInsights)
+                        // On iPad the app shows it as a form sheet; drawn
+                        // full screen here, it keeps to a reading width.
+                        .readableScrollContent()
                 }
             })
 
         case .itinerary:
             view = AnyView(NavigationStack {
                 ItineraryView(
-                    placeCoordinates: .init(latitude: 36.4618, longitude: 25.3753),
-                    itinerary: StoreSample.itinerary.asPartiallyGenerated()
+                    placeCoordinates: StoreSample.itineraryCoordinates,
+                    itinerary: StoreSample.shownItinerary.asPartiallyGenerated()
                 )
                 .readableScrollContent()
-                .navigationTitle("Santorini, Greece")
+                .navigationTitle(StoreSample.itineraryTitle)
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .topBarLeading) {
@@ -916,6 +1002,35 @@ enum StoreExport {
         print("Store screenshots written to \(root.path())")
     }
 
+    /// Waits for iCloud to bring in the goals: until there are some and the
+    /// count has held for 15 seconds, or two minutes have passed. Then lists
+    /// them in the console.
+    static func waitForSync(in context: ModelContext) async {
+        var lastCount = -1
+        var stableSince = ContinuousClock.now
+        let deadline = ContinuousClock.now + .seconds(120)
+        while ContinuousClock.now < deadline {
+            let count = (try? context.fetchCount(FetchDescriptor<LifeGoal>())) ?? 0
+            if count != lastCount {
+                lastCount = count
+                stableSince = .now
+            } else if count > 0, ContinuousClock.now - stableSince > .seconds(15) {
+                break
+            }
+            try? await Task.sleep(for: .seconds(2))
+        }
+        for goal in StoreSample.goals(in: context.container) {
+            print("Store goal:", [
+                goal.place.map { "place \($0.name) (\($0.mapsAddress ?? "-"), image: \($0.image != nil))" },
+                goal.career.map { "career \($0.title) at \($0.companyName)" },
+                goal.financial.map { "income \($0.income) \($0.incomeFrequency), savings \($0.savings), investments \($0.investments)" },
+                "goods \(goal.notNullGoods.map { "\($0.name) \($0.price)" })",
+                "skills \(goal.notNullSkills.map(\.name))",
+                "\(goal.startDate.formatted(date: .abbreviated, time: .omitted)) – \(goal.endDate.formatted(date: .abbreviated, time: .omitted))"
+            ].compactMap { $0 }.joined(separator: "; "))
+        }
+    }
+
     /// Draws `view` in a window of `size`.
     private static func render(
         _ view: AnyView,
@@ -948,11 +1063,16 @@ enum StoreExport {
 
 /// Shown while `StoreExport` runs.
 struct StoreExportScreen: View {
+    @Environment(\.modelContext) private var modelContext
     @State private var isDone = false
 
     var body: some View {
         Text(isDone ? "Store screenshots written" : "Writing store screenshots…")
             .task {
+                if StoreSample.usesRealData {
+                    StoreSample.realContainer = modelContext.container
+                    await StoreExport.waitForSync(in: modelContext)
+                }
                 await StoreExport.run()
                 isDone = true
             }

@@ -14,7 +14,15 @@ struct TabViewBackground<Content: View>: View {
     @State private var skyDelay = Double.random(in: 0...0.5)
     @State private var sunsetDelay = Double.random(in: 0...0.5)
     
-    @ViewBuilder let content: Content
+    /// How wide scrolling content may grow on wide windows: a reading width
+    /// for lists, more for grids that use the space.
+    let readableWidth: CGFloat
+    let content: Content
+
+    init(readableWidth: CGFloat = 720, @ViewBuilder content: () -> Content) {
+        self.readableWidth = readableWidth
+        self.content = content()
+    }
     
     /// A single phase disables the continuous blob animation when Reduce Motion is on.
     private var phases: [Bool] {
@@ -56,7 +64,7 @@ struct TabViewBackground<Content: View>: View {
                 .ignoresSafeArea(edges: [.top])
             
             content
-                .readableScrollContent()
+                .readableScrollContent(maxWidth: readableWidth)
         }
     }
 }

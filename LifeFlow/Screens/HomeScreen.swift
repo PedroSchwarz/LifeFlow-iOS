@@ -59,20 +59,20 @@ struct HomeScreen: View {
         }
         .tabViewStyle(.sidebarAdaptable)
         .tabBarMinimizeBehavior(.onScrollDown)
-        .fullScreenCover(isPresented: $showTutorial) {
+        .tutorialCover(isPresented: $showTutorial) {
             TutorialScreen(showActions: true)
                 .interactiveDismissDisabled(true)
         }
         .if(canShowPremiumTutorial) {
             $0
-                .fullScreenCover(isPresented: $showPremiumTutorial) {
+                .tutorialCover(isPresented: $showPremiumTutorial) {
                     PremiumTutorialScreen(showActions: true)
                         .interactiveDismissDisabled(true)
                 }
         }
         .if(canShowClearFlowPromo) {
             $0
-                .fullScreenCover(isPresented: $showClearFlowPromo) {
+                .tutorialCover(isPresented: $showClearFlowPromo) {
                     ClearFlowPromoScreen(showActions: true)
                         .interactiveDismissDisabled(true)
                 }

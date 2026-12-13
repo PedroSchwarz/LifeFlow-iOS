@@ -26,11 +26,17 @@ struct MicroGoalsScreen: View {
     @State private var subscriptionService = SubscriptionsService.shared
     @State private var path = NavigationPath()
     
+    @State private var containerWidth: CGFloat = 0
+    
     private var isNotPremium: Bool { subscriptionService.isPremium == false }
+    
+    /// Three categories per row on wide windows (iPad, iPhone Duo,
+    /// landscape), two on phones.
+    private var columnCount: Int { containerWidth >= 600 ? 3 : 2 }
     
     var body: some View {
         NavigationStack(path: $path) {
-            TabViewBackground {
+            TabViewBackground(readableWidth: 1000) {
                 List {
                     if subscriptionService.isPremium == false {
                         Button {
@@ -52,7 +58,7 @@ struct MicroGoalsScreen: View {
                         .listRowBackground(Color.clear)
                     }
                     
-                    LazyVGrid(columns: .init(repeating: .init(.flexible(), spacing: 8, alignment: .top), count: 2)) {
+                    LazyVGrid(columns: .init(repeating: .init(.flexible(), spacing: 8, alignment: .top), count: columnCount)) {
                         MicroGoalBox(
                             title: String(localized: ".places", defaultValue: "Places"),
                             subtitle: String(localized: ".whereYouWantToGoOrLive", defaultValue: "Where you want to go or live."),
@@ -165,6 +171,11 @@ struct MicroGoalsScreen: View {
                     }
                     .readableScrollContent()
                 }
+            }
+            .onGeometryChange(for: CGFloat.self) { proxy in
+                proxy.size.width
+            } action: { width in
+                containerWidth = width
             }
             #if DEBUG
             .task {

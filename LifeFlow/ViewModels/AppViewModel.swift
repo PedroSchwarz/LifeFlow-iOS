@@ -32,7 +32,7 @@ final class AppViewModel {
         try? await Task.sleep(for: .seconds(1))
         
         #if DEBUG
-        if DemoData.isEnabled {
+        if DemoData.skipsAuthentication {
             if let route = DemoData.route {
                 if DemoData.microGoalRoutes.contains(route) { selectedTab = .microGoals }
                 if route == "settings" { selectedTab = .settings }

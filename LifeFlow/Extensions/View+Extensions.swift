@@ -27,6 +27,46 @@ extension View {
     }
 }
 
+extension View {
+    /// Presents a tutorial full screen on compact widths, and as a centered
+    /// form sheet on regular ones (iPad, unfolded iPhone Duo), where a full
+    /// screen cover leaves its few lines of content lost in empty space.
+    func tutorialCover<Content: View>(
+        isPresented: Binding<Bool>,
+        @ViewBuilder content: @escaping () -> Content
+    ) -> some View {
+        modifier(TutorialCoverModifier(isPresented: isPresented, cover: content))
+    }
+
+    /// One tutorial or promo page: padded, and at most a comfortable width,
+    /// centered, on wide windows.
+    func tutorialPageLayout() -> some View {
+        padding()
+            .frame(maxWidth: 560)
+            .frame(maxWidth: .infinity)
+    }
+}
+
+private struct TutorialCoverModifier<Cover: View>: ViewModifier {
+    @Binding var isPresented: Bool
+    let cover: () -> Cover
+
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    func body(content: Content) -> some View {
+        if horizontalSizeClass == .regular {
+            content
+                .sheet(isPresented: $isPresented) {
+                    cover()
+                        .presentationSizing(.form)
+                }
+        } else {
+            content
+                .fullScreenCover(isPresented: $isPresented, content: cover)
+        }
+    }
+}
+
 private struct ReadableScrollContentModifier: ViewModifier {
     let maxWidth: CGFloat
     

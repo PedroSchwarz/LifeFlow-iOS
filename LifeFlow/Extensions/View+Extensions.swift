@@ -41,7 +41,29 @@ extension View {
     /// One tutorial or promo page: padded, and at most a comfortable width,
     /// centered, on wide windows.
     func tutorialPageLayout() -> some View {
-        padding()
+        modifier(TutorialPageLayoutModifier())
+    }
+}
+
+private struct TutorialPageLayoutModifier: ViewModifier {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    func body(content: Content) -> some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            // A page is laid out for one screen; at these sizes its text needs to scroll.
+            ScrollView {
+                page(content)
+            }
+            .scrollIndicators(.hidden)
+            .contentMargins(.bottom, 48, for: .scrollContent)
+        } else {
+            page(content)
+        }
+    }
+
+    private func page(_ content: Content) -> some View {
+        content
+            .padding()
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
     }

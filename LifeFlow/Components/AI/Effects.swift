@@ -62,6 +62,7 @@ struct ActivityIcon: View {
                         )
                 }
                 .transition(.scale)
+                .accessibilityHidden(true)
         }
     }
 }

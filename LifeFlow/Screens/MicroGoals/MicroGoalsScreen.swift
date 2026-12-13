@@ -50,6 +50,7 @@ struct MicroGoalsScreen: View {
                                 
                                 Image(systemName: "chevron.right")
                                     .foregroundStyle(.secondary)
+                                    .accessibilityHidden(true)
                             }
                             .contentShape(.rect)
                         }
@@ -101,6 +102,7 @@ struct MicroGoalsScreen: View {
                                     Image(systemName: "lock")
                                         .foregroundStyle(.goods)
                                         .padding(8)
+                                        .accessibilityLabel(String(localized: ".locked", defaultValue: "Locked"))
                                 }
                         }
                         
@@ -119,6 +121,7 @@ struct MicroGoalsScreen: View {
                                     Image(systemName: "lock")
                                         .foregroundStyle(.goods)
                                         .padding(8)
+                                        .accessibilityLabel(String(localized: ".locked", defaultValue: "Locked"))
                                 }
                         }
                     }

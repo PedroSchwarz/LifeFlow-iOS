@@ -9,6 +9,11 @@ import SwiftUI
 
 struct LifeGoalItem: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.colorSchemeContrast) private var contrast
+    
+    /// The card's height cap follows the text size, so larger text is not clipped.
+    @ScaledMetric private var cardMaxHeight: CGFloat = 300
     
     @Bindable private var subscriptionService = SubscriptionsService.shared
     
@@ -80,6 +85,7 @@ struct LifeGoalItem: View {
             }
         }
         .buttonStyle(.plain)
+        .accessibilityValue(accessibilityStatus)
         .if(isLocked == false) {
             $0.swipeActions(edge: .leading) {
                 Button {
@@ -117,30 +123,50 @@ struct LifeGoalItem: View {
                     .scaleEffect(goal.completed ? 1 : 0)
                     .animation(.spring(response: 0.5, dampingFraction: 0.3).delay(0.7), value: goal.completed)
                     .padding()
+                    .accessibilityHidden(true)
             } else {
                 Image(systemName: "lock")
                     .foregroundStyle(.goods)
                     .padding(8)
+                    .accessibilityHidden(true)
             }
         })
         .colorScheme(.dark)
     }
     
+    /// The seal and the lock are images over the card; VoiceOver hears them as the button's value.
+    private var accessibilityStatus: String {
+        if isLocked {
+            String(localized: ".locked", defaultValue: "Locked")
+        } else if goal.completed {
+            String(localized: ".completed", defaultValue: "Completed")
+        } else {
+            ""
+        }
+    }
+    
     private var card: some View {
         VStack(alignment: .leading) {
-            HStack(spacing: 4) {
-                Text("From")
-                Text(goal.startDate, format: .dateTime.month(.abbreviated).year())
-                    .bold()
-                Text("to")
-                Text(goal.endDate, format: .dateTime.month(.abbreviated).year())
-                    .bold()
+            Group {
+                if dynamicTypeSize.isAccessibilitySize {
+                    // One wrapping text: four words side by side on one line get too small to read.
+                    Text("From **\(goal.startDate, format: .dateTime.month(.abbreviated).year())** to **\(goal.endDate, format: .dateTime.month(.abbreviated).year())**")
+                } else {
+                    HStack(spacing: 4) {
+                        Text("From")
+                        Text(goal.startDate, format: .dateTime.month(.abbreviated).year())
+                            .bold()
+                        Text("to")
+                        Text(goal.endDate, format: .dateTime.month(.abbreviated).year())
+                            .bold()
+                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .allowsTightening(true)
+                }
             }
             .font(.headline)
             .foregroundStyle(.secondary)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .allowsTightening(true)
             
             // Primary content (title-sized)
             primaryContent
@@ -159,11 +185,11 @@ struct LifeGoalItem: View {
             }
         }
         .padding()
-        .frame(maxWidth: .infinity, maxHeight: 300, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: cardMaxHeight, alignment: .topLeading)
         .background {
             if let place = goal.place, let image = place.image {
                 ZStack {
-                    GoalImagePreview(data: image, maxHeight: 300)
+                    GoalImagePreview(data: image, maxHeight: cardMaxHeight)
                     
                     RoundedRectangle(cornerRadius: 8)
                         .fill(.black.opacity(0.6))
@@ -212,10 +238,12 @@ struct LifeGoalItem: View {
                                endPoint: .bottomTrailing
                               )
                         )
-                        .frame(maxWidth: .infinity, maxHeight: 300)
+                        .frame(maxWidth: .infinity, maxHeight: cardMaxHeight)
                     
+                    // In light mode the white text sits on a pale card; a darker
+                    // scrim keeps it readable when Increase Contrast is on.
                     RoundedRectangle(cornerRadius: 8)
-                        .fill(.black.opacity(0.2))
+                        .fill(.black.opacity(contrast == .increased ? 0.65 : 0.2))
                 }
             }
         }

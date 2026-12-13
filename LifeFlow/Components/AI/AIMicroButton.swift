@@ -14,6 +14,7 @@ struct AIMicroButton: View {
     let onPressed: () -> Void
     
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     
     @State private var circleScale: CGFloat = 1.0
     @State private var circleOffset: CGSize = .zero
@@ -36,6 +37,14 @@ struct AIMicroButton: View {
             }
             .padding(8)
             .frame(maxWidth: .infinity, minHeight: 100, alignment: .center)
+            .overlay(alignment: .topTrailing) {
+                // Selection is otherwise shown only by the size of the colored circle.
+                if differentiateWithoutColor && isSelected {
+                    Image(systemName: "checkmark.circle.fill")
+                        .padding(8)
+                        .accessibilityHidden(true)
+                }
+            }
             .clipShape(.rect(cornerRadius: 8))
             .contentShape(.rect)
         }
@@ -47,7 +56,7 @@ struct AIMicroButton: View {
                 .fill(color)
                 .frame(width: circleBaseSize, height: circleBaseSize)
                 .scaleEffect(isSelected ? 1.9 : circleScale * (animateScale ? 1.12 : 0.88))
-                .animation(.bouncy, value: isSelected)
+                .animation(reduceMotion ? nil : .bouncy, value: isSelected)
                 .offset(x: circleOffset.width + (animateOffset ? 4 : -4),
                         y: circleOffset.height + (animateOffset ? 4 : -4))
         )

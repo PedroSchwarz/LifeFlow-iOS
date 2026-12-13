@@ -112,6 +112,9 @@ private struct DayView: View {
 
     @State private var mapItem: MKMapItem?
     @State private var locationLookupService = LocationLookupService()
+    
+    /// Grows with the text size so the title and subtitle over the map are not clipped.
+    @ScaledMetric private var headerHeight: CGFloat = 200
 
     var body: some View {
         LazyVStack(alignment: .leading, spacing: 16) {
@@ -150,7 +153,7 @@ private struct DayView: View {
             }
             .clipShape(.rect(cornerRadius: 12))
             .frame(maxWidth: .infinity)
-            .frame(height: 200)
+            .frame(height: headerHeight)
             .padding([.horizontal, .top], 4)
             
             if let activities = plan.activities {
@@ -194,6 +197,7 @@ private struct ActivityList: View {
                     }
                 }
             }
+            .accessibilityElement(children: .combine)
         }
     }
 }

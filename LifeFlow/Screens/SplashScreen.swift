@@ -9,14 +9,23 @@ import SwiftUI
 
 struct SplashScreen: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.colorSchemeContrast) private var contrast
     
     @State private var isInitialState: Bool = true
     
-    let colors: [Color] = [
-        .black.opacity(0.4),
-        .black,
-        .black.opacity(0.4)
-    ]
+    /// The shimmer's dim ends are dropped when it does not move, or when more
+    /// contrast is asked for: they would leave the name faint for good.
+    var colors: [Color] {
+        if reduceMotion || contrast == .increased {
+            [.black, .black]
+        } else {
+            [
+                .black.opacity(0.4),
+                .black,
+                .black.opacity(0.4)
+            ]
+        }
+    }
     
     var startPoint: UnitPoint {
         return isInitialState ?

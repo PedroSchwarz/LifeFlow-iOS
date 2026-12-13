@@ -9,6 +9,8 @@ import StoreKit
 
 struct SubscriptionSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @ScaledMetric(relativeTo: .largeTitle) private var priceFontSize: CGFloat = 48
     @Bindable private var subscriptionService = SubscriptionsService.shared
     @State private var isPurchasing = false
     @State private var errorMessage: String?
@@ -66,6 +68,7 @@ struct SubscriptionSheet: View {
                     
                     Text("LifeFlow Premium")
                         .font(.title.bold())
+                        .accessibilityAddTraits(.isHeader)
                     
                     Text("You have full access to all premium features for 1 year.")
                         .font(.subheadline)
@@ -81,7 +84,7 @@ struct SubscriptionSheet: View {
                         .frame(width: 175, height: 175)
                         .blur(radius: 10)
                         .offset(x: -75)
-                        .phaseAnimator([false, true]) { content, phase in
+                        .phaseAnimator(reduceMotion ? [false] : [false, true]) { content, phase in
                             content
                                 .scaleEffect(phase ? 1.15 : 0.95)
                                 .offset(
@@ -97,7 +100,7 @@ struct SubscriptionSheet: View {
                         .frame(width: 150, height: 150)
                         .blur(radius: 10)
                         .offset(y: 100)
-                        .phaseAnimator([false, true]) { content, phase in
+                        .phaseAnimator(reduceMotion ? [false] : [false, true]) { content, phase in
                             content
                                 .scaleEffect(phase ? 1.15 : 0.95)
                                 .offset(
@@ -113,7 +116,7 @@ struct SubscriptionSheet: View {
                         .frame(width: 200, height: 200)
                         .blur(radius: 10)
                         .offset(x: -50, y: 220)
-                        .phaseAnimator([false, true]) { content, phase in
+                        .phaseAnimator(reduceMotion ? [false] : [false, true]) { content, phase in
                             content
                                 .scaleEffect(phase ? 1.15 : 0.95)
                                 .offset(
@@ -129,7 +132,7 @@ struct SubscriptionSheet: View {
                         .frame(width: 150, height: 150)
                         .blur(radius: 10)
                         .offset(x: 30, y: 250)
-                        .phaseAnimator([false, true]) { content, phase in
+                        .phaseAnimator(reduceMotion ? [false] : [false, true]) { content, phase in
                             content
                                 .scaleEffect(phase ? 1.15 : 0.95)
                                 .offset(
@@ -199,7 +202,7 @@ struct SubscriptionSheet: View {
                 // Pricing
                 VStack(spacing: .zero) {
                     Text(product.displayPrice)
-                        .font(.system(size: 48, weight: .bold))
+                        .font(.system(size: priceFontSize, weight: .bold))
                     
                     Text("1-year subscription")
                         .font(.callout)
@@ -320,6 +323,8 @@ struct SubscriptionSheet: View {
 // MARK: - Feature Row
 
 struct FeatureRow: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    
     let icon: String
     let text: String
     let color: Color
@@ -331,10 +336,11 @@ struct FeatureRow: View {
                 .scaledToFit()
                 .frame(width: 18)
                 .foregroundStyle(color)
+                .accessibilityHidden(true)
             
             Text(text)
                 .font(.callout)
-                .lineLimit(3)
+                .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 3)
             
             Spacer()
         }

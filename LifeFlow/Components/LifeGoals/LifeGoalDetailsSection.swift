@@ -21,6 +21,7 @@ struct LifeGoalDetailsSection<Content: View>: View {
                 
                 Text(title)
                     .font(.title3)
+                    .accessibilityAddTraits(.isHeader)
                 
                 Spacer()
             }

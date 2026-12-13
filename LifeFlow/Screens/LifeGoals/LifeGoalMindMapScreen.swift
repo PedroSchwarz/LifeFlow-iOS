@@ -231,6 +231,7 @@ struct LifeGoalMindMapScreen: View {
             .contentShape(.circle)
         }
         .buttonStyle(.plain)
+        .modifier(MindMapZoomActions(scale: $committedScale, range: minScale...maxScale))
     }
 
     private func openRootDetail() {
@@ -302,6 +303,8 @@ struct LifeGoalMindMapScreen: View {
                 .contentShape(.circle)
             }
             .buttonStyle(.plain)
+            .accessibilityValue(branch.isCluster ? clusterStateDescription(for: branch) : "")
+            .modifier(MindMapZoomActions(scale: $committedScale, range: minScale...maxScale))
             .sensoryFeedback(.impact(weight: .light), trigger: expanded.contains(branch.category))
             .position(x: branchPos.x, y: branchPos.y)
             
@@ -341,12 +344,19 @@ struct LifeGoalMindMapScreen: View {
                             .contentShape(.circle)
                         }
                         .buttonStyle(.plain)
+                        .modifier(MindMapZoomActions(scale: $committedScale, range: minScale...maxScale))
                         .transition(.scale.combined(with: .opacity))
                         .position(x: leafPos.x, y: leafPos.y)
                     }
                 }
             }
         }
+    }
+    
+    private func clusterStateDescription(for branch: MindMapBranch) -> String {
+        expanded.contains(branch.category)
+            ? String(localized: ".expanded", defaultValue: "Expanded")
+            : String(localized: ".collapsed", defaultValue: "Collapsed")
     }
     
     private func handleBranchTap(_ branch: MindMapBranch) {
@@ -676,6 +686,7 @@ private struct MindMapNodeSheet: View {
                 Text("Replace with another")
                     .font(.headline)
                     .foregroundStyle(currentCategoryColor)
+                    .accessibilityAddTraits(.isHeader)
 
                 candidatesList
             }
@@ -851,6 +862,34 @@ struct MindMapConnector: Shape {
     }
 }
 
+// MARK: - Zoom Actions
+
+/// Pinching is the only way to zoom the canvas on screen. These actions on
+/// each node give VoiceOver, Switch Control and Voice Control the same.
+struct MindMapZoomActions: ViewModifier {
+    @Binding var scale: CGFloat
+    let range: ClosedRange<CGFloat>
+
+    func body(content: Content) -> some View {
+        content
+            .accessibilityAction(named: String(localized: ".zoomIn", defaultValue: "Zoom In")) {
+                zoom(to: scale * 1.25)
+            }
+            .accessibilityAction(named: String(localized: ".zoomOut", defaultValue: "Zoom Out")) {
+                zoom(to: scale / 1.25)
+            }
+            .accessibilityAction(named: String(localized: ".resetZoom", defaultValue: "Reset Zoom")) {
+                zoom(to: 1)
+            }
+    }
+
+    private func zoom(to newScale: CGFloat) {
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) {
+            scale = min(max(newScale, range.lowerBound), range.upperBound)
+        }
+    }
+}
+
 // MARK: - Node View
 
 struct MindMapNodeView: View {
@@ -898,6 +937,9 @@ struct MindMapNodeView: View {
             }
             .frame(width: diameter * 1.6)
         }
+        // Nodes sit at fixed spots on the canvas; past this size their titles
+        // would run into each other. The canvas itself zooms up to 2.5x.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityElement(children: .combine)
     }
     

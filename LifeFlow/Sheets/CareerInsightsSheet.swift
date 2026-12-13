@@ -17,6 +17,7 @@ struct CareerInsightsSheet: View {
     let priorPaths: [CareerGoal]
 
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var state: GenerationState = .loading
     /// Bumped by "Try Again" to restart generation via `.task(id:)`, so the
     /// request is tied to the sheet's lifetime and cancelled on dismiss.
@@ -101,14 +102,21 @@ struct CareerInsightsSheet: View {
                     VStack(alignment: .leading, spacing: 16) {
                         ForEach(insights.topCountries.enumerated(), id: \.offset) { _, country in
                             VStack(alignment: .leading, spacing: 6) {
-                                HStack(alignment: .firstTextBaseline) {
+                                // Side by side, or stacked when the text is too large to share a line.
+                                let layout = dynamicTypeSize.isAccessibilitySize
+                                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+                                    : AnyLayout(HStackLayout(alignment: .firstTextBaseline))
+                                
+                                layout {
                                     Text(country.country)
                                         .font(.headline)
-                                    Spacer(minLength: 12)
+                                    if dynamicTypeSize.isAccessibilitySize == false {
+                                        Spacer(minLength: 12)
+                                    }
                                     Text("\(formatted(country.salary.lowAnnual)) – \(formatted(country.salary.highAnnual)) \(country.salary.currency)")
                                         .font(.subheadline.weight(.semibold))
                                         .foregroundStyle(.career)
-                                        .lineLimit(1)
+                                        .lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)
                                         .minimumScaleFactor(0.7)
                                 }
                                 Text(country.reason)
@@ -116,6 +124,7 @@ struct CareerInsightsSheet: View {
                                     .foregroundStyle(.secondary)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
+                            .accessibilityElement(children: .combine)
                         }
                     }
                 }
@@ -128,6 +137,7 @@ struct CareerInsightsSheet: View {
                                     Image(systemName: "checkmark.circle.fill")
                                         .foregroundStyle(.career)
                                         .font(.subheadline)
+                                        .accessibilityHidden(true)
                                     Text(requirement)
                                         .font(.subheadline)
                                 }
@@ -147,6 +157,7 @@ struct CareerInsightsSheet: View {
                                     Text(tip)
                                         .font(.subheadline)
                                 }
+                                .accessibilityElement(children: .combine)
                             }
                         }
                     }
@@ -161,6 +172,7 @@ struct CareerInsightsSheet: View {
         VStack(alignment: .leading, spacing: 4) {
             Text(target.title)
                 .font(.title2.bold())
+                .accessibilityAddTraits(.isHeader)
             if !target.companyName.isEmpty {
                 Text(target.companyName)
                     .font(.subheadline)
@@ -179,6 +191,7 @@ struct CareerInsightsSheet: View {
             Label(title, systemImage: icon)
                 .font(.headline)
                 .foregroundStyle(.career)
+                .accessibilityAddTraits(.isHeader)
 
             content()
         }

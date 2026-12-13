@@ -37,7 +37,9 @@ struct PlaceItem: View {
             $0.overlay(alignment: .topTrailing, content: {
                 Image(systemName: "lock")
                     .foregroundStyle(.goods)
+                    .accessibilityLabel(String(localized: ".locked", defaultValue: "Locked"))
             })
         }
+        .accessibilityElement(children: .combine)
     }
 }

@@ -11,6 +11,7 @@ import SwiftData
 struct AISuggestionsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     
     @AppStorage("financialCurrency") private var currency: String = "USD"
     
@@ -101,13 +102,19 @@ struct AISuggestionsSheet: View {
                 .fill(color.opacity(1))
                 .frame(width: 120, height: 120)
                 .blur(radius: 10)
-                .phaseAnimator([false, true]) { content, phase in
-                    content
-                        .scaleEffect(phase ? Double.random(in: 1.05...1.5) : Double.random(in: 0.95...0.98))
-                        .offset(
-                            x: phase ? Double.random(in: -120...5) + Double.random(in: 2...5) : Double.random(in: -120...5) - Double.random(in: 2...5),
-                            y: phase ? Double.random(in: -70...5) + Double.random(in: 3...6) : Double.random(in: -70...5) - Double.random(in: 3...6)
-                        )
+                .phaseAnimator(reduceMotion ? [false] : [false, true]) { content, phase in
+                    if reduceMotion {
+                        // A fixed spot: random values would make the blob jump on every update.
+                        content
+                            .offset(x: -60, y: -30)
+                    } else {
+                        content
+                            .scaleEffect(phase ? Double.random(in: 1.05...1.5) : Double.random(in: 0.95...0.98))
+                            .offset(
+                                x: phase ? Double.random(in: -120...5) + Double.random(in: 2...5) : Double.random(in: -120...5) - Double.random(in: 2...5),
+                                y: phase ? Double.random(in: -70...5) + Double.random(in: 3...6) : Double.random(in: -70...5) - Double.random(in: 3...6)
+                            )
+                    }
                 } animation: { _ in
                         .easeInOut(duration: Double.random(in: 3.0...4.5))
                         .delay(Double.random(in: 0.2...0.8))
@@ -168,6 +175,7 @@ struct AISuggestionsSheet: View {
             .glassEffect(in: .rect(cornerRadius: 8))
         }
         .clipShape(.rect(cornerRadius: 8))
+        .accessibilityElement(children: .combine)
         .swipeActions(edge: .leading) {
             Button(String(localized: ".add", defaultValue: "Add"), systemImage: "plus") {
                 insert(from: suggestion)

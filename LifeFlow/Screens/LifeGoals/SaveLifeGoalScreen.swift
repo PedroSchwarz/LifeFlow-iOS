@@ -423,6 +423,7 @@ struct SaveLifeGoalScreen: View {
                             Image(systemName: "lock")
                                 .foregroundStyle(Color.goods)
                                 .padding(8)
+                                .accessibilityLabel(String(localized: ".locked", defaultValue: "Locked"))
                         }
                         .opacity(sortedGoods.isEmpty ? 0.5 : 1)
                 }
@@ -493,6 +494,7 @@ struct SaveLifeGoalScreen: View {
                             Image(systemName: "lock")
                                 .foregroundStyle(Color.goods)
                                 .padding(8)
+                                .accessibilityLabel(String(localized: ".locked", defaultValue: "Locked"))
                         }
                         .opacity(sortedSkills.isEmpty ? 0.5 : 1)
                 }

@@ -11,6 +11,8 @@ struct LifeGoalsMindMapScreen: View {
     let goals: [LifeGoal]
     let centerGoal: LifeGoal
 
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+
     @State private var committedScale: CGFloat = 1
     @State private var selectedGoal: LifeGoal?
     @GestureState private var gestureScale: CGFloat = 1
@@ -154,9 +156,19 @@ struct LifeGoalsMindMapScreen: View {
                 isExpanded: false
             )
             .opacity(goal.completed ? 0.5 : 1)
+            .overlay(alignment: .top) {
+                // A completed goal is otherwise only dimmed.
+                if differentiateWithoutColor && goal.completed {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.title2)
+                        .accessibilityHidden(true)
+                }
+            }
             .contentShape(.circle)
         }
         .buttonStyle(.plain)
+        .accessibilityValue(goal.completed ? String(localized: ".completed", defaultValue: "Completed") : "")
+        .modifier(MindMapZoomActions(scale: $committedScale, range: minScale...maxScale))
         .position(position)
     }
 

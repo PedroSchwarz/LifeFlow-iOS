@@ -1043,6 +1043,15 @@ enum StoreExport {
             let screenSize = device.hasSideStatus
                 ? device.size
                 : CGSize(width: device.size.width, height: device.size.height - device.statusBarHeight - 22)
+            // On a folded iPhone Duo the screens are drawn by the system as
+            // on the device: tab bar and toolbars in the vertical bar on the
+            // trailing edge. Elsewhere that bar is imitated with a safe area.
+            var usesSystemBars = false
+            if #available(iOS 27.1, *) {
+                usesSystemBars = device.hasSideStatus
+                    && scene.traitCollection.verticalBarEdge != .unspecified
+                    && scene.effectiveGeometry.coordinateSpace.bounds.size == device.size
+            }
             for page in StorePage.allCases {
                 var drawnSize = screenSize
                 drawnSize.height += page.extraHeight(for: device)
@@ -1053,7 +1062,7 @@ enum StoreExport {
                     sizeClass: device.sizeClass,
                     // Map tiles take longer.
                     settle: .seconds(page == .itinerary ? 15 : 4),
-                    safeArea: device.screenSafeArea,
+                    safeArea: usesSystemBars ? .zero : device.screenSafeArea,
                     in: scene
                 )
                 if device == .iPhone { phoneSnapshots[page] = snapshot }
@@ -1127,6 +1136,8 @@ enum StoreExport {
             // too. The window sits 100 points down the simulator's screen,
             // clear of its own insets (the island, the home indicator),
             // and on screen, so maps still load.
+            // `.zero` keeps the system's own safe area and bars, on a
+            // window the size of the scene.
             controller.additionalSafeAreaInsets = safeArea
         } else {
             controller.safeAreaRegions = []
@@ -1134,7 +1145,8 @@ enum StoreExport {
         controller.traitOverrides.horizontalSizeClass = sizeClass == .regular ? .regular : .compact
         controller.traitOverrides.userInterfaceStyle = .light
         let window = UIWindow(windowScene: scene)
-        window.frame = CGRect(origin: CGPoint(x: 0, y: safeArea == nil ? 0 : 100), size: size)
+        let offset: CGFloat = safeArea == nil || safeArea == .zero ? 0 : 100
+        window.frame = CGRect(origin: CGPoint(x: 0, y: offset), size: size)
         window.rootViewController = controller
         window.makeKeyAndVisible()
         // Lets queries load and the screen settle.

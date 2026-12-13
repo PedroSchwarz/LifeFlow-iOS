@@ -35,10 +35,15 @@ struct LifeGoalDetailsScreen: View {
     /// window and lay the micro goals out as cards in a grid.
     @State private var isWide = false
     
+    /// The window's leading and trailing safe area. The scroll view ignores
+    /// it so the header photo spans the whole display, under the iPhone Duo's
+    /// vertical bar too, while the sections below are inset by it by hand.
+    @State private var horizontalInsets = EdgeInsets()
+    
     var body: some View {
         ScrollView {
             LazyVStack(spacing: isWide ? 0 : nil) {
-                LifeGoalDetailsHeader(goal: goal) {
+                LifeGoalDetailsHeader(goal: goal, contentInsets: horizontalInsets) {
                     showPlaceMap = true
                 }
                 
@@ -57,6 +62,8 @@ struct LifeGoalDetailsScreen: View {
                         skillsSection
                     }
                     .padding()
+                    .padding(.leading, horizontalInsets.leading)
+                    .padding(.trailing, horizontalInsets.trailing)
                 }
             }
         }
@@ -65,7 +72,15 @@ struct LifeGoalDetailsScreen: View {
         } action: { isWide in
             self.isWide = isWide
         }
-        .ignoresSafeArea(edges: .top)
+        .ignoresSafeArea(edges: [.top, .horizontal])
+        .background {
+            Color.clear
+                .onGeometryChange(for: EdgeInsets.self) { proxy in
+                    proxy.safeAreaInsets
+                } action: { insets in
+                    horizontalInsets = EdgeInsets(top: 0, leading: insets.leading, bottom: 0, trailing: insets.trailing)
+                }
+        }
         .scrollIndicators(.hidden)
         .toolbar {
             ToolbarItem {
@@ -153,6 +168,8 @@ struct LifeGoalDetailsScreen: View {
         .padding(24)
         .frame(maxWidth: 1100)
         .frame(maxWidth: .infinity)
+        .padding(.leading, horizontalInsets.leading)
+        .padding(.trailing, horizontalInsets.trailing)
     }
     
     /// How many micro goals this Life Goal links.

@@ -13,6 +13,9 @@ struct LifeGoalDetailsHeader: View {
     @Bindable private var subscriptionService = SubscriptionsService.shared
     
     let goal: LifeGoal
+    /// Insets for the text and map button, so they clear bars beside the
+    /// header (the iPhone Duo's vertical bar) while the photo runs under them.
+    var contentInsets = EdgeInsets()
     let onMapPressed: () -> Void
     
     private var height: CGFloat {
@@ -117,6 +120,8 @@ struct LifeGoalDetailsHeader: View {
                     }
                 }
                 .padding()
+                .padding(.leading, contentInsets.leading)
+                .padding(.trailing, contentInsets.trailing)
                 .opacity(1 - (-minY / 200))
             }
             .shadow(color: goalColor.opacity(0.15), radius: minY < 0 ? (-minY / 5) : 0, y: minY < 0 ? (-minY / 5) : 0)

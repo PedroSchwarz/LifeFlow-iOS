@@ -45,7 +45,7 @@ struct TabViewBackground<Content: View>: View {
                 } animation: { phase in
                         .easeInOut(duration: 4.0).delay(skyDelay)
                 }
-                .ignoresSafeArea(edges: [.top])
+                .ignoresSafeArea()
             
             Circle()
                 .fill(.sunset.opacity(0.5))
@@ -61,7 +61,7 @@ struct TabViewBackground<Content: View>: View {
                 } animation: { phase in
                         .easeInOut(duration: 3.5).delay(sunsetDelay)
                 }
-                .ignoresSafeArea(edges: [.top])
+                .ignoresSafeArea()
             
             content
                 .readableScrollContent(maxWidth: readableWidth)

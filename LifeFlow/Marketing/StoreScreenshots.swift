@@ -80,11 +80,17 @@ enum StoreDevice: String, CaseIterable {
     /// screen and keeps its content clear of that column.
     var hasSideStatus: Bool { self == .duoFolded }
 
-    /// What the app keeps clear of when it fills the screen (the folded
-    /// Duo's status column), as its safe area.
-    var screenSafeArea: UIEdgeInsets? {
-        hasSideStatus ? UIEdgeInsets(top: 20, left: 0, bottom: 16, right: 64) : nil
+    /// What the app keeps clear of as it fills the screen, as its safe
+    /// area: the status bar and home indicator, or the folded Duo's status
+    /// column. Backgrounds still run under them, as on the device.
+    var screenSafeArea: UIEdgeInsets {
+        hasSideStatus
+            ? UIEdgeInsets(top: 20, left: 0, bottom: 16, right: 64)
+            : UIEdgeInsets(top: statusBarHeight, left: 0, bottom: homeIndicatorHeight, right: 0)
     }
+
+    /// The strip at the bottom with the home indicator.
+    var homeIndicatorHeight: CGFloat { 22 }
 
     var bezel: CGFloat {
         switch self {
@@ -108,6 +114,15 @@ enum StoreDevice: String, CaseIterable {
 
 extension EnvironmentValues {
     @Entry var storeDevice = StoreDevice.iPhone
+}
+
+private extension View {
+    /// An approximation of `screenSafeArea` for screens drawn live, as in
+    /// previews; exported screens get a real one from UIKit.
+    func storeSafeArea(_ device: StoreDevice) -> some View {
+        let insets = device.screenSafeArea
+        return safeAreaPadding(EdgeInsets(top: insets.top, leading: insets.left, bottom: insets.bottom, trailing: insets.right))
+    }
 }
 
 /// One App Store page: a headline over the brand gradient and the screen
@@ -207,25 +222,25 @@ private struct DeviceFrame<Screen: View>: View {
             .shadow(color: .black.opacity(0.35), radius: 30, y: 18)
     }
 
-    /// The screen between a status bar and the home indicator, or, on the
-    /// folded Duo, filling the screen beside the status column.
+    /// The screen filling the display, with the status bar and home
+    /// indicator over it (or, on the folded Duo, the status column), so its
+    /// background runs behind them as on the device.
     @ViewBuilder private var content: some View {
+        let screen = screen
+            .environment(\.horizontalSizeClass, device.sizeClass)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         if device.hasSideStatus {
             screen
-                .environment(\.horizontalSizeClass, device.sizeClass)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .overlay(alignment: .topTrailing) { SideStatus() }
         } else {
-            VStack(spacing: 0) {
-                StatusBar(device: device)
-                screen
-                    .environment(\.horizontalSizeClass, device.sizeClass)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                Capsule()
-                    .fill(.black)
-                    .frame(width: device == .iPad ? 300 : 140, height: 5)
-                    .frame(height: 22)
-            }
+            screen
+                .overlay(alignment: .top) { StatusBar(device: device) }
+                .overlay(alignment: .bottom) {
+                    Capsule()
+                        .fill(.black)
+                        .frame(width: device == .iPad ? 300 : 140, height: 5)
+                        .frame(height: device.homeIndicatorHeight)
+                }
         }
     }
 
@@ -717,7 +732,7 @@ enum StorePage: Int, CaseIterable {
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                     .clipped()
             )
-        } ?? screen(in: StoreSample.container(), for: device)
+        } ?? AnyView(screen(in: StoreSample.container(), for: device).storeSafeArea(device))
         let shot = StoreShot(
             headline: headline,
             subheadline: subheadline(for: device),
@@ -882,7 +897,7 @@ enum StoreBanner: String, CaseIterable {
             if let image = snapshots[page] {
                 AnyView(Image(uiImage: image).resizable())
             } else {
-                page.screen(in: StoreSample.container())
+                AnyView(page.screen(in: StoreSample.container()).storeSafeArea(.iPhone))
             }
         }
         return AnyView(StoreBannerView(banner: self, left: screens[0], center: screens[1], right: screens[2]))
@@ -1038,11 +1053,8 @@ enum StoreExport {
         for device in StoreDevice.allCases where only == nil || only == device {
             let folder = root.appending(path: device.folder)
             try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            // Between the status bar and the home indicator, or the whole
-            // screen on the folded Duo.
-            let screenSize = device.hasSideStatus
-                ? device.size
-                : CGSize(width: device.size.width, height: device.size.height - device.statusBarHeight - 22)
+            // The whole screen, keeping clear of the bars drawn over it.
+            let screenSize = device.size
             // On a folded iPhone Duo the screens are drawn by the system as
             // on the device: tab bar and toolbars in the vertical bar on the
             // trailing edge. Elsewhere that bar is imitated with a safe area.
@@ -1131,24 +1143,30 @@ enum StoreExport {
         in scene: UIWindowScene
     ) async -> UIImage {
         let controller = UIHostingController(rootView: safeArea == nil ? AnyView(view.ignoresSafeArea()) : view)
-        if let safeArea {
-            // A real safe area, so navigation bars and toolbars keep clear
-            // too. The window sits 100 points down the simulator's screen,
-            // clear of its own insets (the island, the home indicator),
-            // and on screen, so maps still load.
-            // `.zero` keeps the system's own safe area and bars, on a
-            // window the size of the scene.
-            controller.additionalSafeAreaInsets = safeArea
-        } else {
+        if safeArea == nil {
             controller.safeAreaRegions = []
         }
         controller.traitOverrides.horizontalSizeClass = sizeClass == .regular ? .regular : .compact
         controller.traitOverrides.userInterfaceStyle = .light
         let window = UIWindow(windowScene: scene)
-        let offset: CGFloat = safeArea == nil || safeArea == .zero ? 0 : 100
-        window.frame = CGRect(origin: CGPoint(x: 0, y: offset), size: size)
+        window.frame = CGRect(origin: .zero, size: size)
         window.rootViewController = controller
         window.makeKeyAndVisible()
+        if let safeArea, safeArea != .zero {
+            // A real safe area, so navigation bars and toolbars keep clear
+            // of the bars drawn over the screen too: the one asked for, less
+            // what the simulator's own screen already insets. `.zero` keeps
+            // the system's safe area and bars, on a window the size of the
+            // scene.
+            window.layoutIfNeeded()
+            let system = controller.view.safeAreaInsets
+            controller.additionalSafeAreaInsets = UIEdgeInsets(
+                top: safeArea.top - system.top,
+                left: safeArea.left - system.left,
+                bottom: safeArea.bottom - system.bottom,
+                right: safeArea.right - system.right
+            )
+        }
         // Lets queries load and the screen settle.
         try? await Task.sleep(for: settle)
         let format = UIGraphicsImageRendererFormat()

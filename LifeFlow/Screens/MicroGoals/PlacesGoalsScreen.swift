@@ -57,7 +57,7 @@ struct PlacesGoalsScreen: View {
                 .frame(width: 400, height: 400)
                 .blur(radius: 50)
                 .offset(x: -150, y: -150)
-                .ignoresSafeArea(edges: [.top])
+                .ignoresSafeArea()
             
             ScrollViewReader { scroll in
                 List {

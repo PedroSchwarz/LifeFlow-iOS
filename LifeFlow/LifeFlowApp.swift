@@ -59,24 +59,40 @@ struct LifeFlowApp: App {
 
     var body: some Scene {
         WindowGroup {
-            Group {
-                if viewModel.isLoading {
-                    SplashScreen()
-                } else if viewModel.isAuthenticated {
-                    HomeScreen()
-                        .environment(viewModel)
-                } else {
-                    UnlockAppScreen {
-                        Task {
-                            await viewModel.authenticate()
-                        }
+            #if DEBUG
+            // Launch with `-StoreShot 1` (to 6) to show an App Store page, or
+            // `-StoreExport YES` to write them all as PNGs.
+            if StoreExport.isRequested {
+                StoreExportScreen()
+            } else if let page = StorePage.launched {
+                StorePageScreen(page: page)
+            } else {
+                app
+            }
+            #else
+            app
+            #endif
+        }
+        .modelContainer(sharedModelContainer)
+    }
+
+    private var app: some View {
+        Group {
+            if viewModel.isLoading {
+                SplashScreen()
+            } else if viewModel.isAuthenticated {
+                HomeScreen()
+                    .environment(viewModel)
+            } else {
+                UnlockAppScreen {
+                    Task {
+                        await viewModel.authenticate()
                     }
                 }
             }
-            .task {
-                await viewModel.authenticate()
-            }
         }
-        .modelContainer(sharedModelContainer)
+        .task {
+            await viewModel.authenticate()
+        }
     }
 }

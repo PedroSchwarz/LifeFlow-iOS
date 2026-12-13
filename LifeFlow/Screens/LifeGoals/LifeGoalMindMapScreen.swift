@@ -19,6 +19,19 @@ struct LifeGoalMindMapScreen: View {
 
     private let centerAnchorID = "mind-map-center"
 
+    init(goal: LifeGoal) {
+        self.goal = goal
+    }
+
+    #if DEBUG
+    /// Opens zoomed and with branches already expanded, for App Store screenshots.
+    init(goal: LifeGoal, scale: CGFloat, expanded: Set<MindMapCategory>) {
+        self.goal = goal
+        _committedScale = State(initialValue: scale)
+        _expanded = State(initialValue: expanded)
+    }
+    #endif
+
     private let canvasSize: CGFloat = 1600
     private let rootDiameter: CGFloat = 160
     private let branchDiameter: CGFloat = 120

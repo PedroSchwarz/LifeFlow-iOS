@@ -19,6 +19,21 @@ struct LifeGoalInsightsSheet: View {
 
     private let service = AILifeGoalInsightsService.shared
 
+    init(goal: LifeGoal) {
+        self.goal = goal
+    }
+
+    #if DEBUG
+    /// Shown instead of generating, for App Store screenshots.
+    private var sample: LifeGoalInsights?
+
+    init(goal: LifeGoal, sample: LifeGoalInsights) {
+        self.goal = goal
+        self.sample = sample
+        _state = State(initialValue: .loaded(sample))
+    }
+    #endif
+
     private enum GenerationState {
         case loading
         case loaded(LifeGoalInsights)
@@ -368,6 +383,9 @@ struct LifeGoalInsightsSheet: View {
 
     @MainActor
     private func generate() async {
+        #if DEBUG
+        if sample != nil { return }
+        #endif
         state = .loading
         do {
             let insights = try await service.generate(for: goal, currency: currency)

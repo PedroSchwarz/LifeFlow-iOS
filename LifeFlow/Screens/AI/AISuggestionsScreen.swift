@@ -27,6 +27,8 @@ struct AISuggestionsScreen: View {
     
     @FocusState private var focused: Bool
     
+    @Environment(\.colorSchemeContrast) private var contrast
+    
     private var isShowingSuggestion: Binding<Bool> {
         .init {
             suggestions.isEmpty == false
@@ -80,7 +82,7 @@ struct AISuggestionsScreen: View {
                         } else {
                             RoundedRectangle(cornerRadius: 16)
                                 .stroke(lineWidth: 2)
-                                .fill(Color(.systemGray6))
+                                .fill(contrast == .increased ? Color(.systemGray) : Color(.systemGray6))
                         }
                     }
                     .compositingGroup()

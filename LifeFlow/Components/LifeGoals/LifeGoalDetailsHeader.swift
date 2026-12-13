@@ -9,6 +9,7 @@ import SwiftUI
 
 struct LifeGoalDetailsHeader: View {
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     
     @Bindable private var subscriptionService = SubscriptionsService.shared
     
@@ -91,6 +92,7 @@ struct LifeGoalDetailsHeader: View {
                                 Text(place.name)
                                     .font(.title)
                                     .lineLimit(4)
+                                    .accessibilityAddTraits(.isHeader)
                                 
                                 Text(place.notes)
                                     .font(.title3)
@@ -124,9 +126,9 @@ struct LifeGoalDetailsHeader: View {
                 .opacity(1 - (-minY / 200))
             }
             .shadow(color: goalColor.opacity(0.15), radius: minY < 0 ? (-minY / 5) : 0, y: minY < 0 ? (-minY / 5) : 0)
-            .blur(radius: min(-minY / 50, 3))
+            .blur(radius: reduceMotion ? 0 : min(-minY / 50, 3))
             .offset(y: offset)
-            .scaleEffect(max(1 - (-minY / 5000), 0.7))
+            .scaleEffect(reduceMotion ? 1 : max(1 - (-minY / 5000), 0.7))
         }
         .frame(height: height)
     }
@@ -144,6 +146,7 @@ private struct HeaderBackground: View {
                 .resizable()
                 .scaledToFill()
                 .frame(maxWidth: width, minHeight: height)
+                .accessibilityHidden(true)
         } else {
             RoundedRectangle(cornerRadius: 8)
                 .fill(

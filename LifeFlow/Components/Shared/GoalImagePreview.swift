@@ -26,12 +26,14 @@ struct GoalImagePreview: View {
                             .scaledToFill()
                     }
                     .clipShape(.rect(cornerRadius: 8))
+                    .accessibilityHidden(true)
             } else {
                 Image(uiImage: imagePreview)
                     .resizable()
                     .scaledToFill()
                     .frame(maxWidth: .infinity, maxHeight: maxHeight)
                     .clipShape(.rect(cornerRadius: 8))
+                    .accessibilityHidden(true)
             }
         }
     }

@@ -19,5 +19,10 @@ struct CurrencyText: View {
             .font(font)
             .redacted(reason: privacyMode ? .placeholder : .privacy)
             .animation(.snappy, value: privacyMode)
+            .accessibilityLabel(
+                privacyMode
+                    ? String(localized: ".amountHidden", defaultValue: "Amount hidden")
+                    : amount.formatted(.currency(code: currency))
+            )
     }
 }

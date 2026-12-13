@@ -174,6 +174,9 @@ struct LifeGoalInsightsSheet: View {
                 }
             }
             .frame(width: 170, height: 170)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Match Score")
+            .accessibilityValue(scoreDescription(insights.overallScore))
 
             Text(insights.summary)
                 .font(.subheadline)
@@ -190,6 +193,7 @@ struct LifeGoalInsightsSheet: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Dimensions")
                 .font(.headline)
+                .accessibilityAddTraits(.isHeader)
 
             VStack(spacing: 14) {
                 dimensionBar(String(localized: ".careerFit", defaultValue: "Career fit"), score: scores.careerFit, color: .career)
@@ -224,6 +228,9 @@ struct LifeGoalInsightsSheet: View {
             }
             .frame(height: 8)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue(scoreDescription(score))
     }
 
     // MARK: - Findings
@@ -232,6 +239,7 @@ struct LifeGoalInsightsSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("What we see")
                 .font(.headline)
+                .accessibilityAddTraits(.isHeader)
 
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(findings.enumerated(), id: \.offset) { _, finding in
@@ -240,6 +248,7 @@ struct LifeGoalInsightsSheet: View {
                             .foregroundStyle(finding.severity.color)
                             .font(.title3)
                             .frame(width: 24)
+                            .accessibilityLabel(finding.severity.accessibilityLabel)
 
                         VStack(alignment: .leading, spacing: 2) {
                             Text(finding.dimension.label)
@@ -250,6 +259,7 @@ struct LifeGoalInsightsSheet: View {
                                 .font(.subheadline)
                         }
                     }
+                    .accessibilityElement(children: .combine)
                 }
             }
         }
@@ -262,6 +272,7 @@ struct LifeGoalInsightsSheet: View {
             Label("Time to Afford", systemImage: "calendar")
                 .font(.headline)
                 .foregroundStyle(.goods)
+                .accessibilityAddTraits(.isHeader)
 
             VStack(spacing: 14) {
                 ForEach(timelines.enumerated(), id: \.offset) { _, timeline in
@@ -286,6 +297,7 @@ struct LifeGoalInsightsSheet: View {
                                 .foregroundStyle(.secondary)
                         }
                     }
+                    .accessibilityElement(children: .combine)
                 }
             }
         }
@@ -304,6 +316,7 @@ struct LifeGoalInsightsSheet: View {
             Label(title, systemImage: icon)
                 .font(.headline)
                 .foregroundStyle(color)
+                .accessibilityAddTraits(.isHeader)
 
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(items.enumerated(), id: \.offset) { _, item in
@@ -313,6 +326,7 @@ struct LifeGoalInsightsSheet: View {
                             .foregroundStyle(color)
                             .frame(width: 16)
                             .padding(.top, 3)
+                            .accessibilityHidden(true)
                         Text(item)
                             .font(.subheadline)
                     }
@@ -328,6 +342,7 @@ struct LifeGoalInsightsSheet: View {
             Label(String(localized: ".nextSteps", defaultValue: "Next Steps"), systemImage: "arrow.up.right")
                 .font(.headline)
                 .foregroundStyle(.blue)
+                .accessibilityAddTraits(.isHeader)
 
             VStack(alignment: .leading, spacing: 12) {
                 ForEach(recommendations.enumerated(), id: \.offset) { index, rec in
@@ -339,6 +354,7 @@ struct LifeGoalInsightsSheet: View {
                         Text(rec)
                             .font(.subheadline)
                     }
+                    .accessibilityElement(children: .combine)
                 }
             }
         }
@@ -355,6 +371,7 @@ struct LifeGoalInsightsSheet: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .padding(.top, 3)
+                            .accessibilityHidden(true)
                         Text(assumption)
                             .font(.caption)
                             .foregroundStyle(.secondary)
@@ -370,6 +387,10 @@ struct LifeGoalInsightsSheet: View {
     }
 
     // MARK: - Helpers
+
+    private func scoreDescription(_ score: Int) -> String {
+        String(localized: ".scoreOutOf100", defaultValue: "\(score) out of 100")
+    }
 
     private func scoreColor(_ score: Int) -> Color {
         switch score {
@@ -410,6 +431,15 @@ private extension FindingSeverity {
         case .neutral: return .secondary
         case .concern: return .orange
         case .blocker: return .red
+        }
+    }
+
+    var accessibilityLabel: String {
+        switch self {
+        case .strength: return String(localized: ".severity.strength", defaultValue: "Strength")
+        case .neutral: return String(localized: ".severity.neutral", defaultValue: "Note")
+        case .concern: return String(localized: ".severity.concern", defaultValue: "Concern")
+        case .blocker: return String(localized: ".severity.blocker", defaultValue: "Blocker")
         }
     }
 

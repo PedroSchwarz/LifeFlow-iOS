@@ -73,6 +73,7 @@ struct SettingsScreen: View {
                                 .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
+                        .accessibilityAddTraits(.isLink)
                     } header: {
                         Text("ClearFlow App")
                             .font(.title)
@@ -161,6 +162,7 @@ struct SettingsScreen: View {
                                 .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
+                        .accessibilityAddTraits(.isLink)
                     } header: {
                         Text("Support the App")
                             .font(.title)

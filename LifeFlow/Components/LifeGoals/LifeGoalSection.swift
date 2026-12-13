@@ -109,6 +109,7 @@ struct LifeGoalSection<Content: View>: View {
                     VStack(alignment: .center, spacing: 12) {
                         Text(title)
                             .font(.title2)
+                            .accessibilityAddTraits(.isHeader)
                         
                         Text(subtitle)
                             .font(.headline)

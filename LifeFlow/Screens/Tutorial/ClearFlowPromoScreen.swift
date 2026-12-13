@@ -30,6 +30,7 @@ struct ClearFlowPromoScreen: View {
                     .shadow(color: .black.opacity(0.15), radius: 20, y: 10)
                     .scaleEffect(animate ? 1 : 0.8)
                     .opacity(animate ? 1 : 0)
+                    .accessibilityHidden(true)
 
                 VStack(spacing: 12) {
                     Text("Try ClearFlow")

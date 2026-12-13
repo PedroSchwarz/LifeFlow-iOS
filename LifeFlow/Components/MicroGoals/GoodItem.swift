@@ -44,9 +44,11 @@ struct GoodItem: View {
                             .resizable()
                             .frame(width: 80, height: 80)
                             .clipShape(.circle)
+                            .accessibilityHidden(true)
                     }
                 }
             }
         }
+        .accessibilityElement(children: .combine)
     }
 }

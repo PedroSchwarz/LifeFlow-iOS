@@ -36,6 +36,7 @@ struct MicroGoalPaywallLink: View {
                         
                         Image(systemName: "chevron.right")
                             .foregroundStyle(.secondary)
+                            .accessibilityHidden(true)
                     }
                     .contentShape(.rect)
                 }
